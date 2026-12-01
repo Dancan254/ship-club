@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0",
+  "spec_id": "is-prime",
+  "status": "in_progress",
+  "criteria": [
+    {
+      "id": "AC-1",
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "AC-2",
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "AC-3",
+      "status": "unverified",
+      "evidence": []
+    }
+  ],
+  "baseline": [
+    {
+      "command": "python3 -m unittest discover -s tests -v",
+      "status": "not_run",
+      "summary": "No adapter run has established the fixture baseline."
+    }
+  ],
+  "checks": [],
+  "review": {
+    "status": "not_run",
+    "findings": []
+  },
+  "limitations": [
+    "The fixture intentionally starts with an unimplemented function and failing acceptance tests."
+  ]
+}

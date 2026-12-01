@@ -1,0 +1,12 @@
+{
+  "name": "ship-club-kimi",
+  "version": "0.1.0",
+  "description": "Evidence-first software delivery workflows for Kimi Code",
+  "skills": "./adapters/kimi/skills/",
+  "agents": "./adapters/kimi/agents/",
+  "commands": "./adapters/kimi/commands/",
+  "interface": {
+    "displayName": "Ship Club for Kimi Code",
+    "shortDescription": "From specification to verified release, one increment at a time."
+  }
+}

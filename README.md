@@ -1,0 +1,223 @@
+# Ship Club
+
+**First rule: no unverified releases.**
+
+[![CI](https://github.com/Dancan254/ship-club/actions/workflows/ci.yml/badge.svg)](https://github.com/Dancan254/ship-club/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+Ship Club is an open, agent-native software delivery framework. It turns a specification into small implementation slices, real verification, atomic commits when authorized, independent review, and an explicit release gate.
+
+> **Ship Club: No Way Slop**
+>
+> From specification to verified release, one increment at a time.
+
+The **Kimi Code adapter is the first implementation**. Other agents can use the portable contracts, but Ship Club does not claim native support for them until their adapters pass the same conformance workflow.
+
+## What Ship Club does
+
+- Turns a feature request into a machine-readable specification with testable acceptance criteria.
+- Establishes the existing test baseline before changing code.
+- Uses the skills already installed in the host agent; no skill rewrites or duplicate registry.
+- Implements and verifies one coherent slice at a time.
+- Creates an atomic commit only after verification and explicit user authorization.
+- Requires an independent, read-only review before a delivery can be marked verified.
+- Finishes with **Endgame**: final checks, explicit limitations, and evidence for every acceptance criterion.
+
+Ship Club coordinates delivery; it does not replace tests, CI, code review, or human approval.
+
+## Status
+
+This repository contains the **v0.1 walking skeleton**, not a production-ready software factory.
+
+| Proven | Not yet proven |
+| --- | --- |
+| 13 contract tests and structural validation | Interactive plugin installation and upgrades |
+| One uninterrupted, real Kimi conformance run | Real application bug fixes and feature delivery |
+| Failing baseline preserved separately from final checks | Incremental commits in a real application |
+| Independent review and verified evidence in the fixture | Production releases or a second agent adapter |
+
+The successful fixture run implemented `is_prime`, independently reran its tests and import-path smoke check, and confirmed that the specification and acceptance tests were unchanged. See the [conformance details](conformance/README.md).
+
+It is not yet a hosted platform, dashboard, autonomous deployment system, or multi-agent-framework product. Agent-generated evidence records claims and observations; reproducible checks, CI, and human judgment remain authoritative.
+
+## Why
+
+Coding agents can produce plausible code quickly. Delivery still fails when requirements are vague, changes are too large, existing utilities are duplicated, tests are weakened, or “done” is accepted without evidence.
+
+Ship Club supplies the missing delivery discipline:
+
+```text
+Specify
+   │
+   ▼
+Baseline → Plan → Select existing skills → Implement one slice
+   │                                             │
+   │                                             ▼
+   │                                    Focused verification
+   │                                             │
+   │                                             ▼
+   │                              Authorized atomic commit (optional)
+   │                                             │
+   └─────────────────────────────────────────────┘
+                                                 │
+                                                 ▼
+                                   Independent review → Endgame
+                                                 │
+                                                 ▼
+                                      CI and human acceptance
+```
+
+## Repository layout
+
+```text
+core/                    Portable lifecycle, quality gates, and JSON Schemas
+adapters/kimi/           Native Kimi skills, commands, and reviewer
+conformance/cases/       Intentionally incomplete adapter fixtures
+scripts/                 Validation and real Kimi conformance runner
+tests/                   Ship Club's own contract tests
+kimi.plugin.json         Kimi plugin manifest
+```
+
+## Quick start with Kimi Code
+
+Prerequisites: Git, Python 3, and [Kimi Code](https://www.kimi.com/code) installed and authenticated. Python and `jsonschema` are needed only for Ship Club's own validation and tests.
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/Dancan254/ship-club.git
+cd ship-club
+```
+
+### 2. Install the plugin
+
+From Kimi Code, using the absolute path to this checkout:
+
+```text
+/plugins install /absolute/path/to/ship-club
+/reload
+```
+
+The automated conformance runner exercises the same skills and reviewer directly; interactive plugin installation is a separate manual acceptance step and is not covered by that runner.
+
+### 3. Create a specification
+
+Copy the structure in `conformance/cases/is-prime/specs/is-prime.json` or validate against `core/schemas/specification.schema.json`.
+
+A specification defines:
+
+- The problem and desired outcome.
+- Non-goals and constraints.
+- Acceptance criteria with concrete verification methods.
+- Risk, rollout, and rollback where applicable.
+- Optional preferred or avoided skills.
+
+### 4. Deliver the specification
+
+Run Kimi from the target application repository. For complex work, start in Plan mode:
+
+```bash
+kimi --plan
+```
+
+Then invoke:
+
+```text
+/ship-club-kimi:ship /absolute/path/to/specification.json
+```
+
+The workflow uses the current repository's instructions and existing native skills. It does not push, open PRs, deploy, or create Git commits unless those actions are explicitly authorized.
+
+For a final verification pass, run:
+
+```text
+/ship-club-kimi:endgame /absolute/path/to/specification.json
+```
+
+## Bring your own skills
+
+Ship Club uses Kimi's native skill catalog and selects the minimum relevant skills for the current slice. Existing skills need no Ship Club wrapper or return API.
+
+For example, a Spring Boot delivery can route to installed skills such as:
+
+- `development-skills:spring-scaffold` for a genuinely new service.
+- `development-skills:api-design` for REST and OpenAPI conventions.
+- `development-skills:spring-data-jpa` for persistence.
+- `development-skills:spring-security` for JWT resource-server security.
+- `development-skills:spring-testing` for test work.
+- `development-skills:devops-scaffold` for Docker and CI.
+- `development-skills:security-hardening` for supply-chain and security checks.
+
+These are examples, not dependencies. A slice that needs no specialist skill proceeds without one. A skill invocation is not a commit or completion gate; Ship Club still inspects and verifies the resulting behavior.
+
+## Validate the project
+
+Python 3 and `jsonschema` are required for the repository validator and tests.
+
+```bash
+python3 -m venv .venv
+. .venv/bin/activate
+python3 -m pip install -r requirements-dev.txt
+python3 -m unittest discover -s tests -v
+python3 scripts/validate.py
+```
+
+## Run the real Kimi conformance scenario
+
+With Kimi Code installed and authenticated:
+
+```bash
+scripts/kimi-conformance.sh
+```
+
+The script:
+
+1. Copies the incomplete `is-prime` fixture beneath `.work/`.
+2. Observes the expected failing baseline.
+3. Makes a real Kimi call using the Ship Club skills.
+4. Registers the independent reviewer inside the copied fixture.
+5. Runs implementation, review, and Endgame.
+6. Confirms that the specification and acceptance tests remained byte-for-byte unchanged.
+7. Independently reruns unit and end-to-end checks.
+8. Requires a verified status and an observed failing baseline, then validates the specification/evidence pair.
+
+This consumes the configured Kimi account's model quota. Non-interactive Kimi runs permit regular file and shell operations automatically; the runner therefore operates only on a disposable fixture copy. Do not run it against a real application or an untrusted repository.
+
+## Support matrix
+
+| Component | Status |
+| --- | --- |
+| Portable specification contract | Walking skeleton |
+| Portable evidence contract | Walking skeleton |
+| Kimi Code skills and reviewer | Walking-skeleton conformance passed; broader scenarios pending |
+| Other coding agents | Portable core only; no native support claimed |
+| Parallel Tower missions | Not part of v0.1 |
+| Hosted UI or control plane | Not planned until the workflow proves a need |
+
+## Security and human control
+
+- Treat third-party skills, plugins, MCP servers, and repository agent overrides as trusted configuration and review them before use.
+- Keep manual approval for high-risk tools and unfamiliar repositories.
+- Hooks, if added later, are lightweight guardrails rather than a sole security barrier.
+- CI and branch protection are the hard merge gates.
+- Humans retain approval for ambiguous scope, publishing, production deployment, and irreversible actions.
+- Never put credentials, session traces, or sensitive repository content in specifications or evidence documents.
+
+## Roadmap
+
+- [x] Prove the walking skeleton with a real Kimi conformance run.
+- [ ] Verify interactive plugin installation and upgrades.
+- [ ] Dogfood bug fixes, brownfield features, and greenfield vertical slices.
+- [ ] Measure rework, review findings, human interventions, time, and token usage.
+- [ ] Package and verify clean installation and upgrades.
+- [ ] Launch with a complete reference application and real PR evidence.
+- [ ] Add one second adapter and a shared conformance suite.
+- [ ] Add optional parallel work only after the sequential workflow is reliable.
+
+## Independence
+
+Ship Club is an independent community project created by a Kimi Ambassador. It is not an official Kimi or Moonshot AI product, and no official endorsement is implied.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
