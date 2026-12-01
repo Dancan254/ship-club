@@ -34,7 +34,7 @@ Inspect the complete diff and repository status. A commit contains one coherent 
 
 ## 6. Review independently
 
-A fresh reviewer compares the specification, final diff, and evidence. It prioritizes correctness, security, missing criteria, duplication, weakened checks, unnecessary dependencies, and unrelated changes. The reviewer does not edit the implementation.
+A fresh reviewer compares the specification, complete final diff, and evidence. The calling agent supplies the actual patch text or a temporary readable diff artifact, including untracked files; a reviewer without shell access is never expected to run Git. It prioritizes correctness, security, missing criteria, duplication, weakened checks, unnecessary dependencies, and unrelated changes. The reviewer does not edit the implementation.
 
 **Gate:** Blocking and major findings are resolved and affected checks are rerun. A clean agent review supplements rather than replaces CI and human judgment.
 

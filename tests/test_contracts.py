@@ -44,12 +44,68 @@ class ContractTest(unittest.TestCase):
         self.assertGreaterEqual(counts["specifications"], 1)
         self.assertGreaterEqual(counts["skills"], 3)
         self.assertGreaterEqual(counts["agents"], 1)
+        self.assertGreaterEqual(counts["run_records"], 3)
+
+    def test_verified_run_record_requires_passing_checks(self):
+        record = validate.load_json(
+            ROOT / "conformance/runs/v0.2/bug-fix/run-record.json"
+        )
+        record["checks"][0]["status"] = "failed"
+        record["checks"][0]["exit_code"] = 1
+        with self.assertRaisesRegex(validate.ContractError, "did not pass"):
+            validate.validate_run_record(record)
+
+    def test_run_record_token_total_must_match_usage_details(self):
+        record = validate.load_json(
+            ROOT / "conformance/runs/v0.2/bug-fix/run-record.json"
+        )
+        record["token_usage"]["total"] -= 1
+        with self.assertRaisesRegex(validate.ContractError, "does not match"):
+            validate.validate_run_record(record)
+
+    def test_run_summary_must_match_run_records(self):
+        run_dir = ROOT / "conformance/runs/v0.2"
+        records = [
+            validate.load_json(path / "run-record.json")
+            for path in (
+                run_dir / "bug-fix",
+                run_dir / "brownfield-feature",
+                run_dir / "greenfield-slice",
+            )
+        ]
+        summary = validate.load_json(run_dir / "summary.json")
+        summary["runs"] += 1
+        with self.assertRaisesRegex(validate.ContractError, "does not match"):
+            validate.validate_run_summary(summary, records)
 
     def test_reviewer_has_no_shell_or_mutation_tools(self):
         reviewer = (ROOT / "adapters/kimi/agents/reviewer.md").read_text(encoding="utf-8")
         frontmatter = reviewer.split("---", 2)[1]
         for tool in ("Bash", "Write", "Edit"):
             self.assertNotIn(f"  - {tool}\n", frontmatter)
+
+    def test_review_receives_the_complete_diff_without_shell_access(self):
+        workflow = (
+            ROOT / "adapters/kimi/skills/ship-feature/SKILL.md"
+        ).read_text(encoding="utf-8")
+        reviewer = (ROOT / "adapters/kimi/agents/reviewer.md").read_text(encoding="utf-8")
+        for requirement in (
+            "complete final diff",
+            "including untracked files",
+            ".ship-club/reviews/",
+            "Do not ask the reviewer to run Git",
+        ):
+            self.assertIn(requirement, workflow)
+        self.assertIn("return `not_run`", reviewer)
+
+    def test_conformance_fixture_has_an_isolated_git_project_root(self):
+        runner = (ROOT / "scripts/kimi-conformance.sh").read_text(encoding="utf-8")
+        initialization = 'git init -q -b main "$RUN_DIR"'
+        self.assertIn(initialization, runner)
+        self.assertLess(
+            runner.index(initialization),
+            runner.index('cp "$ROOT/adapters/kimi/agents/reviewer.md"'),
+        )
 
     def test_duplicate_specification_criteria_are_rejected(self):
         specification = copy.deepcopy(self.specification)

@@ -1,0 +1,116 @@
+{
+  "schema_version": "1.0",
+  "spec_id": "task-api-greenfield",
+  "status": "verified",
+  "criteria": [
+    {
+      "id": "AC-1",
+      "status": "verified",
+      "evidence": [
+        {
+          "type": "test",
+          "summary": "test_post_creates_tasks_with_unique_integer_ids passed using real HTTP POST requests; both responses were 201 with distinct integer IDs, titles, and done=false.",
+          "reference": "examples/task-api/tests/test_api.py"
+        }
+      ]
+    },
+    {
+      "id": "AC-2",
+      "status": "verified",
+      "evidence": [
+        {
+          "type": "test",
+          "summary": "Real HTTP retrieve and not-found tests passed with 200 for the created task and 404 for an unknown ID.",
+          "reference": "examples/task-api/tests/test_api.py"
+        }
+      ]
+    },
+    {
+      "id": "AC-3",
+      "status": "verified",
+      "evidence": [
+        {
+          "type": "test",
+          "summary": "Real HTTP missing-title, blank-title, and malformed-JSON tests passed with 400 responses; each then created the first task with ID 1, proving rejection created no task.",
+          "reference": "examples/task-api/tests/test_api.py"
+        }
+      ]
+    },
+    {
+      "id": "AC-4",
+      "status": "verified",
+      "evidence": [
+        {
+          "type": "command",
+          "summary": "The documented clean-setup command passed all 6 tests without installing dependencies or starting an external server. The replayable tests/smoke.py check also passed with POST 201, GET 200, and identical response bodies.",
+          "reference": "examples/task-api/README.md"
+        }
+      ]
+    }
+  ],
+  "baseline": [
+    {
+      "command": "python3 -m unittest discover -s tests -v",
+      "status": "passed",
+      "exit_code": 0,
+      "summary": "All 14 pre-existing Ship Club contract tests passed before implementation."
+    },
+    {
+      "command": "python3 scripts/validate.py",
+      "status": "passed",
+      "exit_code": 0,
+      "summary": "Repository contracts and plugin structure passed validation before implementation."
+    }
+  ],
+  "checks": [
+    {
+      "command": "python3 -m unittest discover -s tests -v (from examples/task-api)",
+      "status": "passed",
+      "exit_code": 0,
+      "summary": "All 6 task API tests passed against real loopback HTTP servers on ephemeral ports."
+    },
+    {
+      "command": "cd examples/task-api && python3 tests/smoke.py",
+      "status": "passed",
+      "exit_code": 0,
+      "summary": "The replayable standalone smoke check started app.py, observed POST 201 and GET 200 with identical task bodies, and stopped the server."
+    },
+    {
+      "command": "python3 scripts/validate.py --spec .work/v0.2/issue-4/task-api-greenfield.json --evidence .work/v0.2/issue-4/task-api-greenfield.evidence.json",
+      "status": "passed",
+      "exit_code": 0,
+      "summary": "The specification and evidence document passed schema and pair validation."
+    },
+    {
+      "command": "python3 -m unittest discover -s tests -v (from repository root)",
+      "status": "passed",
+      "exit_code": 0,
+      "summary": "All 14 existing Ship Club contract tests passed after implementation."
+    },
+    {
+      "command": "python3 scripts/validate.py",
+      "status": "passed",
+      "exit_code": 0,
+      "summary": "Repository-wide contract and plugin validation passed after implementation."
+    }
+  ],
+  "skills_used": [
+    {
+      "name": "ship-feature",
+      "reason": "Coordinates specification-scoped implementation, verification, evidence, and independent review."
+    },
+    {
+      "name": "endgame",
+      "reason": "Runs the final acceptance, broader regression, evidence, and delivery-scope gates."
+    }
+  ],
+  "commits": [],
+  "review": {
+    "status": "clean",
+    "findings": []
+  },
+  "limitations": [
+    "Tasks are intentionally stored in memory and are lost when the server stops.",
+    "CI was not run; verification used the repository's local test and validation commands."
+  ]
+}

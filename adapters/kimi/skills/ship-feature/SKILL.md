@@ -64,8 +64,10 @@ Never invent evidence to satisfy the schema.
 
 ## Review and finish
 
-After the final slice, request an independent review from the `reviewer` agent. Give it the specification path, evidence path, and scope of the final diff. The reviewer must not edit files. If no independent reviewer is available, record `not_run`; do not simulate a separate review or claim the delivery is verified.
+After the final slice, prepare the complete final diff for Ship Club's changes, including untracked files and excluding unrelated pre-existing changes. Include the actual patch text in the delegation prompt. If the patch is too large for the prompt, write it to `.ship-club/reviews/<spec-id>-<review-round>.diff` and give the reviewer its absolute readable path. Treat this artifact as temporary: never commit it, regenerate it for each review round, and remove it after the final review.
 
-Resolve valid blocking and major findings, rerun affected checks, and obtain a fresh review of the changed result. Then invoke `endgame` (or `ship-club-kimi:endgame` when loaded through the plugin) with the specification path.
+Request an independent review from the `reviewer` agent. Give it the specification path, evidence path, and either the complete patch or its artifact path. Do not ask the reviewer to run Git, and do not substitute a changed-file list or diff summary for the patch. The reviewer must not edit files. If no independent reviewer is available, record `not_run`; do not simulate a separate review or claim the delivery is verified.
+
+Resolve valid blocking and major findings, rerun affected checks, and obtain a fresh review of the changed result using a newly generated diff. Then invoke `endgame` (or `ship-club-kimi:endgame` when loaded through the plugin) with the specification path.
 
 Finish with a concise report of delivered behavior, real verification, commits if any, review outcome, and remaining limitations.

@@ -10,6 +10,7 @@ from jsonschema import Draft202012Validator
 ROOT = Path(__file__).resolve().parents[1]
 SPECIFICATION_SCHEMA_PATH = ROOT / "core/schemas/specification.schema.json"
 EVIDENCE_SCHEMA_PATH = ROOT / "core/schemas/evidence.schema.json"
+RUN_RECORD_SCHEMA_PATH = ROOT / "core/schemas/run-record.schema.json"
 
 
 class ContractError(ValueError):
@@ -101,6 +102,79 @@ def validate_pair(specification, evidence):
         )
 
 
+def validate_run_record(record, schema=None):
+    schema = schema or load_json(RUN_RECORD_SCHEMA_PATH)
+    validate_schema(record, schema)
+    require_unique(record["scope_changes"], "run-record scope paths")
+
+    token_usage = record["token_usage"]
+    if token_usage["status"] == "recorded":
+        detail_fields = ("input_other", "output", "input_cache_read", "input_cache_creation")
+        if token_usage["total"] is None or any(
+            field not in token_usage for field in detail_fields
+        ):
+            raise ContractError("Recorded token usage requires a total and usage details")
+        if token_usage["total"] != sum(token_usage[field] for field in detail_fields):
+            raise ContractError("Recorded token total does not match its usage details")
+    if token_usage["status"] == "unavailable" and token_usage["total"] is not None:
+        raise ContractError("Unavailable token usage cannot include a total")
+
+    if record["status"] == "verified":
+        if not record["checks"]:
+            raise ContractError("Verified run record requires checks")
+        if any(
+            check["status"] != "passed" or check["exit_code"] != 0
+            for check in record["checks"]
+        ):
+            raise ContractError("Verified run record contains a check that did not pass")
+
+
+def validate_run_summary(summary, records):
+    if not records:
+        raise ContractError("Run summary requires run records")
+
+    def counts(field):
+        values = [record[field] for record in records]
+        return {value: values.count(value) for value in sorted(set(values))}
+
+    elapsed_total = sum(record["elapsed_seconds"] for record in records)
+    expected = {
+        "runs": len(records),
+        "scenarios": counts("scenario"),
+        "statuses": counts("status"),
+        "elapsed_seconds": {
+            "total": elapsed_total,
+            "mean": round(elapsed_total / len(records), 1),
+        },
+        "token_usage": {
+            "recorded_runs": sum(
+                record["token_usage"]["status"] == "recorded" for record in records
+            ),
+            "input_other": sum(
+                record["token_usage"].get("input_other", 0) for record in records
+            ),
+            "output": sum(record["token_usage"].get("output", 0) for record in records),
+            "input_cache_read": sum(
+                record["token_usage"].get("input_cache_read", 0) for record in records
+            ),
+            "input_cache_creation": sum(
+                record["token_usage"].get("input_cache_creation", 0)
+                for record in records
+            ),
+            "total_including_cache_reads": sum(
+                record["token_usage"]["total"] or 0 for record in records
+            ),
+        },
+        "rework_loops": sum(record["rework_loops"] for record in records),
+        "human_interventions": sum(
+            len(record["human_interventions"]) for record in records
+        ),
+        "review_findings": sum(len(record["review_findings"]) for record in records),
+    }
+    if summary != expected:
+        raise ContractError("Run summary does not match its run records")
+
+
 def parse_frontmatter(path):
     text = path.read_text(encoding="utf-8")
     if not text.startswith("---\n"):
@@ -169,8 +243,10 @@ def validate_plugin():
 def validate_repository():
     specification_schema = load_json(SPECIFICATION_SCHEMA_PATH)
     evidence_schema = load_json(EVIDENCE_SCHEMA_PATH)
+    run_record_schema = load_json(RUN_RECORD_SCHEMA_PATH)
     Draft202012Validator.check_schema(specification_schema)
     Draft202012Validator.check_schema(evidence_schema)
+    Draft202012Validator.check_schema(run_record_schema)
 
     specification_paths = sorted(ROOT.glob("conformance/cases/*/specs/*.json"))
     specification_paths = [
@@ -193,10 +269,30 @@ def validate_repository():
         validate_pair(specification, evidence)
         evidence_count += 1
 
+    run_record_count = 0
+    for version_dir in sorted(ROOT.glob("conformance/runs/*")):
+        if not version_dir.is_dir():
+            continue
+        run_records = []
+        for run_dir in sorted(version_dir.iterdir()):
+            if not run_dir.is_dir():
+                continue
+            specification = load_json(run_dir / "specification.json")
+            evidence = load_json(run_dir / "evidence.json")
+            validate_specification(specification, specification_schema)
+            validate_evidence(evidence, evidence_schema)
+            validate_pair(specification, evidence)
+            run_record = load_json(run_dir / "run-record.json")
+            validate_run_record(run_record, run_record_schema)
+            run_records.append(run_record)
+        validate_run_summary(load_json(version_dir / "summary.json"), run_records)
+        run_record_count += len(run_records)
+
     skill_count, agent_count, command_count = validate_plugin()
     return {
         "specifications": len(specification_paths),
         "evidence": evidence_count,
+        "run_records": run_record_count,
         "skills": skill_count,
         "agents": agent_count,
         "commands": command_count,

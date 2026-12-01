@@ -1,5 +1,6 @@
 .venv/
 .work/
+.ship-club/
 __pycache__/
 *.py[cod]
 .coverage

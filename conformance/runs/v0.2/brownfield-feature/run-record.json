@@ -1,0 +1,46 @@
+{
+  "schema_version": "1.0",
+  "scenario": "brownfield_feature",
+  "repository": "https://github.com/Dancan254/premier-zone",
+  "adapter": "Kimi Code 2.8.1 / kimi-code/k3.1-pro",
+  "status": "verified",
+  "elapsed_seconds": 465,
+  "rework_loops": 0,
+  "human_interventions": [],
+  "review_findings": [],
+  "checks": [
+    {
+      "command": "JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64 ./mvnw -Dtest=PlayerControllerTest test",
+      "status": "passed",
+      "exit_code": 0
+    },
+    {
+      "command": "JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64 ./mvnw test",
+      "status": "passed",
+      "exit_code": 0
+    },
+    {
+      "command": "python3 scripts/validate.py --spec premier-zone-player-detail.json --evidence premier-zone-player-detail.evidence.json",
+      "status": "passed",
+      "exit_code": 0
+    }
+  ],
+  "token_usage": {
+    "status": "recorded",
+    "input_other": 84202,
+    "output": 16646,
+    "input_cache_read": 1351928,
+    "input_cache_creation": 0,
+    "total": 1452776
+  },
+  "scope_changes": [
+    "src/main/java/com/mongs/premierzone/player/PlayerController.java",
+    "src/main/java/com/mongs/premierzone/player/PlayerService.java",
+    "src/test/java/com/mongs/premierzone/player/PlayerControllerTest.java"
+  ],
+  "limitations": [
+    "MockMvc exercised the real controller and service with only the repository mocked; no live PostgreSQL-backed HTTP request was exercised.",
+    "The prior bug fix was preserved and excluded from the feature review using a pre-run filesystem baseline.",
+    "No commit, PR, or remote CI run was authorized; final checks were rerun locally by the calling agent."
+  ]
+}

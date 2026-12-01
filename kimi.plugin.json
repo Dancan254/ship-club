@@ -1,6 +1,6 @@
 {
   "name": "ship-club-kimi",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Evidence-first software delivery workflows for Kimi Code",
   "skills": "./adapters/kimi/skills/",
   "agents": "./adapters/kimi/agents/",

@@ -1,0 +1,103 @@
+{
+  "schema_version": "1.0",
+  "spec_id": "premier-zone-update-player",
+  "status": "verified",
+  "criteria": [
+    {
+      "id": "AC-1",
+      "status": "verified",
+      "evidence": [
+        {
+          "type": "test",
+          "summary": "Before the fix, updatePlayerCopiesAllFieldsAndSavesExistingPlayerOnce failed against the original implementation with 12 assertion failures: stale age and statistics plus a null/non-managed return value.",
+          "reference": "JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64 PATH=/usr/lib/jvm/java-21-openjdk-amd64/bin:$PATH ./mvnw -Dtest=PlayerServiceTest test (pre-fix, exit 1)"
+        },
+        {
+          "type": "test",
+          "summary": "After the fix, the focused test passed and directly confirmed every player field on the existing entity and identity of the returned managed object.",
+          "reference": "src/test/java/com/mongs/premierzone/player/PlayerServiceTest.java"
+        }
+      ]
+    },
+    {
+      "id": "AC-2",
+      "status": "verified",
+      "evidence": [
+        {
+          "type": "test",
+          "summary": "Focused Mockito assertions passed: the existing entity was saved exactly once and an identity-based matcher confirmed the separate incoming object was never saved.",
+          "reference": "PlayerServiceTest.updatePlayerCopiesAllFieldsAndSavesExistingPlayerOnce"
+        }
+      ]
+    },
+    {
+      "id": "AC-3",
+      "status": "verified",
+      "evidence": [
+        {
+          "type": "test",
+          "summary": "The unknown-player test passed, confirming a null result and no repository save of any Player.",
+          "reference": "PlayerServiceTest.updatePlayerReturnsNullWithoutSavingUnknownPlayer"
+        }
+      ]
+    },
+    {
+      "id": "AC-4",
+      "status": "verified",
+      "evidence": [
+        {
+          "type": "test",
+          "summary": "The full Maven suite passed on the fixed deliverable: 3 tests, 0 failures, 0 errors, BUILD SUCCESS.",
+          "reference": "JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64 PATH=/usr/lib/jvm/java-21-openjdk-amd64/bin:$PATH ./mvnw test"
+        }
+      ]
+    }
+  ],
+  "baseline": [
+    {
+      "command": "./mvnw test",
+      "status": "passed",
+      "exit_code": 0,
+      "summary": "Original implementation passed the existing one-test suite; the pre-existing PostgreSQL connection warning occurred during context initialization."
+    },
+    {
+      "command": "JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64 PATH=/usr/lib/jvm/java-21-openjdk-amd64/bin:$PATH ./mvnw -Dtest=PlayerServiceTest test",
+      "status": "failed",
+      "exit_code": 1,
+      "summary": "Pre-fix regression run: 2 tests run, 1 expected failure with 12 assertion failures covering managed-object identity, age, and all statistics; unknown-player behavior passed."
+    }
+  ],
+  "checks": [
+    {
+      "command": "JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64 PATH=/usr/lib/jvm/java-21-openjdk-amd64/bin:$PATH ./mvnw -Dtest=PlayerServiceTest test",
+      "status": "passed",
+      "exit_code": 0,
+      "summary": "Focused final run passed 2 tests and exercised PlayerService.updatePlayer directly for successful and unknown-player updates."
+    },
+    {
+      "command": "JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64 PATH=/usr/lib/jvm/java-21-openjdk-amd64/bin:$PATH ./mvnw test",
+      "status": "passed",
+      "exit_code": 0,
+      "summary": "Full final suite passed 3 tests with BUILD SUCCESS; the known PostgreSQL connection warning remained non-fatal."
+    }
+  ],
+  "skills_used": [
+    {
+      "name": "ship-feature",
+      "reason": "Deliver the specified PlayerService update bug fix through the Ship Club lifecycle."
+    },
+    {
+      "name": "endgame",
+      "reason": "Run the final acceptance, full-suite, diff, review, and evidence verification gate."
+    }
+  ],
+  "commits": [],
+  "review": {
+    "status": "clean",
+    "findings": []
+  },
+  "limitations": [
+    "The full Spring context test emits the pre-existing PostgreSQL connection warning; the specification explicitly excludes changing it.",
+    "Final verification used the installed JDK 21 because the default JDK 27 failed test recompilation with the existing Lombok setup; no dependencies or build configuration were changed."
+  ]
+}

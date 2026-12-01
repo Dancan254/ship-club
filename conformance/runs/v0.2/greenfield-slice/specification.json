@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "id": "task-api-greenfield",
+  "title": "Create and retrieve tasks through a minimal HTTP API",
+  "problem": "Ship Club has no executable application example that demonstrates a greenfield vertical slice with real HTTP behavior.",
+  "outcome": "A new dependency-free Python example under examples/task-api lets a client create a task and retrieve it by its assigned ID, with automated tests running against a real local HTTP server.",
+  "non_goals": [
+    "Do not add persistence, authentication, a UI, production deployment, Docker, or a framework dependency.",
+    "Do not change Ship Club's plugin, adapter, schemas, or existing conformance fixture.",
+    "Do not turn the example into a general-purpose task management system."
+  ],
+  "constraints": [
+    "Use only the Python standard library.",
+    "Keep all application files beneath examples/task-api.",
+    "Bind test servers to loopback and an ephemeral port, and shut them down after each test.",
+    "Document setup and test commands in the example README.",
+    "Do not create Git commits, push, or open a pull request."
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "AC-1",
+      "statement": "POST /tasks with a non-empty JSON title returns HTTP 201, a task containing a unique integer ID, the title, and done=false.",
+      "verification": ["Run the example unit suite and observe a real HTTP create-request test pass."]
+    },
+    {
+      "id": "AC-2",
+      "statement": "GET /tasks/{id} returns the created task with HTTP 200; an unknown ID returns HTTP 404.",
+      "verification": ["Run real HTTP retrieve and not-found tests and observe them pass."]
+    },
+    {
+      "id": "AC-3",
+      "statement": "Missing or blank titles and malformed JSON requests return HTTP 400 without creating a task.",
+      "verification": ["Run real HTTP validation tests and observe them pass."]
+    },
+    {
+      "id": "AC-4",
+      "statement": "The README's clean-setup test command works without installing dependencies or requiring a long-running external server.",
+      "verification": ["Run python3 -m unittest discover -s tests -v from examples/task-api and observe all tests pass."]
+    }
+  ],
+  "risk": {
+    "level": "low",
+    "rollback": "Remove examples/task-api; no existing application or external system is affected."
+  },
+  "skill_preferences": {
+    "avoid": [
+      "development-skills:spring-scaffold",
+      "development-skills:devops-scaffold"
+    ]
+  }
+}

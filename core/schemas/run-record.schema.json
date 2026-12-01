@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "scenario",
+    "repository",
+    "adapter",
+    "status",
+    "elapsed_seconds",
+    "rework_loops",
+    "human_interventions",
+    "review_findings",
+    "checks",
+    "token_usage",
+    "scope_changes",
+    "limitations"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "scenario": {"enum": ["bug_fix", "brownfield_feature", "greenfield_slice"]},
+    "repository": {"type": "string"},
+    "adapter": {"type": "string"},
+    "status": {"enum": ["verified", "blocked", "failed"]},
+    "elapsed_seconds": {"type": "integer", "minimum": 0},
+    "rework_loops": {"type": "integer", "minimum": 0},
+    "human_interventions": {"type": "array", "items": {"type": "string"}},
+    "review_findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["severity", "summary"],
+        "properties": {
+          "severity": {"enum": ["blocker", "major", "minor", "nit"]},
+          "summary": {"type": "string"}
+        },
+        "additionalProperties": false
+      }
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["command", "status", "exit_code"],
+        "properties": {
+          "command": {"type": "string"},
+          "status": {"enum": ["passed", "failed", "not_run"]},
+          "exit_code": {"type": ["integer", "null"]}
+        },
+        "additionalProperties": false
+      }
+    },
+    "token_usage": {
+      "type": "object",
+      "required": ["status", "total"],
+      "properties": {
+        "status": {"enum": ["recorded", "unavailable"]},
+        "input_other": {"type": "integer", "minimum": 0},
+        "output": {"type": "integer", "minimum": 0},
+        "input_cache_read": {"type": "integer", "minimum": 0},
+        "input_cache_creation": {"type": "integer", "minimum": 0},
+        "total": {"type": ["integer", "null"], "minimum": 0}
+      },
+      "additionalProperties": false
+    },
+    "scope_changes": {
+      "type": "array",
+      "items": {"type": "string"},
+      "description": "Changed delivery paths, excluding temporary review and run artifacts."
+    },
+    "limitations": {"type": "array", "items": {"type": "string"}}
+  },
+  "additionalProperties": false
+}

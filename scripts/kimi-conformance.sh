@@ -8,6 +8,7 @@ RUN_DIR=$(mktemp -d "$WORK_ROOT/kimi-is-prime.XXXXXX")
 FIXTURE="$ROOT/conformance/cases/is-prime"
 
 cp -R "$FIXTURE/." "$RUN_DIR/"
+git init -q -b main "$RUN_DIR"
 mkdir -p "$RUN_DIR/.kimi-code/agents"
 cp "$ROOT/adapters/kimi/agents/reviewer.md" "$RUN_DIR/.kimi-code/agents/reviewer.md"
 

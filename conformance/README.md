@@ -10,10 +10,12 @@ Every supported adapter must eventually demonstrate:
 
 The initial `is-prime` case covers the walking skeleton only. It starts with failing tests and checks specification loading, bounded implementation, test execution, independent review, and evidence consistency. Passing this case does not make an adapter production-ready or prove the complete support matrix.
 
+See the [v0.2 dogfood evidence](runs/v0.2/README.md) for sanitized specifications, observed outcomes, measurements, and limitations from real bug-fix, brownfield, and greenfield runs.
+
 Run the Kimi scenario explicitly:
 
 ```bash
 scripts/kimi-conformance.sh
 ```
 
-The script uses the configured Kimi account and model quota. It copies the fixture into `.work/`, registers the reviewer as a project agent for that copy, runs a real non-interactive Kimi delivery, executes the checks independently, and validates the resulting evidence.
+The script uses the configured Kimi account and model quota. It copies the fixture into `.work/`, initializes an isolated Git project root so Kimi discovers the project reviewer, registers that reviewer in the copy, runs a real non-interactive Kimi delivery, executes the checks independently, and validates the resulting evidence.

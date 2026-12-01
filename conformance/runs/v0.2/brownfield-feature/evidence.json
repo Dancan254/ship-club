@@ -1,0 +1,91 @@
+{
+  "schema_version": "1.0",
+  "spec_id": "premier-zone-player-detail",
+  "status": "verified",
+  "criteria": [
+    {
+      "id": "AC-1",
+      "status": "verified",
+      "evidence": [
+        {
+          "type": "test",
+          "summary": "PlayerControllerTest.getPlayerByNameReturnsExactPlayer passed through standalone MockMvc, the real controller and real service, asserting HTTP 200 and all 15 player fields with only PlayerRepository mocked.",
+          "reference": "src/test/java/com/mongs/premierzone/player/PlayerControllerTest.java"
+        }
+      ]
+    },
+    {
+      "id": "AC-2",
+      "status": "verified",
+      "evidence": [
+        {
+          "type": "test",
+          "summary": "PlayerControllerTest.getPlayerByNameReturnsNotFoundForUnknownName passed, observing HTTP 404 and an empty response body.",
+          "reference": "src/test/java/com/mongs/premierzone/player/PlayerControllerTest.java"
+        }
+      ]
+    },
+    {
+      "id": "AC-3",
+      "status": "verified",
+      "evidence": [
+        {
+          "type": "test",
+          "summary": "Both focused tests verified the exact findByName argument and verifyNoMoreInteractions, proving no findAll or other repository interaction occurred.",
+          "reference": "src/test/java/com/mongs/premierzone/player/PlayerControllerTest.java"
+        }
+      ]
+    },
+    {
+      "id": "AC-4",
+      "status": "verified",
+      "evidence": [
+        {
+          "type": "test",
+          "summary": "The full JDK 21 Maven suite passed with 5 tests, 0 failures and 0 errors, including both player-update regression tests.",
+          "reference": "./mvnw test"
+        }
+      ]
+    }
+  ],
+  "baseline": [
+    {
+      "command": "JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64 PATH=/usr/lib/jvm/java-21-openjdk-amd64/bin:$PATH ./mvnw test",
+      "status": "passed",
+      "exit_code": 0,
+      "summary": "Pre-implementation full suite passed on JDK 21: 3 tests, 0 failures, 0 errors, including both player-update regression tests. PostgreSQL connection warnings did not fail the suite."
+    }
+  ],
+  "checks": [
+    {
+      "command": "JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64 PATH=/usr/lib/jvm/java-21-openjdk-amd64/bin:$PATH ./mvnw -Dtest=PlayerControllerTest test",
+      "status": "passed",
+      "exit_code": 0,
+      "summary": "Focused MockMvc tests passed: 2 tests, 0 failures, 0 errors; real PlayerController and PlayerService with only PlayerRepository mocked."
+    },
+    {
+      "command": "JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64 PATH=/usr/lib/jvm/java-21-openjdk-amd64/bin:$PATH ./mvnw test",
+      "status": "passed",
+      "exit_code": 0,
+      "summary": "Final full suite passed on JDK 21: 5 tests, 0 failures, 0 errors, including both player-update regression tests. PostgreSQL connection warnings during context initialization did not fail the suite."
+    }
+  ],
+  "skills_used": [
+    {
+      "name": "ship-feature",
+      "reason": "Deliver the supplied Ship Club player-detail specification through its required lifecycle and evidence contract."
+    },
+    {
+      "name": "endgame",
+      "reason": "Run the final Ship Club evidence, verification, review, and Definition of Done gate."
+    }
+  ],
+  "commits": [],
+  "review": {
+    "status": "clean",
+    "findings": []
+  },
+  "limitations": [
+    "No live PostgreSQL-backed request was exercised; endpoint verification used the specification-required mocked repository. Full-suite context initialization logged the pre-existing localhost:5432 connection refusal but completed successfully."
+  ]
+}

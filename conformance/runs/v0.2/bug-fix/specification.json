@@ -1,0 +1,52 @@
+{
+  "schema_version": "1.0",
+  "id": "premier-zone-update-player",
+  "title": "Preserve all fields when updating an existing player",
+  "problem": "PlayerService.updatePlayer copies only name, team, position, and nation to the managed entity, saves that entity, then saves and returns the incoming object. Updates to age and player statistics can therefore be lost, and the repository is written twice.",
+  "outcome": "Updating an existing player copies every mutable player field to the existing entity, saves and returns that entity exactly once, and leaves unknown-player behavior unchanged.",
+  "non_goals": [
+    "Do not change the REST API, entity schema, database configuration, or dependencies.",
+    "Do not refactor unrelated controller or repository code.",
+    "Do not address the pre-existing PostgreSQL connection warning from the full context test."
+  ],
+  "constraints": [
+    "Use the existing JUnit and Mockito test dependencies.",
+    "Preserve the public method signatures and existing unknown-player null result.",
+    "Do not create Git commits, push, or open a pull request."
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "AC-1",
+      "statement": "A regression test proves that all player fields, including age and statistics, are updated on the existing entity and that the returned entity is the existing managed object.",
+      "verification": [
+        "Run the focused PlayerServiceTest with Maven and observe the update test pass.",
+        "Confirm that the same test failed against the original implementation before the fix."
+      ]
+    },
+    {
+      "id": "AC-2",
+      "statement": "The repository saves the existing entity exactly once and never saves the separate incoming object during a successful update.",
+      "verification": [
+        "Run the focused Mockito interaction assertions and observe them pass."
+      ]
+    },
+    {
+      "id": "AC-3",
+      "statement": "An unknown player still returns null without saving anything.",
+      "verification": [
+        "Run the focused unknown-player unit test and observe it pass."
+      ]
+    },
+    {
+      "id": "AC-4",
+      "statement": "The existing project test suite remains green.",
+      "verification": [
+        "Run ./mvnw test and observe BUILD SUCCESS."
+      ]
+    }
+  ],
+  "risk": {
+    "level": "low",
+    "rollback": "Revert PlayerService.updatePlayer and its focused unit tests; no schema or external system changes are involved."
+  }
+}

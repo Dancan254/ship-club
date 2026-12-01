@@ -1,0 +1,50 @@
+{
+  "schema_version": "1.0",
+  "scenario": "greenfield_slice",
+  "repository": "https://github.com/Dancan254/ship-club",
+  "adapter": "Kimi Code 2.8.1 / kimi-code/k3.1-pro",
+  "status": "verified",
+  "elapsed_seconds": 376,
+  "rework_loops": 0,
+  "human_interventions": [],
+  "review_findings": [],
+  "checks": [
+    {
+      "command": "cd examples/task-api && python3 -m unittest discover -s tests -v",
+      "status": "passed",
+      "exit_code": 0
+    },
+    {
+      "command": "cd examples/task-api && python3 app.py, then curl POST /tasks and GET /tasks/1",
+      "status": "passed",
+      "exit_code": 0
+    },
+    {
+      "command": "python3 -m unittest discover -s tests -v && python3 scripts/validate.py",
+      "status": "passed",
+      "exit_code": 0
+    },
+    {
+      "command": "python3 scripts/validate.py --spec task-api-greenfield.json --evidence task-api-greenfield.evidence.json",
+      "status": "passed",
+      "exit_code": 0
+    }
+  ],
+  "token_usage": {
+    "status": "recorded",
+    "input_other": 47535,
+    "output": 17787,
+    "input_cache_read": 928005,
+    "input_cache_creation": 0,
+    "total": 993327
+  },
+  "scope_changes": [
+    "examples/task-api/README.md",
+    "examples/task-api/app.py",
+    "examples/task-api/tests/test_api.py"
+  ],
+  "limitations": [
+    "Tasks intentionally remain in memory and disappear when the server stops.",
+    "No commit, push, PR, or remote CI run was authorized; final checks and the standalone HTTP smoke check ran locally."
+  ]
+}

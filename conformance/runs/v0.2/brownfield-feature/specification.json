@@ -1,0 +1,52 @@
+{
+  "schema_version": "1.0",
+  "id": "premier-zone-player-detail",
+  "title": "Get one player by exact name",
+  "problem": "The API supports listing and partial-name filtering but has no detail endpoint for retrieving one known player by exact name.",
+  "outcome": "A client can request GET /api/v1/player/{name} and receive the matching player with HTTP 200, or HTTP 404 when no exact match exists.",
+  "non_goals": [
+    "Do not change existing list, create, update, or delete endpoints.",
+    "Do not change the entity, database configuration, dependencies, or partial-name search behavior.",
+    "Do not add pagination, authentication, API versioning, or unrelated refactoring."
+  ],
+  "constraints": [
+    "Reuse PlayerRepository.findByName and the existing controller/service structure.",
+    "Use the existing Spring MVC, JUnit, Mockito, and MockMvc test capabilities.",
+    "Preserve the current public method signatures used by existing endpoints.",
+    "Do not create Git commits, push, or open a pull request."
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "AC-1",
+      "statement": "GET /api/v1/player/{name} returns HTTP 200 and the exact matching player representation when the repository finds that name.",
+      "verification": [
+        "Run a focused MockMvc request through PlayerController and the real PlayerService with only PlayerRepository mocked; observe HTTP 200 and the expected player fields."
+      ]
+    },
+    {
+      "id": "AC-2",
+      "statement": "The same endpoint returns HTTP 404 without an error body contract change when the exact name is absent.",
+      "verification": [
+        "Run a focused MockMvc unknown-name request and observe HTTP 404."
+      ]
+    },
+    {
+      "id": "AC-3",
+      "statement": "The implementation delegates exact-name lookup to PlayerRepository.findByName rather than loading and filtering all players.",
+      "verification": [
+        "Inspect the final diff and verify the repository interaction in the focused tests."
+      ]
+    },
+    {
+      "id": "AC-4",
+      "statement": "All project tests, including the player update regression tests, remain green.",
+      "verification": [
+        "Run ./mvnw test and observe BUILD SUCCESS."
+      ]
+    }
+  ],
+  "risk": {
+    "level": "low",
+    "rollback": "Remove the detail endpoint, its service delegation, and focused tests; existing endpoints and persistence remain unchanged."
+  }
+}

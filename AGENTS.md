@@ -9,7 +9,8 @@ Ship Club is an open, agent-native software delivery framework. The Kimi Code ad
 - `core/` contains portable lifecycle rules and JSON contracts.
 - `adapters/kimi/` contains the Kimi Code plugin, skills, commands, and reviewer agent.
 - `conformance/cases/` contains intentionally incomplete fixtures used to exercise adapters.
-- `scripts/validate.py` validates contracts, examples, and plugin structure.
+- `conformance/runs/` contains sanitized historical dogfood specifications, evidence, and measurements.
+- `scripts/validate.py` validates contracts, examples, run records, and plugin structure.
 - `tests/` contains project tests. Conformance fixtures are not part of the default unit test run.
 
 ## Commands
@@ -24,7 +25,7 @@ The conformance script uses the locally configured Kimi account, makes real mode
 
 ## Engineering rules
 
-- Keep the walking skeleton small. Do not add a CLI, dashboard, hosted service, or second adapter without evidence that the current workflow needs it.
+- Keep the core workflow small. Do not add a CLI, dashboard, hosted service, or second adapter without evidence that the current workflow needs it.
 - Use the native capabilities of each agent behind the portable delivery contract.
 - Existing skills remain independent. Invoke them on demand rather than copying their contents or loading every skill.
 - A skill invocation is not itself a delivery milestone. Commits represent coherent, verified behavior.
