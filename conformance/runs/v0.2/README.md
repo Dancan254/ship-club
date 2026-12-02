@@ -29,7 +29,10 @@ Run records use [run-record.schema.json](../../../core/schemas/run-record.schema
 
 - Premier Zone's existing full-context test logs a non-fatal PostgreSQL connection warning. The brownfield endpoint test used real controller and service objects with only the repository mocked; it did not exercise a live database-backed request.
 - The greenfield task API intentionally stores tasks in memory and loses them on restart. Its six tests and an additional standalone smoke check made real loopback HTTP requests.
-- The bug-fix and brownfield changes remain local to `Dancan254/premier-zone`; the greenfield example is under `examples/task-api` in this repository.
+
+## Post-run publication
+
+The local dogfood runs did not include commits or remote CI. Afterward, the reviewed Premier Zone bug-fix and brownfield changes were published together as [`ad11c0c`](https://github.com/Dancan254/premier-zone/commit/ad11c0c1b5a3e70a1cfe912c16f8db3083cbd12e), and Ship Club v0.2 was published as [`581551a`](https://github.com/Dancan254/ship-club/commit/581551adf7f7fc8104cadf26ea6eaa0a85263a26). Ship Club's [publication CI run](https://github.com/Dancan254/ship-club/actions/runs/46726544731) passed. No dogfood pull requests were created; do not represent these direct commits as PR-based delivery evidence.
 - Three controlled runs are enough to expose workflow issues, not enough to support broad productivity claims or universal reliability claims.
 
 ## Next decisions
