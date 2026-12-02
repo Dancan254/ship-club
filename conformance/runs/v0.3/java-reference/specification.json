@@ -1,0 +1,97 @@
+{
+  "schema_version": "1.0",
+  "id": "java-task-api-reference",
+  "title": "Deliver a persistent Java task API as Ship Club's launch reference",
+  "problem": "Ship Club's only executable greenfield example is a small Python application, so Java and Spring Boot users cannot see the workflow applied to their normal stack with persistence, integration tests, packaging, and CI.",
+  "outcome": "A complete Spring Boot task API under examples/task-api-java demonstrates a verified greenfield vertical slice using Java 25, Maven, PostgreSQL, Flyway, Testcontainers, real HTTP tests, a Docker build, and GitHub Actions while leaving the existing Python example intact.",
+  "non_goals": [
+    "Do not add a frontend, authentication, production deployment, OpenTelemetry, Lombok, or a general-purpose task management UI.",
+    "Do not replace or modify the existing Python task API or the is-prime conformance fixture.",
+    "Do not add a second Ship Club agent adapter, parallel execution, or a hosted service.",
+    "Do not create Git commits, push, open pull requests, tag releases, or publish artifacts."
+  ],
+  "constraints": [
+    "Use the latest stable Spring Boot GA available from Spring Initializr, Java 25, Maven with the wrapper, and package com.shipclub.taskapi.",
+    "Use feature-sliced packages, Spring MVC, Spring Data JPA, PostgreSQL, Flyway, validation, ProblemDetail errors, and Testcontainers with container beans and ServiceConnection.",
+    "Do not use Lombok or OpenTelemetry. Keep the example focused on delivery workflow evidence.",
+    "Keep application files beneath examples/task-api-java; add its tests to the existing root GitHub Actions workflow without weakening existing checks.",
+    "Use JDK 25 for Java commands and document Docker as a prerequisite for tests and local execution.",
+    "Use the development-skills:spring-scaffold, development-skills:spring-testing, and development-skills:devops-scaffold skills where applicable, following their current guidance.",
+    "Do not modify the specification or weaken acceptance checks to obtain a passing run.",
+    "Produce .work/v0.3/java-reference/java-task-api-reference.evidence.json from actual outcomes and obtain a clean independent reviewer pass before marking it verified."
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "AC-1",
+      "statement": "POST /tasks accepts a JSON title of 1 to 120 non-blank characters, persists a task in PostgreSQL with a unique integer ID and done=false, and returns HTTP 201 with a Location header and the task representation.",
+      "verification": [
+        "Run real HTTP integration tests against the application and a Testcontainers PostgreSQL database.",
+        "Verify two created tasks receive distinct IDs and survive retrieval from the database."
+      ]
+    },
+    {
+      "id": "AC-2",
+      "statement": "GET /tasks/{id} returns HTTP 200 and the persisted task for an existing ID, and HTTP 404 with an RFC 9457 ProblemDetail body for an unknown ID without leaking internals.",
+      "verification": [
+        "Exercise both paths through real HTTP integration tests and inspect status and response bodies."
+      ]
+    },
+    {
+      "id": "AC-3",
+      "statement": "PATCH /tasks/{id} accepts done=true or done=false, updates and persists that task, and returns HTTP 200; an unknown ID returns the same documented 404 contract.",
+      "verification": [
+        "Run real HTTP integration tests proving both completion states persist and unknown IDs return 404."
+      ]
+    },
+    {
+      "id": "AC-4",
+      "statement": "Missing, blank, over-length, malformed, and wrong-type task input is rejected with HTTP 400 and a ProblemDetail response without creating or modifying a task; unexpected failures use a fixed public error detail.",
+      "verification": [
+        "Run focused validation and error-handling tests, including malformed JSON and unexpected service failure, without weakening production error handling."
+      ]
+    },
+    {
+      "id": "AC-5",
+      "statement": "Flyway owns the PostgreSQL schema, Hibernate validates it, and the Maven test suite exercises the complete API through real HTTP with a PostgreSQL Testcontainers bean whose lifecycle matches the Spring context.",
+      "verification": [
+        "Run ./mvnw test from examples/task-api-java under JDK 25 and observe all unit and integration tests pass.",
+        "Inspect the migration, entity mapping, container configuration, and test scope."
+      ]
+    },
+    {
+      "id": "AC-6",
+      "statement": "The example includes a pinned, multi-stage, non-root Java 25 Dockerfile and the root CI workflow runs both the existing checks and the Java example tests on JDK 25 with Maven caching.",
+      "verification": [
+        "Inspect the Dockerfile and workflow, run the Java tests locally, and build the executable jar through ./mvnw package.",
+        "Run the repository's established Python tests and validator after the CI change."
+      ]
+    },
+    {
+      "id": "AC-7",
+      "statement": "A new user can follow the example README from a clean checkout to run tests, launch the application with PostgreSQL through spring-boot:test-run, and exercise create, retrieve, and patch requests; project guidance and architecture decisions match the implementation.",
+      "verification": [
+        "Validate the documented commands and HTTP examples, inspect generated project guidance and ADRs, and exercise the running HTTP application end to end with its documented entry point."
+      ]
+    }
+  ],
+  "risk": {
+    "level": "medium",
+    "areas": [
+      "Spring Boot 4.2 dependency coordinates and test APIs",
+      "Docker availability for PostgreSQL integration tests",
+      "Avoiding unrelated changes in the host Ship Club repository"
+    ],
+    "rollout": "Publish the example and its reproducible checks only after local acceptance, independent review, and remote CI pass.",
+    "rollback": "Remove examples/task-api-java and the Java CI job; existing Ship Club contracts and the Python example remain unchanged."
+  },
+  "skill_preferences": {
+    "prefer": [
+      "development-skills:spring-scaffold",
+      "development-skills:spring-testing",
+      "development-skills:devops-scaffold"
+    ],
+    "avoid": [
+      "development-skills:otel-setup"
+    ]
+  }
+}

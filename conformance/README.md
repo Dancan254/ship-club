@@ -10,7 +10,7 @@ Every supported adapter must eventually demonstrate:
 
 The initial `is-prime` case covers the walking skeleton only. It starts with failing tests and checks specification loading, bounded implementation, test execution, independent review, and evidence consistency. Passing this case does not make an adapter production-ready or prove the complete support matrix.
 
-See the [v0.2 dogfood evidence](runs/v0.2/README.md) for sanitized specifications, observed outcomes, measurements, and limitations from real bug-fix, brownfield, and greenfield runs.
+See the [v0.2 dogfood evidence](runs/v0.2/README.md) for real bug-fix, brownfield, and Python greenfield runs, and the [v0.3 reference evidence](runs/v0.3/README.md) for the Java/Spring Boot delivery. Both include sanitized specifications, observed outcomes, measurements, and limitations.
 
 Run the Kimi scenario explicitly:
 
