@@ -27,16 +27,16 @@ Ship Club coordinates delivery; it does not replace tests, CI, code review, or h
 
 ## Status
 
-This repository contains the **v0.3 development build**, not a production-ready software factory.
+This repository contains **v0.3.0**, an evidence-first delivery toolkit, not a production-ready software factory.
 
 | Proven | Not yet proven |
 | --- | --- |
-| 20 contract tests and structural validation | Interactive plugin installation and upgrades |
-| Real Kimi conformance plus local bug-fix, brownfield, and greenfield runs | Incremental commits and production releases |
-| Failing baselines preserved separately from final checks | A second native agent adapter |
+| 20 contract tests and structural validation | Production use and production deployment |
+| Real Kimi conformance plus local bug-fix, brownfield, and greenfield runs | Incremental commits across broader workloads |
+| Interactive installation, discovery, upgrade, removal, and installed-command delivery | A second native agent adapter |
 | Clean independent reviews and verified evidence in all dogfood runs | External adoption and broader workloads |
 
-The successful fixture run implemented `is_prime`, independently reran its tests and import-path smoke check, and confirmed that the specification and acceptance tests were unchanged. The v0.2 dogfood runs added a real application bug fix, a bounded brownfield endpoint, and a greenfield HTTP slice. The v0.3 run added the [Java/Spring Boot reference](examples/task-api-java/README.md) with PostgreSQL, real HTTP integration tests, packaging, Docker, and CI. See the [conformance details](conformance/README.md), [v0.2 evidence pack](conformance/runs/v0.2/README.md), and [v0.3 reference evidence](conformance/runs/v0.3/README.md).
+The successful fixture runs implemented `is_prime`, independently reran its tests and import-path smoke check, and confirmed that the specification and acceptance tests were unchanged. The v0.2 dogfood runs added a real application bug fix, a bounded brownfield endpoint, and a greenfield HTTP slice. The v0.3 runs added the [Java/Spring Boot reference](examples/task-api-java/README.md) with PostgreSQL, real HTTP integration tests, packaging, Docker, and CI, plus an installed-command fixture delivery. See the [conformance details](conformance/README.md), [v0.2 evidence pack](conformance/runs/v0.2/README.md), [v0.3 evidence](conformance/runs/v0.3/README.md), and [interactive plugin acceptance](conformance/runs/v0.3/plugin-acceptance.md).
 
 It is not yet a hosted platform, dashboard, autonomous deployment system, or multi-agent-framework product. Agent-generated evidence records claims and observations; reproducible checks, CI, and human judgment remain authoritative.
 
@@ -102,7 +102,7 @@ From Kimi Code, using the absolute path to this checkout:
 /reload
 ```
 
-The automated conformance runner exercises the same skills and reviewer directly; interactive plugin installation is a separate manual acceptance step and is not covered by that runner.
+The automated conformance runner exercises the same skills and reviewer directly. Interactive installation, discovery, upgrade, removal, and installed-command delivery are covered separately by the [acceptance guide](docs/acceptance.md) and [verified v0.3 lifecycle record](conformance/runs/v0.3/plugin-acceptance.md).
 
 ### 3. Create a specification
 
@@ -204,7 +204,7 @@ This consumes the configured Kimi account's model quota. Non-interactive Kimi ru
 | --- | --- |
 | Portable specification contract | Walking skeleton |
 | Portable evidence contract | Walking skeleton |
-| Kimi Code skills and reviewer | Local conformance and four dogfood scenarios passed; interactive installation and production use pending |
+| Kimi Code skills and reviewer | Local conformance, five dogfood scenarios, and interactive lifecycle passed; production use pending |
 | Other coding agents | Portable core only; no native support claimed |
 | Parallel Tower missions | Not part of the current workflow |
 | Hosted UI or control plane | Not planned until the workflow proves a need |
@@ -221,11 +221,11 @@ This consumes the configured Kimi account's model quota. Non-interactive Kimi ru
 ## Roadmap
 
 - [x] Prove the walking skeleton with a real Kimi conformance run.
-- [ ] Verify interactive plugin installation and upgrades.
+- [x] Verify interactive plugin installation and upgrades.
 - [x] Dogfood bug fixes, brownfield features, and greenfield vertical slices.
-- [x] Measure rework, review findings, human interventions, time, and token usage.
+- [x] Measure rework, review findings, human interventions, time, and token usage where available.
 - [x] Deliver a Java/Spring Boot reference with persistence, real HTTP tests, packaging, Docker, and CI configuration.
-- [ ] Package and verify clean installation and upgrades.
+- [x] Package and verify clean installation and upgrades.
 - [ ] Launch with the complete reference application and real PR evidence.
 - [ ] Add one second adapter and a shared conformance suite.
 - [ ] Add optional parallel work only after the sequential workflow is reliable.

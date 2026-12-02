@@ -1,14 +1,15 @@
 {
-  "runs": 1,
+  "runs": 2,
   "scenarios": {
+    "bug_fix": 1,
     "greenfield_slice": 1
   },
   "statuses": {
-    "verified": 1
+    "verified": 2
   },
   "elapsed_seconds": {
-    "total": 2579,
-    "mean": 2579.0
+    "total": 2891,
+    "mean": 1445.5
   },
   "token_usage": {
     "recorded_runs": 1,

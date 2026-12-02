@@ -1,4 +1,4 @@
-# Ship Club v0.3.0 — release candidate
+# Ship Club v0.3.0
 
 **Ship Club: No Way Slop.** From specification to verified release, one increment at a time.
 
@@ -14,7 +14,7 @@ Ship Club is an independent community project created by a Kimi Ambassador. It i
 
 ## Verification
 
-See the sanitized v0.3 evidence under `conformance/runs/v0.3/` for actual checks, elapsed time, token usage, review results, and limitations. A clean source copy passed all documented automated suites, and a separate reviewer covering the complete v0.3 diff returned CLEAN. [PR #11](https://github.com/Dancan254/ship-club/pull/11) and its [initial two-job CI run](https://github.com/Dancan254/ship-club/actions/runs/46883772083) now provide real remote publication evidence. Release links must be added only after a release exists.
+See the sanitized v0.3 evidence under `conformance/runs/v0.3/` for actual checks, elapsed time, token usage, review results, and limitations. A clean source copy passed all documented automated suites, and a separate reviewer covering the complete v0.3 diff returned CLEAN. The [interactive plugin acceptance](../conformance/runs/v0.3/plugin-acceptance.md) passed installation, discovery, a 312-second installed-command delivery with a clean review, managed-copy upgrade, and removal on Kimi Code 2.8.1. [PR #11](https://github.com/Dancan254/ship-club/pull/11) and its [initial two-job CI run](https://github.com/Dancan254/ship-club/actions/runs/46883772083) provide real remote publication evidence.
 
 The existing Python example remains available as a small, dependency-free greenfield scenario. Java reference support does not imply a second coding-agent adapter.
 

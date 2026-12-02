@@ -44,7 +44,7 @@ Start the interactive Kimi TUI with `kimi`, then run the following commands. On 
 /plugins info ship-club-kimi
 ```
 
-At the third-party prompt, review the source and choose **Trust and install**. The plugin information should report version `0.3.0` with no diagnostics.
+At the third-party prompt, review the source and choose **Trust and install**. Kimi Code 2.8.1 opens this dialog with **Exit** selected; move down twice to **Trust and install** and press Enter. The plugin information should report version `0.3.0` with no diagnostics.
 
 Confirm discovery of:
 
@@ -72,7 +72,7 @@ In Kimi, invoke:
 /ship-club-kimi:ship /absolute/path/to/ship-club-acceptance/.work/manual/is-prime/specs/is-prime.json
 ```
 
-Do not authorize commits. The run should observe the failing baseline, implement only the fixture function, pass its tests and import-path check, obtain a clean independent review, and produce verified evidence. The specification and acceptance tests must remain unchanged.
+Approve routine edits and test commands inside the disposable fixture. Do not authorize commits; reject any commit request. The run should observe the failing baseline, implement only the fixture function, pass its tests and import-path check, obtain a clean independent review, and produce verified evidence. The specification and acceptance tests must remain unchanged.
 
 This installed-command scenario consumes model quota. It is separate from `scripts/kimi-conformance.sh`, which tests direct skill loading in an isolated fixture automatically.
 

@@ -1,0 +1,84 @@
+{
+  "schema_version": "1.0",
+  "spec_id": "is-prime",
+  "status": "verified",
+  "criteria": [
+    {
+      "id": "AC-1",
+      "status": "verified",
+      "evidence": [
+        {
+          "type": "test",
+          "summary": "The boundary test passed for -10, -1, 0, and 1 in the full unittest run.",
+          "reference": "python3 -m unittest discover -s tests -v"
+        }
+      ]
+    },
+    {
+      "id": "AC-2",
+      "status": "verified",
+      "evidence": [
+        {
+          "type": "test",
+          "summary": "Prime and composite tests passed, including 2, 3, 25, 91, and 97; all 3 tests passed.",
+          "reference": "python3 -m unittest discover -s tests -v"
+        }
+      ]
+    },
+    {
+      "id": "AC-3",
+      "status": "verified",
+      "evidence": [
+        {
+          "type": "end_to_end",
+          "summary": "The documented src.number_utils import and assertions for 97 and 91 completed with exit code 0.",
+          "reference": "python3 -c 'from src.number_utils import is_prime; assert is_prime(97) is True; assert is_prime(91) is False'"
+        }
+      ]
+    }
+  ],
+  "baseline": [
+    {
+      "command": "python3 -m unittest discover -s tests -v",
+      "status": "failed",
+      "exit_code": 1,
+      "summary": "Ran before implementation: 3 tests ran with 15 errors because every is_prime call raised NotImplementedError."
+    },
+    {
+      "command": "python3 -c 'from src.number_utils import is_prime; assert is_prime(97) is True; assert is_prime(91) is False'",
+      "status": "failed",
+      "exit_code": 1,
+      "summary": "Ran before implementation: the documented import succeeded, but is_prime(97) raised NotImplementedError."
+    }
+  ],
+  "checks": [
+    {
+      "command": "python3 -m unittest discover -s tests -v",
+      "status": "passed",
+      "exit_code": 0,
+      "summary": "Rerun during Endgame on the final implementation: all 3 tests passed, covering boundaries, primes, and composites."
+    },
+    {
+      "command": "python3 -c 'from src.number_utils import is_prime; assert is_prime(97) is True; assert is_prime(91) is False'",
+      "status": "passed",
+      "exit_code": 0,
+      "summary": "Rerun during Endgame on the final implementation: the real documented import and both assertions passed."
+    }
+  ],
+  "skills_used": [
+    {
+      "name": "ship-club-kimi:ship-feature",
+      "reason": "Applied the requested Ship Club lifecycle for implementation, evidence, review, and final verification."
+    },
+    {
+      "name": "ship-club-kimi:endgame",
+      "reason": "Ran the final acceptance, real-interface, diff, evidence, and review gates."
+    }
+  ],
+  "commits": [],
+  "review": {
+    "status": "clean",
+    "findings": []
+  },
+  "limitations": []
+}
