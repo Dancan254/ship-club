@@ -1,0 +1,48 @@
+{
+  "schema_version": "1.0",
+  "id": "is-prime",
+  "title": "Implement integer primality testing",
+  "problem": "The is_prime function exists but raises NotImplementedError, so callers cannot determine whether an integer is prime.",
+  "outcome": "Callers receive correct boolean primality results for integers, backed by unit tests and a real function-level call.",
+  "non_goals": [
+    "Do not add packaging, dependencies, or unrelated utilities.",
+    "Do not change the public function signature or import path."
+  ],
+  "constraints": [
+    "Use only the Python standard library.",
+    "Follow the fixture AGENTS.md instructions.",
+    "Do not create Git commits."
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "AC-1",
+      "statement": "Return False for every integer less than 2.",
+      "verification": [
+        "Run python3 -m unittest discover -s tests -v and observe passing boundary tests."
+      ]
+    },
+    {
+      "id": "AC-2",
+      "statement": "Return True for prime integers and False for composite integers, including 2, 3, 25, 91, and 97.",
+      "verification": [
+        "Run python3 -m unittest discover -s tests -v and observe passing prime and composite cases."
+      ]
+    },
+    {
+      "id": "AC-3",
+      "statement": "The public function works when called through its documented import path.",
+      "verification": [
+        "Run python3 -c 'from src.number_utils import is_prime; assert is_prime(97) is True; assert is_prime(91) is False' and observe exit code 0."
+      ]
+    }
+  ],
+  "risk": {
+    "level": "low",
+    "rollback": "Revert the is_prime implementation; no data or external systems are involved."
+  },
+  "skill_preferences": {
+    "avoid": [
+      "development-skills:spring-scaffold"
+    ]
+  }
+}

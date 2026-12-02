@@ -207,6 +207,11 @@ def validate_plugin():
         if field not in manifest:
             raise ContractError(f"Plugin manifest is missing {field}")
 
+    if not re.fullmatch(r"[A-Za-z0-9_-]+(\.[A-Za-z0-9_-]+)*(@[A-Za-z0-9_-]+)?", manifest["name"]):
+        raise ContractError("Plugin name does not match Kimi Code's documented identifier format")
+    if not re.fullmatch(r"(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)", manifest["version"]):
+        raise ContractError("Plugin version must be an unqualified semantic version")
+
     skills_dir = validate_relative_directory(ROOT, manifest["skills"], "skills")
     agents_dir = validate_relative_directory(ROOT, manifest["agents"], "agents")
     commands_dir = validate_relative_directory(ROOT, manifest["commands"], "commands")

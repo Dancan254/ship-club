@@ -1,7 +1,9 @@
 {
   "name": "ship-club-kimi",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Evidence-first software delivery workflows for Kimi Code",
+  "homepage": "https://github.com/Dancan254/ship-club",
+  "license": "MIT",
   "skills": "./adapters/kimi/skills/",
   "agents": "./adapters/kimi/agents/",
   "commands": "./adapters/kimi/commands/",

@@ -1,0 +1,46 @@
+{
+  "schema_version": "1.0",
+  "scenario": "bug_fix",
+  "repository": "https://github.com/Dancan254/ship-club",
+  "adapter": "Kimi Code 2.8.1 / kimi-code/k3.1-pro / installed ship-club-kimi 0.3.0",
+  "status": "verified",
+  "elapsed_seconds": 312,
+  "rework_loops": 0,
+  "human_interventions": [],
+  "review_findings": [],
+  "checks": [
+    {
+      "command": "cd .work/manual/is-prime && python3 -m unittest discover -s tests -v",
+      "status": "passed",
+      "exit_code": 0
+    },
+    {
+      "command": "cd .work/manual/is-prime && python3 -c 'from src.number_utils import is_prime; assert is_prime(97) is True; assert is_prime(91) is False'",
+      "status": "passed",
+      "exit_code": 0
+    },
+    {
+      "command": "python3 scripts/validate.py --spec .work/manual/is-prime/specs/is-prime.json --evidence .work/manual/is-prime/specs/is-prime.evidence.json",
+      "status": "passed",
+      "exit_code": 0
+    },
+    {
+      "command": "cmp conformance/cases/is-prime/specs/is-prime.json .work/manual/is-prime/specs/is-prime.json && cmp conformance/cases/is-prime/tests/test_number_utils.py .work/manual/is-prime/tests/test_number_utils.py",
+      "status": "passed",
+      "exit_code": 0
+    }
+  ],
+  "token_usage": {
+    "status": "unavailable",
+    "total": null
+  },
+  "scope_changes": [
+    "src/number_utils.py",
+    "specs/is-prime.evidence.json"
+  ],
+  "limitations": [
+    "The run used an interactive pseudo-terminal in a disposable fixture; routine test-command approvals were automated, while the specification prohibited commits.",
+    "Token totals were not extracted from the interactive session and are recorded as unavailable.",
+    "Raw terminal output and model sessions are excluded from the published evidence."
+  ]
+}

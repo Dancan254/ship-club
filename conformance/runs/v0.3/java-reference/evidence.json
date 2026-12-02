@@ -1,0 +1,178 @@
+{
+  "schema_version": "1.0",
+  "spec_id": "java-task-api-reference",
+  "status": "verified",
+  "criteria": [
+    {
+      "id": "AC-1",
+      "status": "verified",
+      "evidence": [
+        {
+          "type": "test",
+          "summary": "Real HTTP integration tests created two tasks with distinct integer IDs, done=false, 201 responses, and Location headers, then loaded both persisted rows from PostgreSQL. The documented live create request also returned 201 with the expected body and absolute Location.",
+          "reference": "examples/task-api-java/src/test/java/com/shipclub/taskapi/task/TaskApiIntegrationTest.java"
+        }
+      ]
+    },
+    {
+      "id": "AC-2",
+      "status": "verified",
+      "evidence": [
+        {
+          "type": "test",
+          "summary": "Real HTTP tests returned the persisted representation for an existing ID and a 404 application/problem+json response for an unknown ID. Live curl retrieval returned 200 and the unknown-ID request returned Task Not Found.",
+          "reference": "examples/task-api-java/src/test/java/com/shipclub/taskapi/task/TaskApiIntegrationTest.java"
+        }
+      ]
+    },
+    {
+      "id": "AC-3",
+      "status": "verified",
+      "evidence": [
+        {
+          "type": "test",
+          "summary": "Real HTTP PATCH requests set done=true and then done=false, with repository reads proving both states persisted. Unknown IDs returned the same 404 contract as GET, and the live documented patch returned 200 with done=true.",
+          "reference": "examples/task-api-java/src/test/java/com/shipclub/taskapi/task/TaskApiIntegrationTest.java"
+        }
+      ]
+    },
+    {
+      "id": "AC-4",
+      "status": "verified",
+      "evidence": [
+        {
+          "type": "test",
+          "summary": "Real HTTP tests returned 400 ProblemDetail responses for missing, blank, over-length, numeric, and malformed titles and for wrong-type done values, with repository assertions proving no create or modification. Strict deserializers resolved observed JSON coercion failures. An injected unexpected service failure returned 500 with fixed public detail and no exception field.",
+          "reference": "examples/task-api-java/src/test/java/com/shipclub/taskapi/task/TaskApiIntegrationTest.java; examples/task-api-java/src/test/java/com/shipclub/taskapi/task/TaskControllerTest.java"
+        }
+      ]
+    },
+    {
+      "id": "AC-5",
+      "status": "verified",
+      "evidence": [
+        {
+          "type": "command",
+          "summary": "The complete Maven suite passed 15 tests under JDK 25. Startup logs showed Testcontainers 2.0.5, PostgreSQL 18, Flyway applying V1, and Hibernate schema validation. Inspection confirmed the migration, identity mapping, ddl-auto=validate, and Spring-managed ServiceConnection container bean.",
+          "reference": "examples/task-api-java/pom.xml; examples/task-api-java/src/test/java/com/shipclub/taskapi/IntegrationTestContainers.java"
+        }
+      ]
+    },
+    {
+      "id": "AC-6",
+      "status": "verified",
+      "evidence": [
+        {
+          "type": "command",
+          "summary": "Maven packaging passed all 15 tests and produced the executable JAR. The final digest-pinned Docker image built successfully with runtime user app. The root CI job uses JDK 25 and Maven caching without changing existing checks.",
+          "reference": "examples/task-api-java/Dockerfile; .github/workflows/ci.yml"
+        },
+        {
+          "type": "command",
+          "summary": "After the CI change, 20 repository tests, contract validation, shell syntax validation, six existing Python API tests, and the Python standalone smoke check passed.",
+          "reference": "tests/test_contracts.py; scripts/validate.py; examples/task-api"
+        }
+      ]
+    },
+    {
+      "id": "AC-7",
+      "status": "verified",
+      "evidence": [
+        {
+          "type": "end_to_end",
+          "summary": "The final documented spring-boot:test-run entry point launched under JDK 25 with Docker. Live curl and JSON assertions passed for create, retrieve, patch, unknown ID, and wrong-type title/done inputs; the server was stopped afterward. The README, nested contributor guidance, and two accepted ADRs match the implementation.",
+          "reference": "examples/task-api-java/README.md; examples/task-api-java/AGENTS.md; examples/task-api-java/docs/adr"
+        }
+      ]
+    }
+  ],
+  "baseline": [
+    {
+      "command": "python3 -m unittest discover -s tests -v",
+      "status": "passed",
+      "exit_code": 0,
+      "summary": "18 repository contract tests passed before the Java implementation; concurrent v0.3 packaging work later increased this to 20."
+    },
+    {
+      "command": "python3 scripts/validate.py",
+      "status": "passed",
+      "exit_code": 0,
+      "summary": "Repository validation passed before implementation."
+    },
+    {
+      "command": "java -version; mvn -version; docker --version; docker info --format '{{.ServerVersion}}'",
+      "status": "passed",
+      "exit_code": 0,
+      "summary": "JDK 25, Maven 3.9.10, and Docker server 29.10.1 were available; JDK 25 was selected explicitly for every Java command."
+    }
+  ],
+  "checks": [
+    {
+      "command": "cd examples/task-api-java && ./mvnw test",
+      "status": "passed",
+      "exit_code": 0,
+      "summary": "With JDK 25 selected, 15 tests passed: 14 real HTTP/PostgreSQL integration invocations and one unexpected-error MVC test."
+    },
+    {
+      "command": "cd examples/task-api-java && ./mvnw package",
+      "status": "passed",
+      "exit_code": 0,
+      "summary": "All 15 tests passed and Spring Boot created the executable JAR."
+    },
+    {
+      "command": "python3 -m unittest discover -s tests -v && python3 scripts/validate.py && bash -n scripts/kimi-conformance.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "summary": "20 repository tests, contract validation, and shell syntax validation passed after the CI change."
+    },
+    {
+      "command": "cd examples/task-api && python3 -m unittest discover -s tests -v && python3 tests/smoke.py",
+      "status": "passed",
+      "exit_code": 0,
+      "summary": "All six existing Python API tests and the standalone HTTP smoke check passed."
+    },
+    {
+      "command": "cd examples/task-api-java && ./mvnw spring-boot:test-run, then run the documented curl and JSON assertions",
+      "status": "passed",
+      "exit_code": 0,
+      "summary": "The final application and PostgreSQL container satisfied every live HTTP assertion; the development server was intentionally stopped after verification."
+    },
+    {
+      "command": "cd examples/task-api-java && docker build -t ship-club-task-api:verification .",
+      "status": "passed",
+      "exit_code": 0,
+      "summary": "The final digest-pinned multi-stage Dockerfile built successfully; Docker image inspection confirmed Config.User=app. The local verification image was removed afterward."
+    }
+  ],
+  "skills_used": [
+    {
+      "name": "development-skills:spring-scaffold",
+      "reason": "Bootstrapped Spring Boot 4.2.0, the latest GA reported by Spring Initializr, with Java 25, PostgreSQL, Flyway, feature slices, and no Lombok or OpenTelemetry."
+    },
+    {
+      "name": "development-skills:spring-testing",
+      "reason": "Used Boot 4 test APIs and a Spring-managed PostgreSQL Testcontainers bean for real HTTP integration tests."
+    },
+    {
+      "name": "development-skills:devops-scaffold",
+      "reason": "Added the multi-stage non-root Java 25 Dockerfile and cached JDK 25 Maven CI checks without changing existing checks."
+    },
+    {
+      "name": "ship-feature",
+      "reason": "Coordinated specification-scoped implementation, verification, evidence, and independent review."
+    },
+    {
+      "name": "endgame",
+      "reason": "Applied the final acceptance, broader regression, review, evidence, and delivery-scope gates."
+    }
+  ],
+  "commits": [],
+  "review": {
+    "status": "clean",
+    "findings": []
+  },
+  "limitations": [
+    "Remote CI had not run when this local delivery was verified because no push or pull request was authorized.",
+    "Raw model sessions, logs, and live-request artifacts are excluded. Published references point to reproducible source, tests, and documented commands."
+  ]
+}

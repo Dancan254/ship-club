@@ -10,7 +10,9 @@ The Kimi adapter packages three native skills, two commands, and an independent 
 - `reviewer`: read-only independent review.
 - `/ship-club-kimi:ship` and `/ship-club-kimi:endgame`: plugin commands.
 
-## Install the development plugin
+## Install the plugin
+
+The manifest and lifecycle below follow the [official Kimi Code plugin documentation](https://www.kimi.com/code/docs/en/kimi-code-cli/customization/plugins.html). The v0.3 acceptance target is Kimi Code 2.8.1.
 
 From a local Ship Club checkout, enter these commands in Kimi Code:
 
@@ -19,7 +21,20 @@ From a local Ship Club checkout, enter these commands in Kimi Code:
 /reload
 ```
 
-Then run:
+At the third-party trust prompt, choose **Trust and install** only after reviewing the source. To install a published release instead, use:
+
+```text
+/plugins install https://github.com/Dancan254/ship-club/releases/tag/v0.3.0
+/reload
+```
+
+Use `/plugins list` to confirm installation and `/plugins info ship-club-kimi` to inspect its manifest and diagnostics. A healthy installation discovers:
+
+- Commands: `/ship-club-kimi:ship` and `/ship-club-kimi:endgame`.
+- Skills: `ship-club-kimi:ship-feature`, `ship-club-kimi:incremental-commit`, and `ship-club-kimi:endgame`.
+- Agent: `reviewer`, discovered automatically from the plugin without project-level registration.
+
+Run a delivery from the target application repository:
 
 ```text
 /ship-club-kimi:ship /absolute/path/to/specification.json
@@ -27,7 +42,22 @@ Then run:
 
 For complex work, start Kimi with `kimi --plan` or enter Plan mode before invoking the command. Plan approval remains with the user.
 
-The conformance runner loads skills and the reviewer directly. It does not exercise interactive plugin installation; perform that as a separate manual acceptance step before announcing a plugin release.
+Kimi installs plugins per user, not per project. Local installations are copied to `$KIMI_CODE_HOME/plugins/managed/ship-club-kimi/`; changing the original checkout does not change the installed copy.
+
+## Upgrade or remove
+
+To upgrade a local development installation, repeat `/plugins install /absolute/path/to/ship-club` after reviewing the changed source, then run `/reload`. For a published version, install its release URL. Use `/plugins info ship-club-kimi` to confirm the reported version and diagnostics.
+
+To deactivate Ship Club:
+
+```text
+/plugins remove ship-club-kimi
+/reload
+```
+
+Kimi removes the installation record but retains the managed copy and original source files. Ship Club does not modify unrelated global settings, skills, agents, or brand kits during installation, upgrade, or removal. A user, extra, or project agent named `reviewer` shadows the plugin reviewer because those sources have higher precedence; check the active agent list if review discovery is ambiguous.
+
+The conformance runner loads skills and the reviewer directly. It does not replace the interactive installation, upgrade, removal, and installed-command acceptance checks.
 
 ## Run without installing the plugin
 

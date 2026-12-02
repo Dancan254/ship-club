@@ -1,0 +1,70 @@
+{
+  "schema_version": "1.0",
+  "scenario": "greenfield_slice",
+  "repository": "https://github.com/Dancan254/ship-club",
+  "adapter": "Kimi Code 2.8.1 / kimi-code/k3.1-pro",
+  "status": "verified",
+  "elapsed_seconds": 2579,
+  "rework_loops": 2,
+  "human_interventions": [],
+  "review_findings": [
+    {
+      "severity": "major",
+      "summary": "PATCH accepted string and numeric done values through Jackson coercion instead of returning 400."
+    },
+    {
+      "severity": "major",
+      "summary": "Dockerfile and PostgreSQL container images used mutable tags rather than immutable digests."
+    }
+  ],
+  "checks": [
+    {
+      "command": "cd examples/task-api-java && ./mvnw test",
+      "status": "passed",
+      "exit_code": 0
+    },
+    {
+      "command": "cd examples/task-api-java && ./mvnw package",
+      "status": "passed",
+      "exit_code": 0
+    },
+    {
+      "command": "cd examples/task-api-java && ./mvnw spring-boot:test-run with documented curl assertions",
+      "status": "passed",
+      "exit_code": 0
+    },
+    {
+      "command": "cd examples/task-api-java && docker build -t ship-club-task-api:verification .",
+      "status": "passed",
+      "exit_code": 0
+    },
+    {
+      "command": "python3 -m unittest discover -s tests -v && python3 scripts/validate.py",
+      "status": "passed",
+      "exit_code": 0
+    },
+    {
+      "command": "cd examples/task-api && python3 -m unittest discover -s tests -v && python3 tests/smoke.py",
+      "status": "passed",
+      "exit_code": 0
+    }
+  ],
+  "token_usage": {
+    "status": "recorded",
+    "input_other": 290552,
+    "output": 57051,
+    "input_cache_read": 10336670,
+    "input_cache_creation": 0,
+    "total": 10684273
+  },
+  "scope_changes": [
+    ".github/workflows/ci.yml",
+    "examples/task-api-java/"
+  ],
+  "limitations": [
+    "Remote CI had not run when this local delivery was verified because no push or pull request was authorized.",
+    "The run loaded adapter skills directly and does not prove interactive plugin installation; that acceptance gate is tracked separately.",
+    "Concurrent v0.3 packaging and documentation edits were outside the reviewed Java diff and were checked separately.",
+    "Raw sessions, logs, credentials, and live-request artifacts are excluded from the published evidence."
+  ]
+}
