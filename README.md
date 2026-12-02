@@ -32,7 +32,7 @@ This repository contains the **v0.3 development build**, not a production-ready 
 | Proven | Not yet proven |
 | --- | --- |
 | 20 contract tests and structural validation | Interactive plugin installation and upgrades |
-| Real Kimi conformance plus local bug-fix, brownfield, and greenfield runs | Incremental commits, PR-based CI, and production releases |
+| Real Kimi conformance plus local bug-fix, brownfield, and greenfield runs | Incremental commits and production releases |
 | Failing baselines preserved separately from final checks | A second native agent adapter |
 | Clean independent reviews and verified evidence in all dogfood runs | External adoption and broader workloads |
 

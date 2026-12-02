@@ -24,7 +24,7 @@ Checked on 2026-12-01:
 | Interactive plugin | Install, discovery, installed-command delivery, upgrade, and removal | Interactive acceptance pending |
 | Clean README path | Fresh source copy and documented commands | Passed with 20 contract tests, six Python tests plus smoke, and 15 Java tests; remote GitHub clone remains a post-publish check |
 | Full-project independent review | Separate Kimi reviewer covering the complete v0.3 diff | CLEAN; raw session excluded |
-| Remote CI and PR | Real pull request, passed checks, review evidence, and sanitized links | Not authorized yet |
+| Remote CI and PR | Real pull request, passed checks, review evidence, and sanitized links | [PR #11](https://github.com/Dancan254/ship-club/pull/11) opened; [initial two-job CI](https://github.com/Dancan254/ship-club/actions/runs/46883772083) passed |
 | Release | Versioned notes, tag, GitHub release, and final acceptance | Not authorized yet |
 
 ## Post-launch boundaries

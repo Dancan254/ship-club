@@ -14,7 +14,7 @@ Ship Club is an independent community project created by a Kimi Ambassador. It i
 
 ## Verification
 
-See the sanitized v0.3 evidence under `conformance/runs/v0.3/` for actual checks, elapsed time, token usage, review results, and limitations. A clean source copy passed all documented automated suites, and a separate reviewer covering the complete v0.3 diff returned CLEAN. Remote CI and release links must be added only after they exist.
+See the sanitized v0.3 evidence under `conformance/runs/v0.3/` for actual checks, elapsed time, token usage, review results, and limitations. A clean source copy passed all documented automated suites, and a separate reviewer covering the complete v0.3 diff returned CLEAN. [PR #11](https://github.com/Dancan254/ship-club/pull/11) and its [initial two-job CI run](https://github.com/Dancan254/ship-club/actions/runs/46883772083) now provide real remote publication evidence. Release links must be added only after a release exists.
 
 The existing Python example remains available as a small, dependency-free greenfield scenario. Java reference support does not imply a second coding-agent adapter.
 

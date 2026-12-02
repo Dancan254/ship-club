@@ -34,8 +34,12 @@ Raw model sessions, logs, credentials, review traces, and live-response artifact
 - One 43-minute reference run is useful for exposing workflow and implementation defects, not for claiming universal reliability or productivity improvements.
 - Java reference support does not constitute a second coding-agent adapter.
 
+## Remote publication evidence
+
+After the local run, [PR #11](https://github.com/Dancan254/ship-club/pull/11) supplied the first real v0.3 pull-request path. Its [initial GitHub Actions run](https://github.com/Dancan254/ship-club/actions/runs/46883772083) passed both `contracts` and `java-task-api`. These remote results supplement rather than rewrite the historical local run record.
+
 ## Next gates
 
 A clean source copy with no carried-over build output passed 20 contract tests, six Python tests plus smoke, and all 15 Java tests. A separate reviewer covering the complete v0.3 diff returned CLEAN.
 
-Complete the [interactive acceptance guide](../../../docs/acceptance.md), then obtain real PR, CI, release, and clean GitHub-clone evidence when publication is authorized. Track naming and launch status in [launch readiness](../../../docs/launch-readiness.md).
+Complete the [interactive acceptance guide](../../../docs/acceptance.md), then obtain final release and clean GitHub-clone evidence when authorized. Track naming and launch status in [launch readiness](../../../docs/launch-readiness.md).
