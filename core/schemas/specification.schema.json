@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://shipclub.dev/schemas/specification.schema.json",
+  "$id": "https://github.com/Dancan254/ship-club/blob/main/core/schemas/specification.schema.json",
   "title": "Ship Club delivery specification",
   "type": "object",
   "additionalProperties": false,

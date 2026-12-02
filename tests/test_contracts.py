@@ -1,6 +1,7 @@
 import copy
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from scripts import validate
 
@@ -97,6 +98,20 @@ class ContractTest(unittest.TestCase):
         ):
             self.assertIn(requirement, workflow)
         self.assertIn("return `not_run`", reviewer)
+
+    def test_plugin_rejects_an_invalid_kimi_identifier(self):
+        original = validate.load_json(ROOT / "kimi.plugin.json")
+        original["name"] = "ship club"
+        with mock.patch.object(validate, "load_json", return_value=original):
+            with self.assertRaisesRegex(validate.ContractError, "identifier format"):
+                validate.validate_plugin()
+
+    def test_plugin_rejects_a_non_semantic_version(self):
+        original = validate.load_json(ROOT / "kimi.plugin.json")
+        original["version"] = "v0.3.0"
+        with mock.patch.object(validate, "load_json", return_value=original):
+            with self.assertRaisesRegex(validate.ContractError, "semantic version"):
+                validate.validate_plugin()
 
     def test_conformance_fixture_has_an_isolated_git_project_root(self):
         runner = (ROOT / "scripts/kimi-conformance.sh").read_text(encoding="utf-8")
