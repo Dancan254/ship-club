@@ -8,13 +8,13 @@ Ship Club is an independent community project created by a Kimi Ambassador. It i
 
 - A Java 25 and Spring Boot 4.2 reference application with PostgreSQL persistence, Flyway migrations, real HTTP integration tests, Testcontainers, a non-root Docker build, and a dedicated CI job.
 - A repeatable Kimi plugin path covering installation, capability discovery, managed-copy upgrades, removal, and an installed-command delivery.
-- A clean-checkout [acceptance guide](acceptance.md) for testing the complete workflow.
+- A clean-checkout [acceptance guide](https://github.com/Dancan254/ship-club/blob/v0.3.0/docs/acceptance.md) for testing the complete workflow.
 - Stronger package validation for Kimi plugin identifiers and semantic versions.
 - Schema identifiers now use the project's real GitHub location rather than an unverified custom domain.
 
 ## Verification
 
-See the sanitized v0.3 evidence under `conformance/runs/v0.3/` for actual checks, elapsed time, token usage, review results, and limitations. A clean source copy passed all documented automated suites, and a separate reviewer covering the complete v0.3 diff returned CLEAN. The [interactive plugin acceptance](../conformance/runs/v0.3/plugin-acceptance.md) passed installation, discovery, a 312-second installed-command delivery with a clean review, managed-copy upgrade, and removal on Kimi Code 2.8.1. [PR #11](https://github.com/Dancan254/ship-club/pull/11) and its [initial two-job CI run](https://github.com/Dancan254/ship-club/actions/runs/46883772083) provide real remote publication evidence.
+See the [sanitized v0.3 evidence](https://github.com/Dancan254/ship-club/tree/v0.3.0/conformance/runs/v0.3) for actual checks, elapsed time, token usage, review results, and limitations. A clean source copy passed all documented automated suites, and a separate reviewer covering the complete v0.3 diff returned CLEAN. The [interactive plugin acceptance](https://github.com/Dancan254/ship-club/blob/v0.3.0/conformance/runs/v0.3/plugin-acceptance.md) passed installation, discovery, a 312-second installed-command delivery with a clean review, managed-copy upgrade, and removal on Kimi Code 2.8.1. [PR #11](https://github.com/Dancan254/ship-club/pull/11) and its [initial two-job CI run](https://github.com/Dancan254/ship-club/actions/runs/46883772083) provide real remote publication evidence.
 
 The existing Python example remains available as a small, dependency-free greenfield scenario. Java reference support does not imply a second coding-agent adapter.
 

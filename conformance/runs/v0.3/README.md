@@ -42,8 +42,8 @@ Raw model sessions, logs, credentials, review traces, and live-response artifact
 
 After the local run, [PR #11](https://github.com/Dancan254/ship-club/pull/11) supplied the first real v0.3 pull-request path. Its [initial GitHub Actions run](https://github.com/Dancan254/ship-club/actions/runs/46883772083) passed both `contracts` and `java-task-api`. These remote results supplement rather than rewrite the historical local run record.
 
-## Next gates
+## Final acceptance
 
-A clean source copy with no carried-over build output passed 20 contract tests, six Python tests plus smoke, and all 15 Java tests. A separate reviewer covering the complete v0.3 diff returned CLEAN.
+A clean source copy with no carried-over build output passed 20 contract tests, six Python tests plus smoke, and all 15 Java tests. A separate reviewer covering the complete v0.3 diff returned CLEAN. A fresh GitHub clone then passed the same automated suites and Maven packaging.
 
-The [interactive acceptance guide](../../../docs/acceptance.md) is complete for the local plugin path. Obtain final clean GitHub-clone and release evidence before closing the launch gate. Track naming and launch status in [launch readiness](../../../docs/launch-readiness.md).
+The [interactive acceptance guide](../../../docs/acceptance.md) is complete for the local plugin path. Release and naming status are recorded in [launch readiness](../../../docs/launch-readiness.md).

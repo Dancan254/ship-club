@@ -226,7 +226,7 @@ This consumes the configured Kimi account's model quota. Non-interactive Kimi ru
 - [x] Measure rework, review findings, human interventions, time, and token usage where available.
 - [x] Deliver a Java/Spring Boot reference with persistence, real HTTP tests, packaging, Docker, and CI configuration.
 - [x] Package and verify clean installation and upgrades.
-- [ ] Launch with the complete reference application and real PR evidence.
+- [x] Launch with the complete reference application and real PR evidence.
 - [ ] Add one second adapter and a shared conformance suite.
 - [ ] Add optional parallel work only after the sequential workflow is reliable.
 
