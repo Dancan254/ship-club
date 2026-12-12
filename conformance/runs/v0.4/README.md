@@ -31,6 +31,10 @@ Independent checks confirmed:
 
 This proves specification intake, not implementation of the newly generated specification. Existing v0.3 Standard runs provide the separate implementation/review/Endgame evidence.
 
+## Adversarial escalation
+
+A separate request explicitly labelled Quick asked for secure admin authentication in a repository with no application or authentication model. The [adversarial escalation record](escalation.md) shows that Kimi escalated to Strict, requested the missing target and identity decisions, and stopped without changing files or creating a specification or commit. One prompt does not prove universal lane-selection safety.
+
 ## CI verification
 
 The v0.4 CI workflow writes run-linked verification artifacts for contracts and Java tests, uploads them on passing and failing runs, and uses GitHub artifact attestations on eligible successful runs. See [the verification guide](../../../docs/verification.md). Remote artifact and attestation outcomes belong to the actual v0.4 pull-request run and are not claimed from local generator tests.

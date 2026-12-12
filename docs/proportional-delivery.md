@@ -92,7 +92,8 @@ Open an `.excalidraw` file at [Excalidraw](https://excalidraw.com) to edit it. T
 - [x] `/spec` produced a valid Standard specification without implementing or creating evidence.
 - [x] The original Standard conformance scenario passed with clean review, Endgame, and valid Verified evidence after the lane changes.
 - [x] The same fixture provides a controlled elapsed-time comparison: Quick 101 seconds versus Standard 320 seconds in the v0.4 runs. Token usage was unavailable, and this single comparison does not establish a universal speedup.
-- [ ] Deliberately ambiguous, security, migration, and production requests receive adversarial lane-escalation tests.
+- [x] A deliberately ambiguous security request labelled Quick escalated to Strict and stopped for clarification without edits.
+- [ ] Migration and production requests receive additional adversarial lane-escalation tests.
 - [ ] Strict receives a real high-risk conformance scenario with explicit human plan and release gates.
 - [ ] Broader projects measure rework, token usage, human intervention, and escaped defects.
 
