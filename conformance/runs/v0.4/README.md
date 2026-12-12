@@ -1,6 +1,6 @@
 # v0.4 proportional-delivery evidence
 
-Two real Kimi Code 2.8.1 runs used `kimi-code/k3.1-pro` and the installed `ship-club-kimi` 0.4.0 development plugin. Raw sessions and logs are excluded.
+Three real Kimi Code 2.8.1 runs used `kimi-code/k3.1-pro`. Quick and specification intake used the installed `ship-club-kimi` 0.4.0 development plugin; the Standard compatibility run loaded v0.4 skills directly with a project reviewer. Raw sessions and logs are excluded.
 
 ## Quick delivery
 
@@ -11,6 +11,12 @@ The [Quick is-prime run](quick-is-prime/run-record.json) began with a natural-la
 - **Scope:** acceptance tests remained byte-for-byte unchanged; no specification, evidence, review artifact, or Git commit was created.
 - **Comparison:** the earlier installed Standard fixture took 312 seconds and required formal evidence, independent review, and Endgame. This is one controlled comparison, not a universal performance claim.
 - **Token usage:** unavailable from print-mode output; no estimate is made.
+
+## Standard compatibility
+
+The [Standard is-prime run](standard-is-prime/) reran the original `scripts/kimi-conformance.sh` scenario against the v0.4 skills in 320 seconds. It observed the failing baseline, implemented the function, passed independent test and import-path reruns, received a clean project-reviewer verdict, passed Endgame, and produced valid **Verified** evidence. The specification and acceptance tests remained unchanged, and no commits or pushes were created.
+
+This confirms that the existing Standard evidence and review contracts still execute after the introduction of lanes. Strict has not received a separate real-world conformance run.
 
 ## Specification intake
 

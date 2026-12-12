@@ -1,14 +1,15 @@
 {
-  "runs": 1,
+  "runs": 2,
   "scenarios": {
-    "bug_fix": 1
+    "bug_fix": 2
   },
   "statuses": {
-    "tested": 1
+    "tested": 1,
+    "verified": 1
   },
   "elapsed_seconds": {
-    "total": 101,
-    "mean": 101.0
+    "total": 421,
+    "mean": 210.5
   },
   "token_usage": {
     "recorded_runs": 0,

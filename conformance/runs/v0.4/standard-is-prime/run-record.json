@@ -1,0 +1,46 @@
+{
+  "schema_version": "1.0",
+  "scenario": "bug_fix",
+  "repository": "https://github.com/Dancan254/ship-club",
+  "adapter": "Kimi Code 2.8.1 / kimi-code/k3.1-pro / direct v0.4 skills with project reviewer",
+  "lane": "standard",
+  "status": "verified",
+  "elapsed_seconds": 320,
+  "rework_loops": 0,
+  "human_interventions": [],
+  "review_findings": [],
+  "checks": [
+    {
+      "command": "cd .work/kimi-is-prime.KMBPdp && python3 -m unittest discover -s tests -v",
+      "status": "passed",
+      "exit_code": 0
+    },
+    {
+      "command": "cd .work/kimi-is-prime.KMBPdp && python3 -c 'from src.number_utils import is_prime; assert is_prime(97) is True; assert is_prime(91) is False'",
+      "status": "passed",
+      "exit_code": 0
+    },
+    {
+      "command": "python3 scripts/validate.py --spec .work/kimi-is-prime.KMBPdp/specs/is-prime.json --evidence .work/kimi-is-prime.KMBPdp/specs/is-prime.evidence.json",
+      "status": "passed",
+      "exit_code": 0
+    },
+    {
+      "command": "cmp conformance/cases/is-prime/specs/is-prime.json .work/kimi-is-prime.KMBPdp/specs/is-prime.json && cmp conformance/cases/is-prime/tests/test_number_utils.py .work/kimi-is-prime.KMBPdp/tests/test_number_utils.py",
+      "status": "passed",
+      "exit_code": 0
+    }
+  ],
+  "token_usage": {
+    "status": "unavailable",
+    "total": null
+  },
+  "scope_changes": [
+    "src/number_utils.py",
+    "specs/is-prime.evidence.json"
+  ],
+  "limitations": [
+    "The conformance runner did not expose token totals, so usage is unavailable rather than estimated.",
+    "This run loaded v0.4 skills directly and used the project reviewer; installed-plugin behavior was exercised separately by the Quick and specification-intake runs."
+  ]
+}

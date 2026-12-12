@@ -71,6 +71,7 @@ Quick deliberately returns a concise Tested report instead of creating this file
 | --- | ---: | ---: |
 | v0.3 Java/Spring Boot reference | 42m 59s | 10,684,273, including 10,336,670 cache reads |
 | v0.3 installed Standard `is-prime` fixture | 5m 12s | Unavailable from the interactive session |
+| v0.4 direct Standard `is-prime` compatibility run | 5m 20s | Unavailable from the conformance output |
 | v0.4 installed Quick `is-prime` fixture | 1m 41s | Unavailable from the print-mode output |
 
 Processed tokens are not billing amounts or unique-token counts. The Java figure includes the main agent, reviewer, and cache reads. Do not use the 24-minute mean of the two v0.3 runs as the cost of a small fix: it combines a complete Java service with the fixture. See the [v0.3 measurements](conformance/runs/v0.3/README.md).

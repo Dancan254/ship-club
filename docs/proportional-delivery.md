@@ -86,13 +86,14 @@ Each diagram has an editable Excalidraw source, a scalable SVG, and a rendered P
 
 Open an `.excalidraw` file at [Excalidraw](https://excalidraw.com) to edit it. The PNG and SVG files are previews; neither is the editable source of truth.
 
-## What to prove before making this the default
+## Validation status
 
-- Quick completes a small real bug fix without creating specification or evidence files.
-- Quick still observes the baseline, runs regression checks, and reports limitations honestly.
-- A deliberately ambiguous Quick request escalates instead of guessing.
-- Security, migration, and production requests cannot be downgraded to Quick.
-- Standard and Strict remain compatible with the existing evidence and review contracts.
-- Measurements compare elapsed time, token usage, rework, and escaped defects against the full lifecycle on the same scenarios.
+- [x] A real installed-command Quick bug fix completed without specification or evidence files, observed its baseline, ran regression and import-path checks, and reported Tested honestly.
+- [x] `/spec` produced a valid Standard specification without implementing or creating evidence.
+- [x] The original Standard conformance scenario passed with clean review, Endgame, and valid Verified evidence after the lane changes.
+- [x] The same fixture provides a controlled elapsed-time comparison: Quick 101 seconds versus Standard 320 seconds in the v0.4 runs. Token usage was unavailable, and this single comparison does not establish a universal speedup.
+- [ ] Deliberately ambiguous, security, migration, and production requests receive adversarial lane-escalation tests.
+- [ ] Strict receives a real high-risk conformance scenario with explicit human plan and release gates.
+- [ ] Broader projects measure rework, token usage, human intervention, and escaped defects.
 
-Until those checks pass, this document is a design direction rather than a support claim.
+See [the sanitized v0.4 runs](../conformance/runs/v0.4/README.md). Unchecked items remain release and support limitations rather than implied claims.
