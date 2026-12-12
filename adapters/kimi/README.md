@@ -13,7 +13,7 @@ The v0.4 Kimi adapter packages four native skills, three commands, and an indepe
 
 ## Install the plugin
 
-The manifest and lifecycle follow the [official Kimi Code plugin documentation](https://www.kimi.com/code/docs/en/kimi-code-cli/customization/plugins.html). The v0.4 development acceptance target remains Kimi Code 2.8.1.
+The manifest and lifecycle follow the [official Kimi Code plugin documentation](https://www.kimi.com/code/docs/en/kimi-code-cli/customization/plugins.html). The v0.4 development runs used Kimi Code 2.10.0.
 
 From a local Ship Club checkout, enter these commands in Kimi Code:
 
@@ -22,7 +22,7 @@ From a local Ship Club checkout, enter these commands in Kimi Code:
 /reload
 ```
 
-At the third-party trust prompt, review the source and choose **Trust and install**. Kimi Code 2.8.1 initially selects **Exit**, so move down twice. To install the latest published v0.3 release instead of the v0.4 development branch, use:
+At the third-party trust prompt, review the source and choose **Trust and install**. Kimi Code 2.10.0 initially selects **Exit**, so move down twice. To install the latest published v0.3 release instead of the v0.4 development branch, use:
 
 ```text
 /plugins install https://github.com/Dancan254/ship-club/releases/tag/v0.3.0

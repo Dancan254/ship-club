@@ -1,6 +1,6 @@
 # v0.4 proportional-delivery evidence
 
-Three real Kimi Code 2.8.1 runs used `kimi-code/k3.1-pro`. Quick and specification intake used the installed `ship-club-kimi` 0.4.0 development plugin; the Standard compatibility run loaded v0.4 skills directly with a project reviewer. Raw sessions and logs are excluded.
+Three real Kimi Code 2.10.0 runs used `kimi-code/k3.1-pro`. Quick and specification intake used the installed `ship-club-kimi` 0.4.0 development plugin; the Standard compatibility run loaded v0.4 skills directly with a project reviewer. Raw sessions and logs are excluded.
 
 ## Quick delivery
 

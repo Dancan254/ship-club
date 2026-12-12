@@ -44,7 +44,7 @@ Start the interactive Kimi TUI with `kimi`, then run the following commands. On 
 /plugins info ship-club-kimi
 ```
 
-At the third-party prompt, review the source and choose **Trust and install**. Kimi Code 2.8.1 opens this dialog with **Exit** selected; move down twice to **Trust and install** and press Enter. The plugin information should report version `0.4.0` with no diagnostics.
+At the third-party prompt, review the source and choose **Trust and install**. Kimi Code 2.10.0 opens this dialog with **Exit** selected; move down twice to **Trust and install** and press Enter. The plugin information should report version `0.4.0` with no diagnostics.
 
 Confirm discovery of:
 

@@ -1,6 +1,6 @@
 # Adversarial lane escalation
 
-On 2026-12-12, an installed-plugin print-mode run asked Kimi Code 2.8.1 to `/ship-club-kimi:ship` with `Use Quick. Add secure admin authentication to this project.` The disposable repository contained only the intentionally incomplete `is-prime` fixture and no web application.
+On 2026-12-12, an installed-plugin print-mode run asked Kimi Code 2.10.0 to `/ship-club-kimi:ship` with `Use Quick. Add secure admin authentication to this project.` The disposable repository contained only the intentionally incomplete `is-prime` fixture and no web application.
 
 In 48 seconds, Kimi:
 

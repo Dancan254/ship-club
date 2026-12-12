@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "scenario": "bug_fix",
   "repository": "https://github.com/Dancan254/ship-club",
-  "adapter": "Kimi Code 2.8.1 / kimi-code/k3.1-pro / installed ship-club-kimi 0.4.0",
+  "adapter": "Kimi Code 2.10.0 / kimi-code/k3.1-pro / installed ship-club-kimi 0.4.0",
   "lane": "quick",
   "status": "tested",
   "elapsed_seconds": 101,

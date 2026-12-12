@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "scenario": "bug_fix",
   "repository": "https://github.com/Dancan254/ship-club",
-  "adapter": "Kimi Code 2.8.1 / kimi-code/k3.1-pro / direct v0.4 skills with project reviewer",
+  "adapter": "Kimi Code 2.10.0 / kimi-code/k3.1-pro / direct v0.4 skills with project reviewer",
   "lane": "standard",
   "status": "verified",
   "elapsed_seconds": 320,
