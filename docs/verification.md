@@ -27,7 +27,7 @@ gh run download <run-id> \
 
 The Java artifact is named `ship-club-verification-java-task-api-<run-id>`.
 
-Read `ship-club-verification-contracts.json`, confirm that `commit_sha` matches the deliverable, and follow `run_url` to inspect the real logs. The report is useful even without an attestation because its claims link to the producing run, but the run link alone does not cryptographically authenticate the local JSON copy.
+Read `ship-club-verification-contracts.json`, confirm that `commit_sha` matches the deliverable, and follow `run_url` to inspect the real logs. On `pull_request` runs, GitHub normally tests the temporary PR merge commit rather than the branch head; `ref` identifies the pull request, and the merge commit's parents include the base and branch head. The report is useful even without an attestation because its claims link to the producing run, but the run link alone does not cryptographically authenticate the local JSON copy.
 
 ## Verify provenance
 

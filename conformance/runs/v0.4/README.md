@@ -37,4 +37,6 @@ A separate request explicitly labelled Quick asked for secure admin authenticati
 
 ## CI verification
 
-The v0.4 CI workflow writes run-linked verification artifacts for contracts and Java tests, uploads them on passing and failing runs, and uses GitHub artifact attestations on eligible successful runs. See [the verification guide](../../../docs/verification.md). Remote artifact and attestation outcomes belong to the actual v0.4 pull-request run and are not claimed from local generator tests.
+The v0.4 CI workflow writes run-linked verification artifacts for contracts and Java tests, uploads them on passing and failing runs, and uses GitHub artifact attestations on eligible successful runs. See [the verification guide](../../../docs/verification.md).
+
+On [PR #12](https://github.com/Dancan254/ship-club/pull/12), [run 49019864123](https://github.com/Dancan254/ship-club/actions/runs/49019864123) passed both jobs. Downloaded reports contained four passing contracts checks and one passing Java check on merge commit `02422cb2b81fc633c1d4f63c5eec6fb205c0b7e1`, whose parents were main `54f9b31a87a084d8eed4226a3b79f2c93bf70a57` and branch head `a4566034471996d10087a57db7d95d4d1d88b313`. `gh attestation verify` succeeded for both downloaded JSON files. This remote evidence supplements rather than rewrites the historical local dogfood records.
