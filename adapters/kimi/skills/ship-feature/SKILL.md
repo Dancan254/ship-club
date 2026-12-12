@@ -1,73 +1,77 @@
 ---
 name: ship-feature
-description: Deliver a Ship Club specification through planning, small verified slices, native skill routing, independent review, and explicit evidence
+description: Deliver a specification or natural-language request with proportional planning, verification, independent review where required, and honest evidence
 type: prompt
-whenToUse: When the user asks to implement a feature or fix using a Ship Club specification
+whenToUse: When the user asks to implement a feature or fix using Ship Club
 arguments:
-  - spec_path
+  - request
 ---
 
-Deliver the specification at `$spec_path` using the Ship Club lifecycle. The specification is the scope authority; do not rewrite its acceptance criteria to match the implementation.
+Deliver the following specification path or natural-language request using Ship Club's proportional lifecycle:
 
-## Load and validate
+$request
 
-1. Read the specification, all applicable `AGENTS.md` files, and the portable contracts referenced by this skill:
-   - `${KIMI_SKILL_DIR}/../../../../core/lifecycle.md`
-   - `${KIMI_SKILL_DIR}/../../../../core/definition-of-done.md`
-2. Confirm that the specification has an id, problem, outcome, and acceptance criteria with concrete verification methods. Report material ambiguity before implementing.
-3. Inspect `git status`, recent Git history, relevant source files, existing tests, and the project's established commands. Preserve all unrelated user changes.
-4. Establish a baseline with an appropriate smoke check when the project is runnable. Separate pre-existing failures from new ones.
+Read `${KIMI_SKILL_DIR}/../../../../core/lifecycle.md` and `${KIMI_SKILL_DIR}/../../../../core/definition-of-done.md`. They define the current gates. Never rewrite acceptance criteria to match an implementation, and never invent checks, reviews, commits, or other evidence.
 
-## Plan the slices
+## Load the request
 
-Decompose the work into the smallest coherent vertical slices. For each slice, identify:
+1. Read all applicable `AGENTS.md` files. Repository instructions may require a stricter lane.
+2. If the input identifies an existing JSON specification, read it and validate it against `${KIMI_SKILL_DIR}/../../../../core/schemas/specification.schema.json` using the repository validator when available. Confirm it has an id, problem, outcome, and acceptance criteria with concrete verification methods.
+3. Otherwise treat the input as a natural-language request. Do not create a specification merely because the agent prefers formal artifacts.
+4. Inspect `git status`, recent history, relevant source and tests, and established project commands. Preserve all unrelated user changes.
 
-- Acceptance criteria covered.
-- Existing code to reuse.
-- Files likely to change.
-- Focused and broader verification.
-- Risks, rollout, and rollback where applicable.
-- Specialist skills that may help.
+## Select and explain the lane
 
-If Plan mode is active, write the implementation plan to the active plan file and use `ExitPlanMode`. Do not attempt to enable Plan mode yourself.
+Choose the least rigorous sufficient lane:
 
-## Route existing skills
+- **Quick:** bounded, understood, reversible, and verifiable with focused checks. No machine-readable specification, structured evidence file, independent review, or formal Endgame is required unless the user or repository asks for one. Bug fixes still require regression coverage.
+- **Standard:** new behavior, multiple modules, moderate uncertainty, explicit independent review, or a durable evidence trail. Requires a specification, independent review, structured evidence, and Endgame.
+- **Strict:** security, money, sensitive data, compatibility, concurrency, production, migrations, irreversible actions, or other high-impact work. Requires every Standard gate plus human plan approval, risk analysis, rollout, rollback, and explicit human release approval.
 
-Use the available Skill catalog and the specification's `skill_preferences`, when present. Invoke the minimum relevant native Skills by their exact registered names. Respect the `avoid` list. Do not copy skill contents, invent unavailable skills, or load unrelated skills.
+An explicit user request for a stricter lane takes priority. Never downgrade mandatory repository or high-risk gates. State the selected lane and reason briefly before implementation.
 
-A skill is only specialist guidance. You remain responsible for repository conventions, scope, integration, and verification. Record each skill used and the reason in the evidence document. If no specialist skill is relevant, proceed without one.
+If the request needs Standard or Strict but no specification exists, invoke `ship-club-kimi:specify` and stop for user review. For Strict work, obtain human approval of the implementation plan before editing. If Plan mode is active, write the plan to the active plan file and use `ExitPlanMode`; do not enable Plan mode yourself. If approval is impossible in the current interface, report the blocker instead of proceeding.
 
-## Implement each slice
+## Escalate when evidence changes
 
-1. Work on one slice at a time.
-2. Add or update meaningful tests. For a bug fix, demonstrate that the regression test exercises the original failure before relying on it.
-3. Make the smallest coherent implementation that satisfies the criteria.
-4. Run focused checks against the actual changes. Fix failures introduced by the slice rather than weakening or deleting checks.
-5. Exercise the behavior through its real interface where practical.
-6. Inspect the diff and repository status. Remove unrelated or generated changes.
+Move to Standard or Strict when the work reveals ambiguous or expanding scope, multiple modules, public-contract changes, sensitive or high-impact behavior, surprising baseline failures, unclear verification, or findings that invalidate the original assumptions. Preserve checks already performed. Explain the reason, create a specification through `specify` when needed, and complete the additional gates. Never continue as Quick merely to avoid review or evidence.
 
-Do not run `git commit` unless the user explicitly authorized commits for this work. When authorized and the slice is green, invoke `incremental-commit` (or `ship-club-kimi:incremental-commit` when loaded through the plugin). Never push, open a PR, deploy, or publish without a separate explicit request.
+## Establish the baseline and plan the smallest slice
 
-## Record evidence as work proceeds
+Run an appropriate focused smoke check before editing when the project is runnable. Distinguish pre-existing failures from new ones. For Standard and Strict, record baseline observations in the evidence document.
 
-Create or update an evidence document named `<spec-id>.evidence.json` beside the specification. Follow `${KIMI_SKILL_DIR}/../../../../core/schemas/evidence.schema.json`.
+Identify the smallest coherent vertical slice, existing code to reuse, files likely to change, focused and broader verification, and risks. Strict work also identifies threat and failure modes, rollout, and rollback. Complex Standard work uses the host agent's planning workflow when available.
 
-- Use `in_progress` while work or verification remains.
-- Use `blocked` when a real blocker prevents completion, and populate `blockers`.
-- Record only commands actually run and their actual outcomes.
-- Record pre-implementation smoke checks in the optional `baseline` array. Historical baseline failures may remain there when resolved; the final `checks` array contains the current delivery checks.
-- Mark criteria verified only with concrete observed evidence.
-- Record commits only after reading their real SHAs from Git.
-- Record limitations and pre-existing failures explicitly.
+Use the available Skill catalog and specification `skill_preferences` when present. Invoke only relevant native Skills by their exact registered names and respect the avoid list. Do not copy skills, invent unavailable skills, or load unrelated skills. A specialist Skill provides guidance; it is not a commit or completion gate.
 
-Never invent evidence to satisfy the schema.
+## Implement and verify
 
-## Review and finish
+1. Work on one slice at a time and make the smallest change that satisfies the request.
+2. Add or update meaningful tests. A bug fix must demonstrate that regression coverage exercises the original failure.
+3. Run focused checks against the actual changes. Fix failures introduced by the slice rather than weakening or deleting checks.
+4. Exercise behavior through its real interface where practical.
+5. Inspect the final diff and repository status. Remove unrelated or generated changes and update affected documentation.
+6. Run the relevant broader suite for Standard and Strict, and any additional Strict risk checks.
 
-After the final slice, prepare the complete final diff for Ship Club's changes, including untracked files and excluding unrelated pre-existing changes. Include the actual patch text in the delegation prompt. If the patch is too large for the prompt, write it to `.ship-club/reviews/<spec-id>-<review-round>.diff` and give the reviewer its absolute readable path. Treat this artifact as temporary: never commit it, regenerate it for each review round, and remove it after the final review.
+Do not run `git commit` unless the user explicitly authorized commits for this work. When authorized and the slice is green, invoke `ship-club-kimi:incremental-commit`. Never push, open a PR, deploy, or publish without a separate explicit request.
 
-Request an independent review from the `reviewer` agent. Give it the specification path, evidence path, and either the complete patch or its artifact path. Do not ask the reviewer to run Git, and do not substitute a changed-file list or diff summary for the patch. The reviewer must not edit files. If no independent reviewer is available, record `not_run`; do not simulate a separate review or claim the delivery is verified.
+## Record only proportional evidence
 
-Resolve valid blocking and major findings, rerun affected checks, and obtain a fresh review of the changed result using a newly generated diff. Then invoke `endgame` (or `ship-club-kimi:endgame` when loaded through the plugin) with the specification path.
+For Quick, do not create specification or evidence files. The final response reports **Tested** only when relevant checks actually passed, and lists changed files, commands and outcomes, and remaining failures or limitations. Quick never claims Ship Club `verified` status.
 
-Finish with a concise report of delivered behavior, real verification, commits if any, review outcome, and remaining limitations.
+For Standard and Strict, create or update `<spec-id>.evidence.json` beside the specification using `${KIMI_SKILL_DIR}/../../../../core/schemas/evidence.schema.json`:
+
+- Use `in_progress` while work or verification remains, `blocked` with real blockers, and `verified` only after every gate passes.
+- Record actual baseline and final commands, exit codes, criteria, skills, commits, review, and limitations.
+- Keep historical baseline failures separate from final checks.
+- Record commits only after reading their real SHAs.
+
+## Review and finish Standard or Strict work
+
+Prepare the complete final diff for Ship Club's changes, including untracked files and excluding unrelated pre-existing changes. Include the actual patch text in the delegation prompt. If it is too large, write it to `.ship-club/reviews/<spec-id>-<review-round>.diff` and give the reviewer its absolute readable path. Never commit this temporary artifact; regenerate it for each round and remove it after the final review.
+
+Request an independent review from the plugin-provided `reviewer` agent. Give it the specification path, evidence path, and complete patch or artifact path. Do not ask the reviewer to run Git or substitute a changed-file list for the patch. The reviewer must not edit files. If it is unavailable, record review as `not_run`; the delivery cannot become verified.
+
+Resolve valid blocking and major findings, rerun affected checks, and obtain a fresh review of the changed result. Then invoke `ship-club-kimi:endgame` with the specification path.
+
+Finish with the lane, delivered behavior, actual verification, commits if any, review outcome when applicable, and remaining limitations. Only a human decides whether to commit, open a PR, release, or deploy.

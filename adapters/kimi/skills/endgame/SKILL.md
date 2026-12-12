@@ -7,7 +7,7 @@ arguments:
   - spec_path
 ---
 
-Run Endgame for the specification at `$spec_path`. This is a verification gate, not permission to rewrite the implementation silently.
+Run Endgame for the Standard or Strict specification at `$spec_path`. Quick deliveries use their concise Tested report and do not create a formal Endgame artifact. This is a verification gate, not permission to rewrite the implementation silently.
 
 ## Reconstruct the deliverable
 

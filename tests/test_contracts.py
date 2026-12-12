@@ -1,4 +1,6 @@
 import copy
+import io
+import re
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -43,8 +45,9 @@ class ContractTest(unittest.TestCase):
     def test_repository_contracts_and_plugin_are_valid(self):
         counts = validate.validate_repository()
         self.assertGreaterEqual(counts["specifications"], 1)
-        self.assertGreaterEqual(counts["skills"], 3)
+        self.assertGreaterEqual(counts["skills"], 4)
         self.assertGreaterEqual(counts["agents"], 1)
+        self.assertGreaterEqual(counts["commands"], 3)
         self.assertGreaterEqual(counts["run_records"], 3)
 
     def test_verified_run_record_requires_passing_checks(self):
@@ -54,6 +57,15 @@ class ContractTest(unittest.TestCase):
         record["checks"][0]["status"] = "failed"
         record["checks"][0]["exit_code"] = 1
         with self.assertRaisesRegex(validate.ContractError, "did not pass"):
+            validate.validate_run_record(record)
+
+    def test_quick_run_cannot_claim_verified_status(self):
+        record = validate.load_json(
+            ROOT / "conformance/runs/v0.4/quick-is-prime/run-record.json"
+        )
+        validate.validate_run_record(record)
+        record["status"] = "verified"
+        with self.assertRaisesRegex(validate.ContractError, "must use tested"):
             validate.validate_run_record(record)
 
     def test_run_record_token_total_must_match_usage_details(self):
@@ -99,6 +111,42 @@ class ContractTest(unittest.TestCase):
             self.assertIn(requirement, workflow)
         self.assertIn("return `not_run`", reviewer)
 
+    def test_skill_resources_resolve_from_the_supported_placeholder(self):
+        skill = ROOT / "adapters/kimi/skills/ship-feature/SKILL.md"
+        validate.validate_skill_resources(skill)
+        with mock.patch.object(validate.Path, "is_file", return_value=False):
+            with self.assertRaisesRegex(validate.ContractError, "unresolved skill resource"):
+                validate.validate_skill_resources(skill)
+
+    def test_quick_lane_does_not_claim_formal_verification(self):
+        workflow = (
+            ROOT / "adapters/kimi/skills/ship-feature/SKILL.md"
+        ).read_text(encoding="utf-8")
+        self.assertIn("**Quick:**", workflow)
+        self.assertIn("Quick never claims Ship Club `verified` status", workflow)
+        self.assertIn("Bug fixes still require regression coverage", workflow)
+
+    def test_spec_command_delays_implementation_until_review(self):
+        command = (ROOT / "adapters/kimi/commands/spec.md").read_text(encoding="utf-8")
+        specify = (
+            ROOT / "adapters/kimi/skills/specify/SKILL.md"
+        ).read_text(encoding="utf-8")
+        self.assertIn("ship-club-kimi:specify", command)
+        self.assertIn("Do not implement", command)
+        self.assertIn("Ask the user to resolve material ambiguity", specify)
+        self.assertIn("before invoking `ship-feature`", specify)
+
+    def test_ci_actions_are_pinned_to_full_commit_shas(self):
+        workflow = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
+        actions = re.findall(r"uses:\s*([^\s]+)", workflow)
+        self.assertGreaterEqual(len(actions), 5)
+        for action in actions:
+            with self.subTest(action=action):
+                self.assertRegex(action, r"^[^@]+@[0-9a-f]{40}$")
+        self.assertIn("actions/attest@", workflow)
+        self.assertIn("ship-club-verification-contracts.json", workflow)
+        self.assertIn("ship-club-verification-java-task-api.json", workflow)
+
     def test_plugin_rejects_an_invalid_kimi_identifier(self):
         original = validate.load_json(ROOT / "kimi.plugin.json")
         original["name"] = "ship club"
@@ -121,6 +169,14 @@ class ContractTest(unittest.TestCase):
             runner.index(initialization),
             runner.index('cp "$ROOT/adapters/kimi/agents/reviewer.md"'),
         )
+
+    def test_specification_can_be_validated_before_evidence_exists(self):
+        specification = ROOT / "conformance/cases/is-prime/specs/is-prime.json"
+        output = io.StringIO()
+        with mock.patch("sys.argv", ["validate.py", "--spec", str(specification)]):
+            with mock.patch("sys.stdout", new=output):
+                validate.main()
+        self.assertIn("Valid specification:", output.getvalue())
 
     def test_duplicate_specification_criteria_are_rejected(self):
         specification = copy.deepcopy(self.specification)

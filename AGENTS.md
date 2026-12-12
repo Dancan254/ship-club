@@ -6,14 +6,17 @@ Ship Club is an open, agent-native software delivery framework. The Kimi Code ad
 
 ## Project shape
 
-- `core/` contains portable lifecycle rules and JSON contracts.
-- `adapters/kimi/` contains the Kimi Code plugin, skills, commands, and reviewer agent.
+- `core/` contains portable lifecycle rules and JSON contracts, including the CI verification schema.
+- `adapters/kimi/` contains the Kimi Code plugin, proportional-delivery skills, commands, and reviewer agent.
 - `conformance/cases/` contains intentionally incomplete fixtures used to exercise adapters.
 - `conformance/runs/` contains sanitized historical dogfood specifications, evidence, and measurements.
 - `examples/task-api/` contains the dependency-free Python greenfield example.
 - `examples/task-api-java/` contains the Spring Boot, PostgreSQL, and Testcontainers reference; follow its nested `AGENTS.md`.
 - `docs/acceptance.md` is the clean-checkout human acceptance path.
-- `scripts/validate.py` validates contracts, examples, run records, and plugin structure.
+- `docs/proportional-delivery.md` explains Quick, Standard, and Strict; `docs/verification.md` documents CI artifacts and attestations.
+- `docs/diagrams/` contains editable Excalidraw sources and rendered SVG/PNG previews.
+- `scripts/validate.py` validates contracts, examples, run records, skill resources, and plugin structure.
+- `scripts/write_verification.py` generates schema-validated CI run reports; generated reports are artifacts, not committed source.
 - `tests/` contains project tests. Conformance fixtures are not part of the default unit test run.
 
 ## Commands
@@ -32,6 +35,8 @@ The Java example requires JDK 25 and Docker. The conformance script uses the loc
 - Keep the core workflow small. Do not add a CLI, dashboard, hosted service, or second adapter without evidence that the current workflow needs it.
 - Use the native capabilities of each agent behind the portable delivery contract.
 - Existing skills remain independent. Invoke them on demand rather than copying their contents or loading every skill.
+- Apply proportional rigor: Quick reports Tested and creates no formal artifacts; Standard and Strict require specifications, independent review, evidence, and Endgame before claiming Verified.
+- Escalate a lane when uncertainty or blast radius grows; repository policy and explicit user requests may require stricter gates.
 - A skill invocation is not itself a delivery milestone. Commits represent coherent, verified behavior.
 - Never invent test results, review verdicts, commits, or other delivery evidence.
 - Evidence consistency is not evidence authenticity. CI and reproducible commands remain authoritative.

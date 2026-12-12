@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1100" viewBox="0 0 1600 1100">
+<defs>
+<filter id="rough" x="-5%" y="-5%" width="110%" height="110%">
+<feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="1" seed="7" result="noise"/>
+<feDisplacementMap in="SourceGraphic" in2="noise" scale="1.7"/>
+</filter>
+<marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+<path d="M 0 0 L 10 5 L 0 10" fill="none" stroke="context-stroke" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</marker>
+</defs>
+<rect width="1600" height="1100" fill="#fffdf8"/>
+<text x="70" y="48" fill="#24292f" font-family="Comic Sans MS, cursive" font-size="42" text-anchor="start">
+<tspan x="70" dy="42">The Ship Club build loop</tspan>
+</text>
+<text x="72" y="108" fill="#57606a" font-family="Comic Sans MS, cursive" font-size="21" text-anchor="start">
+<tspan x="72" dy="21">Small steps. Real behavior. Feedback before delivery.</tspan>
+</text>
+<path d="M 72 151 L 1528 151" fill="none" stroke="#5f3dc4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)" filter="url(#rough)"/>
+<rect x="1260" y="45" width="270" height="70" rx="18" fill="#f3f0ff" stroke="#5f3dc4" stroke-width="2" filter="url(#rough)"/>
+<text x="1395.0" y="66" fill="#5f3dc4" font-family="Comic Sans MS, cursive" font-size="18" text-anchor="middle">
+<tspan x="1395.0" dy="18">Quick · Standard · Strict</tspan>
+</text>
+<rect x="95" y="260" width="285" height="155" rx="18" fill="#f3f0ff" stroke="#5f3dc4" stroke-width="2" filter="url(#rough)"/>
+<text x="115" y="280" fill="#5f3dc4" font-family="Comic Sans MS, cursive" font-size="24" text-anchor="start">
+<tspan x="115" dy="24">1  CLARIFY</tspan>
+</text>
+<text x="115" y="322" fill="#24292f" font-family="Comic Sans MS, cursive" font-size="17" text-anchor="start">
+<tspan x="115" dy="17">Outcome + smallest scope</tspan>
+<tspan x="115" dy="21.25">Quick uses the request</tspan>
+<tspan x="115" dy="21.25">Standard adds a specification</tspan>
+</text>
+<rect x="555" y="190" width="285" height="155" rx="18" fill="#e7f5ff" stroke="#1971c2" stroke-width="2" filter="url(#rough)"/>
+<text x="575" y="210" fill="#1971c2" font-family="Comic Sans MS, cursive" font-size="24" text-anchor="start">
+<tspan x="575" dy="24">2  OBSERVE</tspan>
+</text>
+<text x="575" y="252" fill="#24292f" font-family="Comic Sans MS, cursive" font-size="17" text-anchor="start">
+<tspan x="575" dy="17">Read repository rules</tspan>
+<tspan x="575" dy="21.25">Run the focused baseline</tspan>
+<tspan x="575" dy="21.25">Separate old failures</tspan>
+</text>
+<rect x="1015" y="260" width="285" height="155" rx="18" fill="#fff9db" stroke="#b08900" stroke-width="2" filter="url(#rough)"/>
+<text x="1035" y="280" fill="#b08900" font-family="Comic Sans MS, cursive" font-size="24" text-anchor="start">
+<tspan x="1035" dy="24">3  BUILD</tspan>
+</text>
+<text x="1035" y="322" fill="#24292f" font-family="Comic Sans MS, cursive" font-size="17" text-anchor="start">
+<tspan x="1035" dy="17">One coherent change</tspan>
+<tspan x="1035" dy="21.25">Reuse existing code</tspan>
+<tspan x="1035" dy="21.25">Use skills only if useful</tspan>
+</text>
+<rect x="1100" y="535" width="285" height="155" rx="18" fill="#ebfbee" stroke="#2b8a3e" stroke-width="2" filter="url(#rough)"/>
+<text x="1120" y="555" fill="#2b8a3e" font-family="Comic Sans MS, cursive" font-size="24" text-anchor="start">
+<tspan x="1120" dy="24">4  EXERCISE</tspan>
+</text>
+<text x="1120" y="597" fill="#24292f" font-family="Comic Sans MS, cursive" font-size="17" text-anchor="start">
+<tspan x="1120" dy="17">Run focused checks</tspan>
+<tspan x="1120" dy="21.25">Use the real interface</tspan>
+<tspan x="1120" dy="21.25">Observe the actual result</tspan>
+</text>
+<rect x="650" y="760" width="285" height="155" rx="18" fill="#e7f5ff" stroke="#1971c2" stroke-width="2" filter="url(#rough)"/>
+<text x="670" y="780" fill="#1971c2" font-family="Comic Sans MS, cursive" font-size="24" text-anchor="start">
+<tspan x="670" dy="24">5  INSPECT</tspan>
+</text>
+<text x="670" y="822" fill="#24292f" font-family="Comic Sans MS, cursive" font-size="17" text-anchor="start">
+<tspan x="670" dy="17">Review the complete diff</tspan>
+<tspan x="670" dy="21.25">Check docs + limitations</tspan>
+<tspan x="670" dy="21.25">No unrelated changes</tspan>
+</text>
+<rect x="190" y="665" width="305" height="180" rx="18" fill="#fff0f0" stroke="#c92a2a" stroke-width="2" filter="url(#rough)"/>
+<text x="210" y="685" fill="#c92a2a" font-family="Comic Sans MS, cursive" font-size="24" text-anchor="start">
+<tspan x="210" dy="24">6  DECIDE</tspan>
+</text>
+<text x="210" y="727" fill="#24292f" font-family="Comic Sans MS, cursive" font-size="17" text-anchor="start">
+<tspan x="210" dy="17">Quick → Tested</tspan>
+<tspan x="210" dy="21.25">Standard / Strict → Verified</tspan>
+<tspan x="210" dy="21.25">Human authorizes delivery</tspan>
+</text>
+<path d="M 380 320 L 555 280" fill="none" stroke="#5f3dc4" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)" filter="url(#rough)"/>
+<path d="M 840 280 L 1015 320" fill="none" stroke="#1971c2" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)" filter="url(#rough)"/>
+<path d="M 1210 415 L 1235 535" fill="none" stroke="#b08900" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)" filter="url(#rough)"/>
+<path d="M 1160 690 L 935 800" fill="none" stroke="#2b8a3e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)" filter="url(#rough)"/>
+<path d="M 650 825 L 495 755" fill="none" stroke="#1971c2" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)" filter="url(#rough)"/>
+<path d="M 1250 535 L 1430 475 L 1425 330 L 1300 330" fill="none" stroke="#d9480f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)" filter="url(#rough)"/>
+<text x="1425.0" y="410" fill="#d9480f" font-family="Comic Sans MS, cursive" font-size="18" text-anchor="middle">
+<tspan x="1425.0" dy="18">failing check</tspan>
+<tspan x="1425.0" dy="22.5">fix the slice</tspan>
+</text>
+<path d="M 1100 610 L 1020 610 L 950 540" fill="none" stroke="#d9480f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)" filter="url(#rough)"/>
+<rect x="610" y="450" width="340" height="155" rx="18" fill="#fff4e6" stroke="#d9480f" stroke-width="2" filter="url(#rough)"/>
+<text x="780.0" y="478" fill="#d9480f" font-family="Comic Sans MS, cursive" font-size="25" text-anchor="middle">
+<tspan x="780.0" dy="25">Evidence changes?</tspan>
+</text>
+<text x="780.0" y="527" fill="#24292f" font-family="Comic Sans MS, cursive" font-size="18" text-anchor="middle">
+<tspan x="780.0" dy="18">Escalate the lane</tspan>
+<tspan x="780.0" dy="22.5">Keep the checks already run</tspan>
+</text>
+<text x="1005.0" y="630" fill="#d9480f" font-family="Comic Sans MS, cursive" font-size="17" text-anchor="middle">
+<tspan x="1005.0" dy="17">new uncertainty</tspan>
+</text>
+<rect x="70" y="985" width="1460" height="75" rx="18" fill="#f1f3f5" stroke="#57606a" stroke-width="2" filter="url(#rough)"/>
+<text x="800.0" y="1008" fill="#24292f" font-family="Comic Sans MS, cursive" font-size="20" text-anchor="middle">
+<tspan x="800.0" dy="20">Every lane: relevant checks + an honest result. No test weakening, hidden failures, or unapproved releases.</tspan>
+</text>
+</svg>

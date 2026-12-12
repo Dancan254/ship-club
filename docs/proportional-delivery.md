@@ -1,0 +1,98 @@
+# Proportional delivery
+
+> **v0.4 development model.** The implementation lives in `core/lifecycle.md` and the Kimi adapter. It is not included in the published v0.3.0 plugin. The validation section distinguishes completed dogfood evidence from remaining release gates.
+
+## The problem
+
+A small, reversible bug fix should not require the same ceremony as a security change or database migration. Ship Club's current lifecycle proves that rigorous delivery is possible, but applying every stage to every task adds unnecessary latency, token usage, and cognitive overhead.
+
+The redesign optimizes for **appropriate confidence per unit of effort**. The process grows with uncertainty and blast radius; it does not grow merely because an agent is involved.
+
+## Non-negotiable rules
+
+Every lane retains these rules:
+
+- Understand the requested behavior and preserve unrelated user changes.
+- Run the smallest meaningful baseline before editing when the project is runnable.
+- Exercise the changed behavior with real, relevant checks; bug fixes include regression coverage for the original failure.
+- Never weaken tests or quality gates to obtain a passing result.
+- Inspect the final diff and report failed, unrun, or unverified work plainly.
+- Use existing specialist skills only when they are relevant.
+- Commit, push, open a PR, deploy, or publish only with explicit user authorization.
+
+Quick delivery removes formal artifacts, not honesty or verification.
+
+## Choose a lane
+
+![Ship Club selects Quick, Standard, or Strict delivery according to uncertainty, blast radius, and reversibility. All lanes converge on real checks and an honest result; humans retain release authority.](diagrams/proportional-flow.png)
+
+| Lane | Appropriate when | Required process | Result |
+| --- | --- | --- | --- |
+| **Quick** | The change is bounded, reversible, well understood, and covered by focused checks | Natural-language request, focused baseline, implementation, regression coverage for fixes, focused checks, final-diff inspection | **Tested**: a concise report of actual checks and limitations |
+| **Standard** | The change introduces behavior, crosses modules, has moderate uncertainty, or needs a durable audit trail | Specification, baseline, slice plan, focused and broader checks, real-interface exercise, independent review, structured evidence | **Verified** only after a clean review and complete evidence |
+| **Strict** | The change affects security, money, sensitive data, compatibility, concurrency, production, migrations, or irreversible operations | Standard process plus human plan approval, explicit threat and failure analysis, rollout and rollback, full Endgame, and human release approval | **Verified for human release decision**, never an automatic production approval |
+
+A user can always request a stricter lane. A lane is not permission to weaken an existing repository policy.
+
+## Escalate when the evidence changes
+
+A run must move from Quick to Standard or Strict when it exposes any of the following:
+
+- Ambiguous or expanding scope.
+- Changes across multiple modules or a public contract.
+- Authentication, authorization, security, payments, or sensitive data.
+- Data migration, irreversible action, or production deployment.
+- Concurrency, consistency, compatibility, or significant performance risk.
+- A surprising baseline failure or an unclear way to verify the behavior.
+- A defect or review finding that makes the original assumptions invalid.
+
+Escalation preserves the checks already performed; it does not restart the work for ceremony's sake. The agent states why the lane changed and which additional gates now apply.
+
+## The build loop
+
+![Within the selected lane, Ship Club clarifies the outcome, observes the baseline, builds a small slice, and exercises real behavior. Failures feed back into the slice; uncertainty can escalate the lane. The final diff, evidence appropriate to the lane, and CI support a human delivery decision.](diagrams/build-loop.png)
+
+The build loop is deliberately shorter than the release lifecycle:
+
+1. **Clarify:** identify the desired outcome and the smallest useful scope. Quick can use the original request; Standard and Strict create or update the specification.
+2. **Observe:** read repository instructions and run the focused baseline. Separate existing failures from new ones.
+3. **Build:** make the smallest coherent change, invoking relevant existing skills only when useful.
+4. **Exercise:** run focused checks and the real interface where practical. A failure returns to Build; new uncertainty can escalate the lane.
+5. **Inspect:** review the complete diff for unrelated files, weakened checks, secrets, and missing documentation.
+6. **Decide:** Quick reports Tested. Standard and Strict complete independent review and evidence before reporting Verified. Only a human authorizes the next delivery or release action.
+
+## Evidence without ceremony
+
+Evidence should be proportional too:
+
+- **Quick:** the final response names the commands run, their outcomes, changed files, and remaining limitations. No JSON evidence file is required.
+- **Standard:** the existing specification and evidence contracts map acceptance criteria to observed checks and review.
+- **Strict:** the same records also include rollout, rollback, explicit risk areas, human decisions, and relevant CI or release references.
+
+`Tested` and `Verified` are intentionally different claims. Quick must not write `status: verified` merely to bypass independent review. Existing repositories may require Standard or Strict for every change through their own instructions or CI policy.
+
+## Adapter behavior
+
+The v0.4 Kimi adapter lets `/ship-club-kimi:ship` accept either a specification path or a natural-language request. It selects a lane from the request and repository context, explains the choice briefly, and escalates when evidence changes. Explicit user instructions such as “use Strict” take priority. `/ship-club-kimi:spec` clarifies a request without implementing it and produces a specification only for Standard or Strict work.
+
+No second agent, dashboard, parallel execution system, or new CLI is needed for this redesign. The first implementation should reuse the existing plugin, schemas, reviewer, and Endgame skill.
+
+## Editable diagrams
+
+Each diagram has an editable Excalidraw source, a scalable SVG, and a rendered PNG preview:
+
+- [Proportional flow source](diagrams/proportional-flow.excalidraw) · [SVG](diagrams/proportional-flow.svg) · [PNG](diagrams/proportional-flow.png)
+- [Build loop source](diagrams/build-loop.excalidraw) · [SVG](diagrams/build-loop.svg) · [PNG](diagrams/build-loop.png)
+
+Open an `.excalidraw` file at [Excalidraw](https://excalidraw.com) to edit it. The PNG and SVG files are previews; neither is the editable source of truth.
+
+## What to prove before making this the default
+
+- Quick completes a small real bug fix without creating specification or evidence files.
+- Quick still observes the baseline, runs regression checks, and reports limitations honestly.
+- A deliberately ambiguous Quick request escalates instead of guessing.
+- Security, migration, and production requests cannot be downgraded to Quick.
+- Standard and Strict remain compatible with the existing evidence and review contracts.
+- Measurements compare elapsed time, token usage, rework, and escaped defects against the full lifecycle on the same scenarios.
+
+Until those checks pass, this document is a design direction rather than a support claim.

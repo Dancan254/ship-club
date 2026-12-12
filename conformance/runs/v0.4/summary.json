@@ -1,0 +1,24 @@
+{
+  "runs": 1,
+  "scenarios": {
+    "bug_fix": 1
+  },
+  "statuses": {
+    "tested": 1
+  },
+  "elapsed_seconds": {
+    "total": 101,
+    "mean": 101.0
+  },
+  "token_usage": {
+    "recorded_runs": 0,
+    "input_other": 0,
+    "output": 0,
+    "input_cache_read": 0,
+    "input_cache_creation": 0,
+    "total_including_cache_reads": 0
+  },
+  "rework_loops": 0,
+  "human_interventions": 0,
+  "review_findings": 0
+}

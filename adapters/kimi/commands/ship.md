@@ -1,9 +1,9 @@
 ---
-description: Deliver a Ship Club specification through the Kimi adapter
+description: Deliver a specification or natural-language request with proportional Ship Club rigor
 ---
 
-Invoke the `ship-club-kimi:ship-feature` Skill with this specification path and any explicit delivery instructions:
+Invoke the `ship-club-kimi:ship-feature` Skill with this specification path or natural-language request:
 
 $ARGUMENTS
 
-Follow the loaded Skill as the delivery contract. Git commits, pushes, PR creation, publishing, and deployment still require explicit user authorization.
+Select Quick, Standard, or Strict according to the delivery contract and escalate when evidence changes. Git commits, pushes, PR creation, publishing, and deployment still require explicit user authorization.

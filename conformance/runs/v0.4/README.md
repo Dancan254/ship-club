@@ -1,0 +1,30 @@
+# v0.4 proportional-delivery evidence
+
+Two real Kimi Code 2.8.1 runs used `kimi-code/k3.1-pro` and the installed `ship-club-kimi` 0.4.0 development plugin. Raw sessions and logs are excluded.
+
+## Quick delivery
+
+The [Quick is-prime run](quick-is-prime/run-record.json) began with a natural-language request and a fixture containing no specification. Kimi observed the failing baseline, changed only `src/number_utils.py`, ran the existing regression tests and public-import check, inspected the complete patch, and returned **Tested** rather than Verified.
+
+- **Elapsed:** 101 seconds.
+- **Independent reruns:** three unittest methods passed, covering 15 input cases; the direct import-path assertions passed.
+- **Scope:** acceptance tests remained byte-for-byte unchanged; no specification, evidence, review artifact, or Git commit was created.
+- **Comparison:** the earlier installed Standard fixture took 312 seconds and required formal evidence, independent review, and Endgame. This is one controlled comparison, not a universal performance claim.
+- **Token usage:** unavailable from print-mode output; no estimate is made.
+
+## Specification intake
+
+The `/ship-club-kimi:spec` run used an explicit Standard request against a separate fixture with an unimplemented function and no specification. In 138 seconds it inspected the existing tests and source, selected low-risk Standard, wrote [the generated specification](spec-intake-spec.json), validated it against the specification schema, and stopped for user review.
+
+Independent checks confirmed:
+
+- `python3 scripts/validate.py --spec <generated-path>` passed without requiring evidence.
+- The function still raised `NotImplementedError`; implementation and acceptance tests were unchanged.
+- No evidence file or Git commit was created.
+- The specification contains four concrete acceptance criteria covering boundaries, primes, composites, the public API, and standard-library constraints.
+
+This proves specification intake, not implementation of the newly generated specification. Existing v0.3 Standard runs provide the separate implementation/review/Endgame evidence.
+
+## CI verification
+
+The v0.4 CI workflow writes run-linked verification artifacts for contracts and Java tests, uploads them on passing and failing runs, and uses GitHub artifact attestations on eligible successful runs. See [the verification guide](../../../docs/verification.md). Remote artifact and attestation outcomes belong to the actual v0.4 pull-request run and are not claimed from local generator tests.

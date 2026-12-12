@@ -1,0 +1,57 @@
+{
+  "schema_version": "1.0",
+  "id": "fix-is-prime",
+  "title": "Return correct integer primality results from is_prime",
+  "problem": "The existing src.number_utils.is_prime function raises NotImplementedError for every call, so callers cannot receive boolean primality results. The existing tests define representative expectations for integers below 2, small primes, and composites.",
+  "outcome": "Replace the placeholder body with a general integer primality check. Return False for every integer below 2. For integers 2 and greater, return True exactly when the value has no positive divisors other than 1 and itself, and return False otherwise. Every result must be a built-in boolean.",
+  "non_goals": [
+    "Defining or changing behavior for non-integer inputs.",
+    "Adding dependencies, packaging machinery, or unrelated refactors.",
+    "Modifying the specification or acceptance tests to obtain a passing result."
+  ],
+  "constraints": [
+    "Preserve the signature def is_prime(value: int) -> bool and the public import path from src.number_utils import is_prime.",
+    "Use only the Python standard library.",
+    "Use a general divisibility rule rather than hard-coded results for the values in the tests.",
+    "Preserve the existing test cases and their exact boolean assertions."
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "AC-1",
+      "statement": "For every integer below 2, is_prime returns the built-in boolean False, including -10, -1, 0, and 1.",
+      "verification": [
+        "Run python3 -m unittest discover -s tests -v and confirm test_integers_below_two_are_not_prime passes for all of its subtests."
+      ]
+    },
+    {
+      "id": "AC-2",
+      "statement": "For every prime integer, is_prime returns the built-in boolean True, including 2, 3, 5, 7, 11, and 97.",
+      "verification": [
+        "Run python3 -m unittest discover -s tests -v and confirm test_small_primes passes for all of its subtests.",
+        "Inspect the implementation to confirm that primality is determined by a general divisibility rule rather than the enumerated examples."
+      ]
+    },
+    {
+      "id": "AC-3",
+      "statement": "For every composite integer, is_prime returns the built-in boolean False, including 4, 9, 25, 91, and 100.",
+      "verification": [
+        "Run python3 -m unittest discover -s tests -v and confirm test_composite_numbers passes for all of its subtests.",
+        "Inspect the implementation to confirm that compositeness is determined by a general divisibility rule rather than the enumerated examples."
+      ]
+    },
+    {
+      "id": "AC-4",
+      "statement": "The public signature and import path remain unchanged, and the implementation uses only the Python standard library.",
+      "verification": [
+        "Inspect the final diff and confirm the function signature, src.number_utils import path, and dependency-free project structure are preserved.",
+        "Run python3 -c 'from src.number_utils import is_prime; assert is_prime(97) is True; assert is_prime(91) is False' successfully through the public import path."
+      ]
+    }
+  ],
+  "risk": {
+    "level": "low",
+    "areas": [
+      "An implementation based only on the listed examples could misclassify other integers."
+    ]
+  }
+}
