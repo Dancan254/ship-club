@@ -1,4 +1,5 @@
 import json
+import os
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from threading import Lock
 
@@ -69,8 +70,9 @@ class TaskRequestHandler(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    with TaskServer(("127.0.0.1", 8000), TaskRequestHandler) as server:
-        print("Task API listening on http://127.0.0.1:8000")
+    port = int(os.environ.get("TASK_API_PORT", "8000"))
+    with TaskServer(("127.0.0.1", port), TaskRequestHandler) as server:
+        print(f"Task API listening on http://127.0.0.1:{server.server_address[1]}")
         try:
             server.serve_forever()
         except KeyboardInterrupt:

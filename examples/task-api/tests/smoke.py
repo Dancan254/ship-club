@@ -1,5 +1,7 @@
 import http.client
 import json
+import os
+import socket
 import subprocess
 import sys
 import time
@@ -8,10 +10,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def request(method, path, payload=None):
+def request(method, path, port, payload=None):
     body = None if payload is None else json.dumps(payload).encode("utf-8")
     headers = {} if body is None else {"Content-Type": "application/json"}
-    connection = http.client.HTTPConnection("127.0.0.1", 8000, timeout=5)
+    connection = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
     try:
         connection.request(method, path, body=body, headers=headers)
         response = connection.getresponse()
@@ -21,9 +23,15 @@ def request(method, path, payload=None):
 
 
 def main():
+    with socket.socket() as listener:
+        listener.bind(("127.0.0.1", 0))
+        port = listener.getsockname()[1]
+    environment = os.environ.copy()
+    environment["TASK_API_PORT"] = str(port)
     process = subprocess.Popen(
         [sys.executable, "app.py"],
         cwd=ROOT,
+        env=environment,
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
         text=True,
@@ -33,7 +41,7 @@ def main():
             if process.poll() is not None:
                 raise RuntimeError(process.stdout.read())
             try:
-                status, _ = request("GET", "/tasks/999")
+                status, _ = request("GET", "/tasks/999", port)
                 if status == 404:
                     break
             except OSError:
@@ -41,8 +49,8 @@ def main():
         else:
             raise RuntimeError("Task API did not become ready")
 
-        create_status, created = request("POST", "/tasks", {"title": "Smoke check"})
-        get_status, retrieved = request("GET", f"/tasks/{created['id']}")
+        create_status, created = request("POST", "/tasks", port, {"title": "Smoke check"})
+        get_status, retrieved = request("GET", f"/tasks/{created['id']}", port)
         assert create_status == 201
         assert get_status == 200
         assert created == {"id": 1, "title": "Smoke check", "done": False}
