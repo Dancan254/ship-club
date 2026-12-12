@@ -171,12 +171,21 @@ class ContractTest(unittest.TestCase):
         )
 
     def test_specification_can_be_validated_before_evidence_exists(self):
-        specification = ROOT / "conformance/cases/is-prime/specs/is-prime.json"
+        specification = ROOT / "conformance/runs/v0.4/spec-intake-spec.json"
         output = io.StringIO()
         with mock.patch("sys.argv", ["validate.py", "--spec", str(specification)]):
             with mock.patch("sys.stdout", new=output):
                 validate.main()
         self.assertIn("Valid specification:", output.getvalue())
+
+    def test_specification_validation_does_not_ignore_adjacent_evidence(self):
+        specification = ROOT / "conformance/cases/is-prime/specs/is-prime.json"
+        with mock.patch("sys.argv", ["validate.py", "--spec", str(specification)]):
+            with mock.patch.object(
+                validate, "validate_evidence", side_effect=validate.ContractError("invalid")
+            ):
+                with self.assertRaisesRegex(validate.ContractError, "invalid"):
+                    validate.main()
 
     def test_duplicate_specification_criteria_are_rejected(self):
         specification = copy.deepcopy(self.specification)

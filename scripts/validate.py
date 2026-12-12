@@ -338,8 +338,11 @@ def main():
     if args.spec:
         specification = load_json(args.spec)
         validate_specification(specification)
-        if args.evidence:
-            evidence = load_json(args.evidence)
+        evidence_path = args.evidence or args.spec.with_name(
+            f"{specification['id']}.evidence.json"
+        )
+        if args.evidence or evidence_path.exists():
+            evidence = load_json(evidence_path)
             validate_evidence(evidence)
             validate_pair(specification, evidence)
             print(f"Valid specification and evidence: {args.spec}")

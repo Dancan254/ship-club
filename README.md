@@ -32,7 +32,7 @@ This branch contains the **v0.4 development build**. [v0.3.0](https://github.com
 
 | Proven | Not yet proven |
 | --- | --- |
-| 30 contract and CI-verification tests plus structural validation | Production use and production deployment |
+| 31 contract and CI-verification tests plus structural validation | Production use and production deployment |
 | Real Kimi conformance plus local bug-fix, brownfield, and greenfield runs | Incremental commits across broader workloads |
 | Quick installed-command delivery in 101 seconds without formal artifacts | A second native agent adapter |
 | Clean independent reviews in Standard dogfood runs | External adoption and broader workloads |
