@@ -5,7 +5,7 @@
 [![CI](https://github.com/Dancan254/ship-club/actions/workflows/ci.yml/badge.svg)](https://github.com/Dancan254/ship-club/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-Ship Club is an open, agent-native software delivery framework. It turns a specification into small implementation slices, real verification, atomic commits when authorized, independent review, and an explicit release gate.
+Ship Club is an open, agent-native software delivery framework. It applies proportional rigor to a natural-language request or specification: focused checks for small fixes, independent review and evidence for larger changes, and explicit human approval for high-risk releases.
 
 > **Ship Club: No Way Slop**
 >
@@ -15,57 +15,80 @@ The **Kimi Code adapter is the first implementation**. Other agents can use the 
 
 ## What Ship Club does
 
-- Turns a feature request into a machine-readable specification with testable acceptance criteria.
-- Establishes the existing test baseline before changing code.
+- Selects **Quick**, **Standard**, or **Strict** according to uncertainty, reversibility, and blast radius.
+- Accepts natural language for Quick and offers `/ship-club-kimi:spec` to create a reviewed specification for Standard or Strict.
+- Establishes the existing test baseline before changing code and requires regression coverage for bug fixes.
 - Uses the skills already installed in the host agent; no skill rewrites or duplicate registry.
-- Implements and verifies one coherent slice at a time.
-- Creates an atomic commit only after verification and explicit user authorization.
-- Requires an independent, read-only review before a delivery can be marked verified.
-- Finishes with **Endgame**: final checks, explicit limitations, and evidence for every acceptance criterion.
+- Escalates to stronger gates when evidence changes instead of forcing work to remain in its original lane.
+- Creates an atomic commit only after relevant verification and explicit user authorization.
+- Requires independent, read-only review, structured evidence, and **Endgame** before Standard or Strict can claim **Verified**.
+- Produces run-linked CI verification artifacts with signed provenance on eligible successful GitHub Actions runs.
 
 Ship Club coordinates delivery; it does not replace tests, CI, code review, or human approval.
 
 ## Status
 
-This repository contains **v0.3.0**, an evidence-first delivery toolkit, not a production-ready software factory.
+This branch contains the **v0.4 development build**. [v0.3.0](https://github.com/Dancan254/ship-club/releases/tag/v0.3.0) is the latest published release. Ship Club is an evidence-first delivery toolkit, not a production-ready software factory.
 
 | Proven | Not yet proven |
 | --- | --- |
-| 20 contract tests and structural validation | Production use and production deployment |
+| 31 contract and CI-verification tests plus structural validation | Production use and production deployment |
 | Real Kimi conformance plus local bug-fix, brownfield, and greenfield runs | Incremental commits across broader workloads |
-| Interactive installation, discovery, upgrade, removal, and installed-command delivery | A second native agent adapter |
-| Clean independent reviews and verified evidence in all dogfood runs | External adoption and broader workloads |
+| Quick installed-command delivery in 101 seconds without formal artifacts | A second native agent adapter |
+| Clean independent reviews in Standard dogfood runs | External adoption and broader workloads |
 
-The successful fixture runs implemented `is_prime`, independently reran its tests and import-path smoke check, and confirmed that the specification and acceptance tests were unchanged. The v0.2 dogfood runs added a real application bug fix, a bounded brownfield endpoint, and a greenfield HTTP slice. The v0.3 runs added the [Java/Spring Boot reference](examples/task-api-java/README.md) with PostgreSQL, real HTTP integration tests, packaging, Docker, and CI, plus an installed-command fixture delivery. See the [conformance details](conformance/README.md), [v0.2 evidence pack](conformance/runs/v0.2/README.md), [v0.3 evidence](conformance/runs/v0.3/README.md), and [interactive plugin acceptance](conformance/runs/v0.3/plugin-acceptance.md).
+The successful fixture runs implemented `is_prime`, independently reran its tests and import-path smoke check, and confirmed that the acceptance tests were unchanged. The v0.2 dogfood runs added a real application bug fix, a bounded brownfield endpoint, and a greenfield HTTP slice. The v0.3 runs added the [Java/Spring Boot reference](examples/task-api-java/README.md) with PostgreSQL, real HTTP integration tests, packaging, Docker, and CI, plus an installed-command Standard fixture delivery. The v0.4 Quick run used a natural-language request and produced no specification or evidence file. See the [conformance details](conformance/README.md), [v0.2 evidence pack](conformance/runs/v0.2/README.md), [v0.3 evidence](conformance/runs/v0.3/README.md), [v0.4 proportional-delivery evidence](conformance/runs/v0.4/README.md), and [interactive plugin acceptance](conformance/runs/v0.3/plugin-acceptance.md).
 
 It is not yet a hosted platform, dashboard, autonomous deployment system, or multi-agent-framework product. Agent-generated evidence records claims and observations; reproducible checks, CI, and human judgment remain authoritative.
+
+## Evidence you can inspect
+
+A shortened excerpt from the [installed Standard `is-prime` evidence](conformance/runs/v0.3/plugin-is-prime/evidence.json):
+
+```json
+{
+  "spec_id": "is-prime",
+  "status": "verified",
+  "checks": [
+    {
+      "command": "python3 -m unittest discover -s tests -v",
+      "status": "passed",
+      "exit_code": 0
+    }
+  ],
+  "review": {
+    "status": "clean",
+    "findings": []
+  }
+}
+```
+
+Quick deliberately returns a concise Tested report instead of creating this file. For remote verification, CI writes a separate artifact tied to the exact commit and run, then signs it on eligible successful runs. See [CI verification and attestation](docs/verification.md).
+
+### Measured cost
+
+| Scenario | Elapsed | Processed tokens |
+| --- | ---: | ---: |
+| v0.3 Java/Spring Boot reference | 42m 59s | 10,684,273, including 10,336,670 cache reads |
+| v0.3 installed Standard `is-prime` fixture | 5m 12s | Unavailable from the interactive session |
+| v0.4 direct Standard `is-prime` compatibility run | 5m 20s | Unavailable from the conformance output |
+| v0.4 installed Quick `is-prime` fixture | 1m 41s | Unavailable from the print-mode output |
+
+Processed tokens are not billing amounts or unique-token counts. The Java figure includes the main agent, reviewer, and cache reads. Do not use the 24-minute mean of the two v0.3 runs as the cost of a small fix: it combines a complete Java service with the fixture. See the [v0.3 measurements](conformance/runs/v0.3/README.md).
 
 ## Why
 
 Coding agents can produce plausible code quickly. Delivery still fails when requirements are vague, changes are too large, existing utilities are duplicated, tests are weakened, or “done” is accepted without evidence.
 
-Ship Club supplies the missing delivery discipline:
+Ship Club supplies proportional delivery discipline:
 
-```text
-Specify
-   │
-   ▼
-Baseline → Plan → Select existing skills → Implement one slice
-   │                                             │
-   │                                             ▼
-   │                                    Focused verification
-   │                                             │
-   │                                             ▼
-   │                              Authorized atomic commit (optional)
-   │                                             │
-   └─────────────────────────────────────────────┘
-                                                 │
-                                                 ▼
-                                   Independent review → Endgame
-                                                 │
-                                                 ▼
-                                      CI and human acceptance
-```
+![Ship Club workflow: a request selects Quick, Standard, or Strict according to uncertainty, reversibility, and blast radius. Every lane ends with real checks, an honest result, and a human delivery decision.](docs/diagrams/proportional-flow.png)
+
+- **Quick** reports **Tested** after focused checks and diff inspection; it does not create formal artifacts or claim Verified.
+- **Standard** adds a specification, broader checks, independent review, structured evidence, and Endgame.
+- **Strict** adds human plan approval, risk analysis, rollout and rollback, and explicit release approval.
+
+Read the [proportional delivery contract](docs/proportional-delivery.md), inspect the [detailed build loop](docs/diagrams/build-loop.png), or edit the included Excalidraw sources.
 
 ## Repository layout
 
@@ -84,7 +107,7 @@ kimi.plugin.json         Kimi plugin manifest
 
 Prerequisites: Git, Python 3, and [Kimi Code](https://www.kimi.com/code) installed and authenticated. Python and `jsonschema` are needed only for Ship Club's own validation and tests. The Java reference additionally requires JDK 25 and Docker.
 
-For a guided clean-checkout test of the complete workflow, including installation, an installed-command delivery, the Java application, upgrade, and removal, use the [v0.3 acceptance guide](docs/acceptance.md).
+For a guided clean-checkout test of the development workflow, including Quick, specification intake, Standard delivery, the Java application, upgrade, and removal, use the [v0.4 acceptance guide](docs/acceptance.md).
 
 ### 1. Clone the repository
 
@@ -104,19 +127,23 @@ From Kimi Code, using the absolute path to this checkout:
 
 The automated conformance runner exercises the same skills and reviewer directly. Interactive installation, discovery, upgrade, removal, and installed-command delivery are covered separately by the [acceptance guide](docs/acceptance.md) and [verified v0.3 lifecycle record](conformance/runs/v0.3/plugin-acceptance.md).
 
-### 3. Create a specification
+### 3. Choose the delivery input
 
-Copy the structure in `conformance/cases/is-prime/specs/is-prime.json` or validate against `core/schemas/specification.schema.json`.
+For a bounded, reversible fix, use a natural-language request directly. For new behavior or high-risk work, ask Ship Club to clarify the request and create a specification without implementing it:
 
-A specification defines:
+```text
+/ship-club-kimi:spec Add a paginated GET /tasks endpoint. Use Standard.
+```
 
-- The problem and desired outcome.
-- Non-goals and constraints.
-- Acceptance criteria with concrete verification methods.
-- Risk, rollout, and rollback where applicable.
-- Optional preferred or avoided skills.
+Review or edit the generated specification before delivery. A specification defines the problem, outcome, non-goals, constraints, acceptance criteria with concrete verification methods, and risk. Strict also requires rollout and rollback.
 
-### 4. Deliver the specification
+To validate a specification before evidence exists:
+
+```bash
+python3 scripts/validate.py --spec /absolute/path/to/specification.json
+```
+
+### 4. Deliver the request
 
 Run Kimi from the target application repository. For complex work, start in Plan mode:
 
@@ -124,15 +151,21 @@ Run Kimi from the target application repository. For complex work, start in Plan
 kimi --plan
 ```
 
-Then invoke:
+Then invoke `/ship` with either the specification path or a natural-language request:
 
 ```text
 /ship-club-kimi:ship /absolute/path/to/specification.json
 ```
 
+```text
+/ship-club-kimi:ship Use Quick. Fix the incorrect is_prime result without changing its public import path.
+```
+
+The adapter selects the least rigorous sufficient lane and escalates if the evidence changes.
+
 The workflow uses the current repository's instructions and existing native skills. It does not push, open PRs, deploy, or create Git commits unless those actions are explicitly authorized.
 
-For a final verification pass, run:
+For a Standard or Strict final verification pass, run:
 
 ```text
 /ship-club-kimi:endgame /absolute/path/to/specification.json
@@ -153,6 +186,18 @@ For example, a Spring Boot delivery can route to installed skills such as:
 - `development-skills:security-hardening` for supply-chain and security checks.
 
 These are examples, not dependencies. A slice that needs no specialist skill proceeds without one. A skill invocation is not a commit or completion gate; Ship Club still inspects and verifies the resulting behavior.
+
+## How this differs
+
+Ship Club overlaps with other agentic delivery tools; it does not claim to replace them or win a feature-count comparison.
+
+| Project | Primary emphasis | Ship Club's distinct focus |
+| --- | --- | --- |
+| [GitHub Spec Kit](https://github.com/github/spec-kit) | Specifications as the central workflow artifact, with planning and task generation across multiple agents | Proportional execution, a formal evidence contract, independent delivery review, and run-linked CI verification. Ship Club currently supports only Kimi Code. |
+| [BMAD Method](https://github.com/bmad-code-org/BMAD-METHOD) | An extensive AI-driven development lifecycle with specialist roles and workflows that scale to the work | A small delivery-control layer centered on acceptance evidence, escalation, and human release authority rather than a simulated product team. |
+| [Superpowers](https://github.com/obra/superpowers) | A composable skills framework and software-development methodology for coding agents | Reusing existing specialist skills while adding portable evidence contracts, conformance records, and CI-produced verification artifacts. |
+
+These are positioning differences, not benchmark results. Teams can combine specification, skill, and orchestration tools when their responsibilities are clear.
 
 ## Validate the project
 
@@ -204,7 +249,8 @@ This consumes the configured Kimi account's model quota. Non-interactive Kimi ru
 | --- | --- |
 | Portable specification contract | Walking skeleton |
 | Portable evidence contract | Walking skeleton |
-| Kimi Code skills and reviewer | Local conformance, five dogfood scenarios, and interactive lifecycle passed; production use pending |
+| CI verification contract | v0.4 schema and local generation tested; remote artifacts and attestations are checked on the PR |
+| Kimi Code skills and reviewer | Local conformance, six delivery scenarios, specification intake, and interactive lifecycle passed; production use pending |
 | Other coding agents | Portable core only; no native support claimed |
 | Parallel Tower missions | Not part of the current workflow |
 | Hosted UI or control plane | Not planned until the workflow proves a need |
@@ -227,6 +273,8 @@ This consumes the configured Kimi account's model quota. Non-interactive Kimi ru
 - [x] Deliver a Java/Spring Boot reference with persistence, real HTTP tests, packaging, Docker, and CI configuration.
 - [x] Package and verify clean installation and upgrades.
 - [x] Launch with the complete reference application and real PR evidence.
+- [x] Add proportional Quick, Standard, and Strict delivery with escalation.
+- [x] Add specification intake and CI verification artifacts with signed provenance support.
 - [ ] Add one second adapter and a shared conformance suite.
 - [ ] Add optional parallel work only after the sequential workflow is reliable.
 

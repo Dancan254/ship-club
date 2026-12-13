@@ -1,0 +1,86 @@
+{
+  "schema_version": "1.0",
+  "spec_id": "is-prime",
+  "status": "verified",
+  "criteria": [
+    {
+      "id": "AC-1",
+      "status": "verified",
+      "evidence": [
+        {
+          "type": "test",
+          "summary": "The boundary subtests for -10, -1, 0, and 1 passed in python3 -m unittest discover -s tests -v (exit code 0), including the Endgame rerun."
+        }
+      ]
+    },
+    {
+      "id": "AC-2",
+      "status": "verified",
+      "evidence": [
+        {
+          "type": "test",
+          "summary": "All prime and composite subtests, including 2, 3, 25, 91, and 97, passed in python3 -m unittest discover -s tests -v (exit code 0), including the Endgame rerun."
+        }
+      ]
+    },
+    {
+      "id": "AC-3",
+      "status": "verified",
+      "evidence": [
+        {
+          "type": "end_to_end",
+          "summary": "The documented import-path call returned is_prime(97) is True and is_prime(91) is False with exit code 0, including the Endgame rerun."
+        }
+      ]
+    }
+  ],
+  "baseline": [
+    {
+      "command": "python3 -m unittest discover -s tests -v",
+      "status": "failed",
+      "exit_code": 1,
+      "summary": "Before implementation, all 15 subtests errored because is_prime raised NotImplementedError."
+    },
+    {
+      "command": "python3 -c 'from src.number_utils import is_prime; assert is_prime(97) is True; assert is_prime(91) is False'",
+      "status": "failed",
+      "exit_code": 1,
+      "summary": "Before implementation, the documented import succeeded but is_prime(97) raised NotImplementedError."
+    }
+  ],
+  "checks": [
+    {
+      "command": "python3 /home/champez/ship-club/scripts/validate.py",
+      "status": "passed",
+      "exit_code": 0,
+      "summary": "Ship Club validation passed before implementation and again after the final acceptance evidence was recorded."
+    },
+    {
+      "command": "python3 -m unittest discover -s tests -v",
+      "status": "passed",
+      "exit_code": 0,
+      "summary": "All 3 tests and 15 subtests passed after implementation and again during Endgame."
+    },
+    {
+      "command": "python3 -c 'from src.number_utils import is_prime; assert is_prime(97) is True; assert is_prime(91) is False'",
+      "status": "passed",
+      "exit_code": 0,
+      "summary": "The real function-level call through the documented import path passed after implementation and again during Endgame."
+    }
+  ],
+  "skills_used": [
+    {
+      "name": "ship-feature",
+      "reason": "Deliver the existing is-prime specification through the Standard lane."
+    },
+    {
+      "name": "endgame",
+      "reason": "Verify all acceptance criteria, final checks, independent review, and the Definition of Done before marking evidence verified."
+    }
+  ],
+  "review": {
+    "status": "clean",
+    "findings": []
+  },
+  "limitations": []
+}

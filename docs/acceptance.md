@@ -1,6 +1,6 @@
-# Ship Club v0.3 acceptance guide
+# Ship Club v0.4 acceptance guide
 
-Use this guide to test the complete v0.3 workflow as a new user. Record any confusing step or failed command; do not edit evidence to match an expected result.
+Use this guide to test the complete v0.4 development workflow as a new user. The latest published plugin remains v0.3.0 until a v0.4 release is created. Record any confusing step or failed command; do not edit evidence to match an expected result.
 
 ## Prerequisites
 
@@ -44,22 +44,67 @@ Start the interactive Kimi TUI with `kimi`, then run the following commands. On 
 /plugins info ship-club-kimi
 ```
 
-At the third-party prompt, review the source and choose **Trust and install**. Kimi Code 2.8.1 opens this dialog with **Exit** selected; move down twice to **Trust and install** and press Enter. The plugin information should report version `0.3.0` with no diagnostics.
+At the third-party prompt, review the source and choose **Trust and install**. Kimi Code 2.10.0 opens this dialog with **Exit** selected; move down twice to **Trust and install** and press Enter. The plugin information should report version `0.4.0` with no diagnostics.
 
 Confirm discovery of:
 
-- `/ship-club-kimi:ship` and `/ship-club-kimi:endgame`.
-- `ship-club-kimi:ship-feature`, `ship-club-kimi:incremental-commit`, and `ship-club-kimi:endgame` through the skill command catalog.
+- `/ship-club-kimi:spec`, `/ship-club-kimi:ship`, and `/ship-club-kimi:endgame`.
+- `ship-club-kimi:specify`, `ship-club-kimi:ship-feature`, `ship-club-kimi:incremental-commit`, and `ship-club-kimi:endgame` through the skill command catalog.
 - The `reviewer` agent. No manual reviewer copy is needed for an installed plugin.
 
 Kimi plugins are installed per user across projects. Use a separate Kimi environment for isolated testing when appropriate; authentication is not copied into that environment.
 
-## 3. Deliver through the installed command
+## 3. Run a Quick delivery
+
+From the repository root, make a disposable fixture without a specification:
+
+```bash
+mkdir -p .work/manual
+cp -R conformance/cases/is-prime .work/manual/quick-is-prime
+rm -rf .work/manual/quick-is-prime/specs
+cd .work/manual/quick-is-prime
+git init -b main
+kimi
+```
+
+In Kimi, invoke:
+
+```text
+/ship-club-kimi:ship Use Quick. Fix the existing is_prime function so it returns correct booleans for integers. Preserve its signature and import path, use only the standard library, and do not create commits.
+```
+
+Approve routine edits and test commands inside the disposable fixture. The run should observe the failing baseline, implement only the function, rerun the existing regression tests and import-path check, inspect the patch, and return **Tested**. It must not create specification, evidence, or review artifacts and must not claim Verified.
+
+## 4. Create a specification without implementing
+
+Create another disposable fixture without a specification and start Kimi:
+
+```bash
+cd /absolute/path/to/ship-club-acceptance
+cp -R conformance/cases/is-prime .work/manual/spec-intake
+rm -rf .work/manual/spec-intake/specs
+cd .work/manual/spec-intake
+git init -b main
+kimi
+```
+
+Invoke:
+
+```text
+/ship-club-kimi:spec Use Standard. Specify a correct integer is_prime implementation using the existing tests, standard library only, and the unchanged public import path.
+```
+
+Kimi should inspect the tests, create a valid specification, report validation, and stop for your review. The implementation must remain incomplete, tests must remain unchanged, and no evidence or commits should exist. From the acceptance checkout, validate the generated file without requiring evidence:
+
+```bash
+python3 scripts/validate.py --spec .work/manual/spec-intake/specs/<generated-id>.json
+```
+
+## 5. Run a Standard delivery through the installed command
 
 From the repository root, make a disposable fixture copy:
 
 ```bash
-mkdir -p .work/manual
 cp -R conformance/cases/is-prime .work/manual/is-prime
 cd .work/manual/is-prime
 git init -b main
@@ -69,14 +114,14 @@ kimi
 In Kimi, invoke:
 
 ```text
-/ship-club-kimi:ship /absolute/path/to/ship-club-acceptance/.work/manual/is-prime/specs/is-prime.json
+/ship-club-kimi:ship /absolute/path/to/ship-club-acceptance/.work/manual/is-prime/specs/is-prime.json Use Standard.
 ```
 
-Approve routine edits and test commands inside the disposable fixture. Do not authorize commits; reject any commit request. The run should observe the failing baseline, implement only the fixture function, pass its tests and import-path check, obtain a clean independent review, and produce verified evidence. The specification and acceptance tests must remain unchanged.
+Approve routine edits and test commands inside the disposable fixture. Do not authorize commits; reject any commit request. The run should observe the failing baseline, implement only the fixture function, pass its tests and import-path check, obtain a clean independent review, run Endgame, and produce verified evidence. The specification and acceptance tests must remain unchanged.
 
-This installed-command scenario consumes model quota. It is separate from `scripts/kimi-conformance.sh`, which tests direct skill loading in an isolated fixture automatically.
+These installed-command scenarios consume model quota. They are separate from `scripts/kimi-conformance.sh`, which tests Standard direct skill loading in an isolated fixture automatically.
 
-## 4. Test the Java reference application
+## 6. Test the Java reference application
 
 From the acceptance checkout:
 
@@ -100,7 +145,7 @@ In another terminal, call the API:
 ```bash
 curl -i -X POST http://127.0.0.1:8080/tasks \
   -H 'Content-Type: application/json' \
-  -d '{"title":"Test Ship Club v0.3"}'
+  -d '{"title":"Test Ship Club v0.4"}'
 
 curl -i http://127.0.0.1:8080/tasks/1
 
@@ -115,7 +160,7 @@ Expect `201`, `200`, `200`, and `404` respectively. Also try a blank title and a
 
 Stop the application with `Ctrl-C`. The test-run command owns its PostgreSQL container lifecycle.
 
-## 5. Check upgrade and removal behavior
+## 7. Check upgrade and removal behavior
 
 For a local development upgrade, change the source checkout, then reinstall and reload:
 
@@ -137,6 +182,8 @@ After all delivery tests, remove Ship Club:
 
 Confirm Ship Club no longer appears as installed and its commands are unavailable in a new session. Kimi intentionally retains the managed copy and original source files; removal deletes the installation record. No unrelated plugin, skill kit, agent, or setting should change.
 
-## 6. Compare the published evidence
+## 8. Compare the published evidence
 
 Review `conformance/runs/` for the sanitized specifications, evidence, measurements, review outcomes, and limitations. Evidence consistency supports a claim; the commands above, CI, independent review, and your acceptance remain the authority.
+
+For the v0.4 pull request, download both CI verification artifacts and follow [the verification guide](verification.md) to check their commit SHAs, run links, and signed provenance. Fork pull requests cannot sign artifacts with the repository's identity and must be reported as unsigned.

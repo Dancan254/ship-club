@@ -1,18 +1,19 @@
 # Kimi Code adapter
 
-The Kimi adapter packages three native skills, two commands, and an independent reviewer. It uses Kimi's existing skill catalog rather than maintaining a parallel skill registry.
+The v0.4 Kimi adapter packages four native skills, three commands, and an independent reviewer. It uses Kimi's existing skill catalog rather than maintaining a parallel skill registry.
 
 ## Components
 
-- `ship-feature`: specification, baseline, planning, native skill routing, implementation, evidence, and review.
-- `incremental-commit`: explicit-authorization, verified atomic commits.
-- `endgame`: final checks and evidence verdict.
+- `specify`: lane selection, clarification, and reviewed specifications for Standard or Strict.
+- `ship-feature`: proportional baseline, planning, native skill routing, implementation, verification, evidence, and review.
+- `incremental-commit`: explicit-authorization atomic commits after relevant verification.
+- `endgame`: final checks and evidence verdict for Standard and Strict.
 - `reviewer`: read-only independent review.
-- `/ship-club-kimi:ship` and `/ship-club-kimi:endgame`: plugin commands.
+- `/ship-club-kimi:spec`, `/ship-club-kimi:ship`, and `/ship-club-kimi:endgame`: plugin commands.
 
 ## Install the plugin
 
-The manifest and lifecycle below follow the [official Kimi Code plugin documentation](https://www.kimi.com/code/docs/en/kimi-code-cli/customization/plugins.html). The v0.3 acceptance target is Kimi Code 2.8.1.
+The manifest and lifecycle follow the [official Kimi Code plugin documentation](https://www.kimi.com/code/docs/en/kimi-code-cli/customization/plugins.html). The v0.4 development runs used Kimi Code 2.10.0.
 
 From a local Ship Club checkout, enter these commands in Kimi Code:
 
@@ -21,26 +22,42 @@ From a local Ship Club checkout, enter these commands in Kimi Code:
 /reload
 ```
 
-At the third-party trust prompt, choose **Trust and install** only after reviewing the source. To install a published release instead, use:
+At the third-party trust prompt, review the source and choose **Trust and install**. Kimi Code 2.10.0 initially selects **Exit**, so move down twice. To install the latest published v0.3 release instead of the v0.4 development branch, use:
 
 ```text
 /plugins install https://github.com/Dancan254/ship-club/releases/tag/v0.3.0
 /reload
 ```
 
-Use `/plugins list` to confirm installation and `/plugins info ship-club-kimi` to inspect its manifest and diagnostics. A healthy installation discovers:
+Use `/plugins list` to confirm installation and `/plugins info ship-club-kimi` to inspect its manifest and diagnostics. A healthy v0.4 installation discovers:
 
-- Commands: `/ship-club-kimi:ship` and `/ship-club-kimi:endgame`.
-- Skills: `ship-club-kimi:ship-feature`, `ship-club-kimi:incremental-commit`, and `ship-club-kimi:endgame`.
+- Commands: `/ship-club-kimi:spec`, `/ship-club-kimi:ship`, and `/ship-club-kimi:endgame`.
+- Skills: `ship-club-kimi:specify`, `ship-club-kimi:ship-feature`, `ship-club-kimi:incremental-commit`, and `ship-club-kimi:endgame`.
 - Agent: `reviewer`, discovered automatically from the plugin without project-level registration.
 
-Run a delivery from the target application repository:
+## Specify or deliver
+
+Create a Standard or Strict specification without implementing it:
+
+```text
+/ship-club-kimi:spec Add a paginated GET /tasks endpoint. Use Standard.
+```
+
+Review or edit the generated specification, then deliver its path:
 
 ```text
 /ship-club-kimi:ship /absolute/path/to/specification.json
 ```
 
-For complex work, start Kimi with `kimi --plan` or enter Plan mode before invoking the command. Plan approval remains with the user.
+For a bounded, reversible fix, use natural language and Quick:
+
+```text
+/ship-club-kimi:ship Use Quick. Fix the incorrect is_prime result without changing its public import path.
+```
+
+Quick reports **Tested** after focused checks and final-diff inspection. It does not create a specification, structured evidence file, independent review, or formal Endgame unless the user or repository requires them. Standard and Strict require those formal gates before claiming **Verified**. Any lane escalates when evidence reveals greater uncertainty or blast radius.
+
+For complex work, start Kimi with `kimi --plan` or enter Plan mode before invoking the command. Strict always requires human plan approval before implementation. Plan approval remains with the user.
 
 Kimi installs plugins per user, not per project. Local installations are copied to `$KIMI_CODE_HOME/plugins/managed/ship-club-kimi/`; changing the original checkout does not change the installed copy.
 
@@ -55,9 +72,13 @@ To deactivate Ship Club:
 /reload
 ```
 
-Kimi removes the installation record but retains the managed copy and original source files. Ship Club does not modify unrelated global settings, skills, agents, or brand kits during installation, upgrade, or removal. A user, extra, or project agent named `reviewer` shadows the plugin reviewer because those sources have higher precedence; check the active agent list if review discovery is ambiguous.
+Kimi removes the installation record but retains the managed copy and original source files. Ship Club does not modify unrelated global settings, skills, agents, or brand kits during installation, upgrade, or removal. A user, extra, or project agent named `reviewer` shadows the plugin reviewer because those sources have higher precedence.
 
-The conformance runner loads skills and the reviewer directly. It does not replace the interactive installation, upgrade, removal, and installed-command acceptance checks.
+## Skill resource paths
+
+Kimi's documented skill placeholder is `${KIMI_SKILL_DIR}`. Ship Club uses it to reference the portable core files and `scripts/validate.py` resolves every such reference during validation. This makes a package-layout change fail CI rather than silently leaving a missing runtime resource. No undocumented plugin-root placeholder is assumed.
+
+The Standard conformance runner loads skills and the reviewer directly. It does not replace interactive lifecycle acceptance or the installed Quick and specification-intake dogfood runs recorded in `conformance/runs/v0.4/`.
 
 ## Run without installing the plugin
 
@@ -69,7 +90,7 @@ kimi \
   --agent-file /absolute/path/to/ship-club/adapters/kimi/agents/reviewer.md
 ```
 
-That command selects the reviewer as the main agent and is intended for a standalone review. For normal delivery with independent review, register the reviewer in the target repository and start Kimi with the skills directory:
+That command selects the reviewer as the main agent and is intended for a standalone review. For Standard or Strict delivery with independent review, register the reviewer in the target repository and start Kimi with the skills directory:
 
 ```bash
 mkdir -p .kimi-code/agents
@@ -77,13 +98,13 @@ cp /absolute/path/to/ship-club/adapters/kimi/agents/reviewer.md .kimi-code/agent
 kimi --skills-dir /absolute/path/to/ship-club/adapters/kimi/skills
 ```
 
-Then invoke:
+Then invoke a skill with a specification path or natural-language request:
 
 ```text
 /skill:ship-feature /absolute/path/to/specification.json
 ```
 
-Without an available independent reviewer, the workflow records review as `not_run` and cannot produce a `verified` delivery.
+Without an available independent reviewer, Standard and Strict record review as `not_run` and cannot produce a `verified` delivery. Quick does not require the reviewer unless requested.
 
 Non-interactive `kimi -p` automatically permits regular file and shell operations. Use it only in trusted, isolated fixtures or repositories with appropriate permission rules.
 

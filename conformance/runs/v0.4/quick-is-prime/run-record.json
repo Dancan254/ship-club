@@ -1,0 +1,46 @@
+{
+  "schema_version": "1.0",
+  "scenario": "bug_fix",
+  "repository": "https://github.com/Dancan254/ship-club",
+  "adapter": "Kimi Code 2.10.0 / kimi-code/k3.1-pro / installed ship-club-kimi 0.4.0",
+  "lane": "quick",
+  "status": "tested",
+  "elapsed_seconds": 101,
+  "rework_loops": 0,
+  "human_interventions": [],
+  "review_findings": [],
+  "checks": [
+    {
+      "command": "cd .work/v0.4/quick-is-prime && python3 -m unittest discover -s tests -v",
+      "status": "passed",
+      "exit_code": 0
+    },
+    {
+      "command": "cd .work/v0.4/quick-is-prime && python3 -c 'from src.number_utils import is_prime; assert is_prime(97) is True; assert is_prime(91) is False'",
+      "status": "passed",
+      "exit_code": 0
+    },
+    {
+      "command": "test ! -e .work/v0.4/quick-is-prime/specs && test ! -e .work/v0.4/quick-is-prime/.ship-club && test \"$(git -C .work/v0.4/quick-is-prime rev-list --count --all)\" = 0",
+      "status": "passed",
+      "exit_code": 0
+    },
+    {
+      "command": "cmp conformance/cases/is-prime/tests/test_number_utils.py .work/v0.4/quick-is-prime/tests/test_number_utils.py",
+      "status": "passed",
+      "exit_code": 0
+    }
+  ],
+  "token_usage": {
+    "status": "unavailable",
+    "total": null
+  },
+  "scope_changes": [
+    "src/number_utils.py"
+  ],
+  "limitations": [
+    "The print-mode output did not expose token totals, so usage is unavailable rather than estimated.",
+    "Quick did not run independent review or formal Endgame and reports tested rather than verified.",
+    "The fixture ran through the installed 0.4.0 development plugin in an isolated repository with no initial specification."
+  ]
+}

@@ -1,49 +1,75 @@
 # Delivery lifecycle
 
-Ship Club moves work through explicit stages. A stage may be revisited when evidence exposes a problem, but its required output cannot be skipped silently.
+Ship Club applies the least rigorous process that can verify the requested behavior safely. Complexity, uncertainty, and blast radius determine the lane; an agent does not need the same ceremony for every task.
 
-## 1. Specify
+## Non-negotiable rules
 
-Convert the request into a machine-readable specification with a problem, desired outcome, non-goals, constraints, and acceptance criteria. Every criterion names how it can be verified.
+Every lane preserves unrelated user changes, establishes a meaningful baseline when practical, exercises real behavior, and reports failed or unrun checks. Bug fixes require regression coverage. No lane may weaken tests or quality gates, hide failures, invent evidence, or authorize a commit, push, PR, release, or deployment without the user's explicit request.
 
-**Gate:** The requester resolves material ambiguity and approves non-trivial scope.
+Repository instructions and CI policy may require stricter gates. A user can always request a stricter lane.
 
-## 2. Establish the baseline
+## Delivery lanes
 
-Inspect repository instructions, Git state, recent history, existing implementation, and the established test commands. Run a smoke check before editing when the project is runnable. Preserve unrelated user changes.
+| Lane | Appropriate scope | Required artifacts and gates | Completion claim |
+| --- | --- | --- | --- |
+| **Quick** | Bounded, understood, reversible, and covered by focused checks | Natural-language request, focused baseline, regression coverage for fixes, relevant checks, final-diff inspection | **Tested** with actual commands and limitations |
+| **Standard** | New behavior, multiple modules, moderate uncertainty, independent review, or durable evidence | Specification, slice plan, focused and broader checks, real-interface exercise, independent review, structured evidence, Endgame | **Verified** after every gate passes |
+| **Strict** | Security, money, sensitive data, compatibility, concurrency, production, migrations, irreversible or other high-impact work | Every Standard gate plus human plan approval, risk analysis, rollout, rollback, and explicit human release approval | **Verified for a human release decision**, never automatic deployment |
 
-**Gate:** Distinguish pre-existing failures from failures introduced by the change.
+Quick removes formal artifacts, not verification. It must not produce a `verified` evidence status to bypass review. Standard and Strict preserve the existing specification and evidence contracts.
 
-## 3. Plan
+## 1. Clarify and select a lane
 
-Select the smallest coherent vertical slice. Identify reuse opportunities, relevant specialist skills, risks, and the checks that will demonstrate each criterion. Use the host agent's planning workflow when available.
+For Quick, clarify the natural-language request and smallest useful outcome without creating a specification. For Standard and Strict, create or read a machine-readable specification with a problem, desired outcome, non-goals, constraints, acceptance criteria, and concrete verification methods.
 
-**Gate:** Complex or high-risk work receives human plan approval.
+**Gate:** Material ambiguity is resolved. Standard and Strict specifications are reviewed by the requester. Strict also has an approved implementation plan before editing.
 
-## 4. Implement and verify
+## 2. Escalate when evidence changes
 
-Work on one slice at a time. Invoke only relevant existing skills through the host adapter. Add or update tests appropriate to the change, run focused checks, and exercise the real behavior where practical.
+Move to a stricter lane when the work reveals expanding scope, multiple modules, public-contract changes, sensitive or high-impact behavior, surprising baseline failures, unclear verification, or findings that invalidate the original assumptions.
 
-**Gate:** Focused evidence exists for the slice. Red or unrun checks are reported, never hidden.
+**Gate:** The agent explains the escalation, preserves checks already run, and adds the missing specification, review, evidence, or human-approval gates rather than continuing with an inappropriate lane.
 
-## 5. Commit incrementally
+## 3. Establish the baseline
 
-Inspect the complete diff and repository status. A commit contains one coherent behavior and its relevant tests and documentation. Do not commit unrelated edits, generated output, secrets, or known-broken work.
+Inspect repository instructions, Git state, recent history, existing implementation, and established test commands. Run a focused smoke check before editing when the project is runnable. Preserve unrelated user changes.
 
-**Gate:** The user has authorized Git commits, the slice is verified, and the proposed message describes the actual behavior. Commits are never required merely because a skill was invoked.
+**Gate:** Pre-existing failures are distinguished from failures introduced by the change. Standard and Strict record baseline observations separately from final checks.
 
-## 6. Review independently
+## 4. Plan the smallest coherent slice
 
-A fresh reviewer compares the specification, complete final diff, and evidence. The calling agent supplies the actual patch text or a temporary readable diff artifact, including untracked files; a reviewer without shell access is never expected to run Git. It prioritizes correctness, security, missing criteria, duplication, weakened checks, unnecessary dependencies, and unrelated changes. The reviewer does not edit the implementation.
+Identify reuse opportunities, relevant specialist skills, likely files, and the checks that demonstrate the outcome. Standard uses acceptance criteria as slice boundaries. Strict also identifies threat and failure modes, rollout, and rollback.
 
-**Gate:** Blocking and major findings are resolved and affected checks are rerun. A clean agent review supplements rather than replaces CI and human judgment.
+**Gate:** The selected work is the smallest coherent scope that satisfies the request. Complex or high-risk work receives human plan approval.
 
-## 7. Run Endgame
+## 5. Implement and verify
 
-Endgame is the final verification pass across the complete deliverable: all criteria, broader relevant tests, build and static checks, real end-to-end behavior, final diff, documentation, rollout, and rollback where relevant.
+Work on one slice at a time. Invoke only relevant existing skills through the host adapter. Add or update tests appropriate to the change, run focused checks, and exercise the real behavior where practical. Standard and Strict also run relevant broader checks; Strict runs additional risk-specific checks.
 
-**Gate:** The evidence contract is complete and consistent, CI is green, and anything unverified is explicit. Evidence generated by an agent is not treated as proof unless the referenced operations actually occurred.
+**Gate:** Relevant evidence exists for the slice. Red or unrun checks are reported, never hidden. A bug fix's regression check exercises the original failure.
 
-## 8. Release and learn
+## 6. Inspect and commit when authorized
 
-Prepare a reviewable PR or release artifact when requested. Production deployment, public publishing, irreversible migrations, and other high-impact actions require explicit human approval. Capture failures and lessons without creating duplicate progress logs or documentation sprawl.
+Inspect the complete diff and repository status. Remove unrelated edits, generated output, secrets, and unnecessary dependencies. A commit contains one coherent behavior and its relevant tests and documentation.
+
+**Gate:** The user has authorized Git commits, the slice is verified to the level required by its lane, and the proposed message describes the actual behavior. Commits are never required merely because a skill was invoked.
+
+## 7. Review according to the lane
+
+Quick inspects the final diff and reports **Tested** only after relevant checks pass. It does not require independent review unless requested or mandated.
+
+For Standard and Strict, a fresh reviewer compares the specification, complete final diff, and evidence. The calling agent supplies actual patch text or a temporary readable diff artifact, including untracked files; a reviewer without shell access is never expected to run Git. The reviewer does not edit the implementation.
+
+**Gate:** For a `verified` claim, independent review is clean and blocking or major findings are resolved with affected checks rerun. Agent review supplements rather than replaces CI and human judgment.
+
+## 8. Run Endgame for Standard and Strict
+
+Endgame verifies the complete deliverable: all criteria, broader relevant tests, build and static checks, real end-to-end behavior, final diff, documentation, rollout, and rollback where relevant.
+
+**Gate:** The evidence contract is complete and consistent, every required check passed, the final review is clean, and anything unverified is explicit. Quick uses its concise final report instead of formal Endgame.
+
+## 9. Reproduce and release
+
+When remote evidence is required, CI executes the relevant commands on the exact deliverable commit and produces a run-linked verification artifact. Committing a self-reported CI URL into the same commit is not a substitute: the verification artifact belongs to the CI run and may carry a GitHub attestation.
+
+Prepare a reviewable PR or release artifact only when requested. Production deployment, public publishing, irreversible migrations, and other high-impact actions require explicit human approval. Capture lessons without duplicate progress logs or documentation sprawl.

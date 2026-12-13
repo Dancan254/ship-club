@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SPECIFICATION_SCHEMA_PATH = ROOT / "core/schemas/specification.schema.json"
 EVIDENCE_SCHEMA_PATH = ROOT / "core/schemas/evidence.schema.json"
 RUN_RECORD_SCHEMA_PATH = ROOT / "core/schemas/run-record.schema.json"
+VERIFICATION_SCHEMA_PATH = ROOT / "core/schemas/verification.schema.json"
 
 
 class ContractError(ValueError):
@@ -119,14 +120,20 @@ def validate_run_record(record, schema=None):
     if token_usage["status"] == "unavailable" and token_usage["total"] is not None:
         raise ContractError("Unavailable token usage cannot include a total")
 
-    if record["status"] == "verified":
+    lane = record.get("lane")
+    if lane == "quick" and record["status"] != "tested":
+        raise ContractError("Quick run records must use tested status")
+    if lane in ("standard", "strict") and record["status"] == "tested":
+        raise ContractError("Standard and Strict run records cannot use tested status")
+
+    if record["status"] in ("tested", "verified"):
         if not record["checks"]:
-            raise ContractError("Verified run record requires checks")
+            raise ContractError("Successful run record requires checks")
         if any(
             check["status"] != "passed" or check["exit_code"] != 0
             for check in record["checks"]
         ):
-            raise ContractError("Verified run record contains a check that did not pass")
+            raise ContractError("Successful run record contains a check that did not pass")
 
 
 def validate_run_summary(summary, records):
@@ -201,6 +208,14 @@ def validate_relative_directory(root, value, field):
     return path
 
 
+def validate_skill_resources(path):
+    text = path.read_text(encoding="utf-8")
+    for match in re.finditer(r"\$\{KIMI_SKILL_DIR\}/([^`\s]+)", text):
+        resource = (path.parent / match.group(1)).resolve()
+        if ROOT not in resource.parents or not resource.is_file():
+            raise ContractError(f"{path}: unresolved skill resource {match.group(1)}")
+
+
 def validate_plugin():
     manifest = load_json(ROOT / "kimi.plugin.json")
     for field in ("name", "version", "description", "skills", "agents", "commands"):
@@ -226,6 +241,7 @@ def validate_plugin():
                 raise ContractError(f"{path}: missing {field}")
         if metadata["name"] != path.parent.name:
             raise ContractError(f"{path}: skill name must match its directory")
+        validate_skill_resources(path)
 
     agent_paths = sorted(agents_dir.glob("*.md"))
     if not agent_paths:
@@ -249,9 +265,11 @@ def validate_repository():
     specification_schema = load_json(SPECIFICATION_SCHEMA_PATH)
     evidence_schema = load_json(EVIDENCE_SCHEMA_PATH)
     run_record_schema = load_json(RUN_RECORD_SCHEMA_PATH)
+    verification_schema = load_json(VERIFICATION_SCHEMA_PATH)
     Draft202012Validator.check_schema(specification_schema)
     Draft202012Validator.check_schema(evidence_schema)
     Draft202012Validator.check_schema(run_record_schema)
+    Draft202012Validator.check_schema(verification_schema)
 
     specification_paths = sorted(ROOT.glob("conformance/cases/*/specs/*.json"))
     specification_paths = [
@@ -282,13 +300,17 @@ def validate_repository():
         for run_dir in sorted(version_dir.iterdir()):
             if not run_dir.is_dir():
                 continue
-            specification = load_json(run_dir / "specification.json")
-            evidence = load_json(run_dir / "evidence.json")
-            validate_specification(specification, specification_schema)
-            validate_evidence(evidence, evidence_schema)
-            validate_pair(specification, evidence)
             run_record = load_json(run_dir / "run-record.json")
             validate_run_record(run_record, run_record_schema)
+            specification_path = run_dir / "specification.json"
+            if specification_path.exists():
+                specification = load_json(specification_path)
+                evidence = load_json(run_dir / "evidence.json")
+                validate_specification(specification, specification_schema)
+                validate_evidence(evidence, evidence_schema)
+                validate_pair(specification, evidence)
+            elif run_record.get("lane") != "quick":
+                raise ContractError(f"Non-Quick run lacks specification: {run_dir}")
             run_records.append(run_record)
         validate_run_summary(load_json(version_dir / "summary.json"), run_records)
         run_record_count += len(run_records)
@@ -319,10 +341,13 @@ def main():
         evidence_path = args.evidence or args.spec.with_name(
             f"{specification['id']}.evidence.json"
         )
-        evidence = load_json(evidence_path)
-        validate_evidence(evidence)
-        validate_pair(specification, evidence)
-        print(f"Valid specification and evidence: {args.spec}")
+        if args.evidence or evidence_path.exists():
+            evidence = load_json(evidence_path)
+            validate_evidence(evidence)
+            validate_pair(specification, evidence)
+            print(f"Valid specification and evidence: {args.spec}")
+        else:
+            print(f"Valid specification: {args.spec}")
         return
 
     counts = validate_repository()

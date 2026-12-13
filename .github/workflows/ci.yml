@@ -9,36 +9,87 @@ on:
 
 permissions:
   contents: read
+  id-token: write
+  attestations: write
 
 jobs:
   contracts:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
           cache: pip
           cache-dependency-path: requirements-dev.txt
       - run: python -m pip install -r requirements-dev.txt
-      - run: python -m unittest discover -s tests -v
-      - run: python scripts/validate.py
-      - run: bash -n scripts/kimi-conformance.sh
-      - name: Test the task API example
+      - id: contract-tests
+        run: python -m unittest discover -s tests -v
+      - id: contract-validation
+        run: python scripts/validate.py
+      - id: runner-syntax
+        run: bash -n scripts/kimi-conformance.sh
+      - id: python-example
+        name: Test the task API example
         working-directory: examples/task-api
         run: |
           python -m unittest discover -s tests -v
           python tests/smoke.py
+      - name: Write CI verification artifact
+        if: always()
+        env:
+          CHECKS_JSON: >-
+            [{"command":"python -m unittest discover -s tests -v","outcome":"${{ steps.contract-tests.outcome }}"},{"command":"python scripts/validate.py","outcome":"${{ steps.contract-validation.outcome }}"},{"command":"bash -n scripts/kimi-conformance.sh","outcome":"${{ steps.runner-syntax.outcome }}"},{"command":"cd examples/task-api && python -m unittest discover -s tests -v && python tests/smoke.py","outcome":"${{ steps.python-example.outcome }}"}]
+        run: python scripts/write_verification.py
+      - name: Upload CI verification artifact
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ship-club-verification-contracts-${{ github.run_id }}
+          path: ship-club-verification-contracts.json
+          if-no-files-found: error
+          retention-days: 30
+      - name: Attest CI verification artifact
+        if: success() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: ship-club-verification-contracts.json
 
   java-task-api:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-java@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - run: python -m pip install -r requirements-dev.txt
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           java-version: "25"
           distribution: temurin
           cache: maven
-      - name: Test the Java task API example
+      - id: java-tests
+        name: Test the Java task API example
         working-directory: examples/task-api-java
         run: ./mvnw test
+      - name: Write CI verification artifact
+        if: always()
+        env:
+          CHECKS_JSON: >-
+            [{"command":"cd examples/task-api-java && ./mvnw test","outcome":"${{ steps.java-tests.outcome }}"}]
+        run: python scripts/write_verification.py
+      - name: Upload CI verification artifact
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ship-club-verification-java-task-api-${{ github.run_id }}
+          path: ship-club-verification-java-task-api.json
+          if-no-files-found: error
+          retention-days: 30
+      - name: Attest CI verification artifact
+        if: success() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: ship-club-verification-java-task-api.json
