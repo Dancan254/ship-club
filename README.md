@@ -28,7 +28,7 @@ Ship Club coordinates delivery; it does not replace tests, CI, code review, or h
 
 ## Status
 
-**v0.4.0 is the current release.** Ship Club is an evidence-first delivery toolkit, not a production-ready software factory.
+**v0.4.1 is the current release.** Ship Club is an evidence-first delivery toolkit, not a production-ready software factory.
 
 | Proven | Not yet proven |
 | --- | --- |
@@ -115,7 +115,7 @@ For a guided clean-checkout test of the development workflow, including Quick, s
 ### 1. Clone the repository
 
 ```bash
-git clone --branch v0.4.0 https://github.com/Dancan254/ship-club.git
+git clone --branch v0.4.1 https://github.com/Dancan254/ship-club.git
 cd ship-club
 ```
 
@@ -124,7 +124,7 @@ cd ship-club
 From Kimi Code:
 
 ```text
-/plugins install https://github.com/Dancan254/ship-club/releases/tag/v0.4.0
+/plugins install https://github.com/Dancan254/ship-club/releases/tag/v0.4.1
 /reload
 ```
 

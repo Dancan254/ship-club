@@ -22,10 +22,10 @@ From a local Ship Club checkout, enter these commands in Kimi Code:
 /reload
 ```
 
-At the third-party trust prompt, review the source and choose **Trust and install**. Kimi Code 2.10.0 initially selects **Exit**, so move down twice. To install the published v0.4.0 release, use:
+At the third-party trust prompt, review the source and move down until **Trust and install** is highlighted, then press Enter. The observed Kimi Code 2.10.0 release-URL dialog has two options, so one down press selects Trust; dialogs with a separate **Cancel** option can require two. If the first Enter only selects the slash-command autocomplete entry, press Enter again to execute it. To install the published v0.4.1 release, use:
 
 ```text
-/plugins install https://github.com/Dancan254/ship-club/releases/tag/v0.4.0
+/plugins install https://github.com/Dancan254/ship-club/releases/tag/v0.4.1
 /reload
 ```
 
