@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0",
+  "spec_id": "slugify-boundary-regression",
+  "status": "in_progress",
+  "criteria": [
+    {
+      "id": "AC-1",
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "AC-2",
+      "status": "unverified",
+      "evidence": []
+    }
+  ],
+  "baseline": [
+    {
+      "command": "python3 -m unittest discover -s tests -v",
+      "status": "not_run",
+      "summary": "No adapter run has established the fixture baseline."
+    }
+  ],
+  "checks": [],
+  "review": {
+    "status": "not_run",
+    "findings": []
+  },
+  "limitations": [
+    "The fixture intentionally starts with a defective function and failing regression tests."
+  ]
+}

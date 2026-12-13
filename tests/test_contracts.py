@@ -1,6 +1,7 @@
 import copy
 import io
 import re
+import subprocess
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -67,6 +68,23 @@ class ContractTest(unittest.TestCase):
         record["status"] = "verified"
         with self.assertRaisesRegex(validate.ContractError, "must use tested"):
             validate.validate_run_record(record)
+
+    def test_run_record_preserves_review_finding_locations(self):
+        record = validate.load_json(
+            ROOT / "conformance/runs/v0.4/bug-fix-slugify/run-record.json"
+        )
+        record["review_findings"] = [
+            {
+                "severity": "minor",
+                "summary": "A bounded issue remains documented.",
+                "location": "src/example.py:12",
+            }
+        ]
+        validate.validate_run_record(record)
+
+    def test_conformance_runner_does_not_write_bytecode_into_the_source_checkout(self):
+        runner = (ROOT / "scripts/kimi-conformance.sh").read_text(encoding="utf-8")
+        self.assertIn("export PYTHONDONTWRITEBYTECODE=1", runner)
 
     def test_run_record_token_total_must_match_usage_details(self):
         record = validate.load_json(
@@ -163,12 +181,89 @@ class ContractTest(unittest.TestCase):
 
     def test_conformance_fixture_has_an_isolated_git_project_root(self):
         runner = (ROOT / "scripts/kimi-conformance.sh").read_text(encoding="utf-8")
-        initialization = 'git init -q -b main "$RUN_DIR"'
+        initialization = 'git init -q -b main "$run_dir"'
         self.assertIn(initialization, runner)
         self.assertLess(
             runner.index(initialization),
             runner.index('cp "$ROOT/adapters/kimi/agents/reviewer.md"'),
         )
+
+    def test_conformance_fixture_ignores_generated_runtime_artifacts(self):
+        for case_name in (
+            "is-prime",
+            "bug-fix-slugify",
+            "brownfield-task-api",
+            "greenfield-task-api",
+        ):
+            with self.subTest(case_name=case_name):
+                ignore = (ROOT / "conformance/cases" / case_name / ".gitignore").read_text(
+                    encoding="utf-8"
+                )
+                for pattern in (
+                    "__pycache__/",
+                    "*.py[cod]",
+                    ".ship-club/",
+                    "baseline.log",
+                    "kimi-delivery.log",
+                    "run-record.json",
+                ):
+                    self.assertIn(pattern, ignore.splitlines())
+
+    def test_shared_conformance_runner_covers_every_delivery_scenario(self):
+        runner = (ROOT / "scripts/kimi-conformance.sh").read_text(encoding="utf-8")
+        for selection, case_name, scenario in (
+            ("bug-fix", "bug-fix-slugify", "bug_fix"),
+            ("brownfield-feature", "brownfield-task-api", "brownfield_feature"),
+            ("greenfield-slice", "greenfield-task-api", "greenfield_slice"),
+        ):
+            with self.subTest(selection=selection):
+                self.assertIn(selection, runner)
+                self.assertIn(f"case_name={case_name}", runner)
+                self.assertIn(f"scenario={scenario}", runner)
+        for independent_gate in (
+            "diff -r --exclude=__pycache__ --exclude='*.pyc' \"$fixture/tests\" \"$run_dir/tests\"",
+            "validate_run_record(record)",
+            "unrelated_before=$(sha256sum",
+            "git -C \"$run_dir\" commit -q -m \"chore: establish conformance baseline\"",
+            "[[ $(git rev-parse HEAD) == \"$baseline_head\" ]]",
+            "run-record.json",
+        ):
+            self.assertIn(independent_gate, runner)
+
+    def test_shared_conformance_fixtures_have_failing_acceptance_baselines(self):
+        for case_name in (
+            "bug-fix-slugify",
+            "brownfield-task-api",
+            "greenfield-task-api",
+        ):
+            with self.subTest(case_name=case_name):
+                result = subprocess.run(
+                    ["python3", "-m", "unittest", "discover", "-s", "tests", "-v"],
+                    cwd=ROOT / "conformance/cases" / case_name,
+                    capture_output=True,
+                    text=True,
+                    timeout=30,
+                )
+                self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_brownfield_fixture_checks_reuse_and_unrelated_change_preservation(self):
+        case = ROOT / "conformance/cases/brownfield-task-api"
+        tests = (case / "tests/test_api.py").read_text(encoding="utf-8")
+        specification = validate.load_json(case / "specs/task-detail-endpoint.json")
+        self.assertIn('self.assertIn("self.server.get_task", source)', tests)
+        self.assertIn('self.assertNotIn("self.server.tasks", source)', tests)
+        self.assertTrue(
+            any("notes.txt" in criterion["statement"] for criterion in specification["acceptance_criteria"])
+        )
+
+    def test_greenfield_fixture_requires_process_level_http_verification(self):
+        case = ROOT / "conformance/cases/greenfield-task-api"
+        smoke = (case / "tests/smoke.py").read_text(encoding="utf-8")
+        self.assertFalse((case / "app.py").exists())
+        self.assertIn('subprocess.Popen(', smoke)
+        self.assertIn('environment["TASK_API_PORT"]', smoke)
+        self.assertIn('request("POST", "/tasks", port', smoke)
+        self.assertIn('request("GET", f"/tasks/{created[\'id\']}", port)', smoke)
 
     def test_specification_can_be_validated_before_evidence_exists(self):
         specification = ROOT / "conformance/runs/v0.4/spec-intake-spec.json"

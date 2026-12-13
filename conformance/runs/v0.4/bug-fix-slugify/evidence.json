@@ -1,0 +1,89 @@
+{
+  "schema_version": "1.0",
+  "spec_id": "slugify-boundary-regression",
+  "status": "verified",
+  "criteria": [
+    {
+      "id": "AC-1",
+      "status": "verified",
+      "evidence": [
+        {
+          "type": "test",
+          "summary": "The unchanged regression and separator-only tests passed in the four-test suite after the same suite failed three tests before the fix.",
+          "reference": "tests/test_text_utils.py:10-15"
+        },
+        {
+          "type": "end_to_end",
+          "summary": "The public-import assertion returned 'hello-world' for padded punctuation and an empty string for separator-only input.",
+          "reference": "python3 -c 'from src.text_utils import slugify; ...'"
+        }
+      ]
+    },
+    {
+      "id": "AC-2",
+      "status": "verified",
+      "evidence": [
+        {
+          "type": "test",
+          "summary": "The unchanged normalization and already-normalized-input tests passed, covering case conversion, alphanumeric preservation, and internal separator collapsing.",
+          "reference": "tests/test_text_utils.py:7-8,16-17"
+        },
+        {
+          "type": "end_to_end",
+          "summary": "The exact public-import assertion from the fixture instructions exited successfully without modifying the import path or function signature.",
+          "reference": "src/text_utils.py:4-5"
+        }
+      ]
+    }
+  ],
+  "baseline": [
+    {
+      "command": "python3 -m unittest discover -s tests -v",
+      "status": "failed",
+      "exit_code": 1,
+      "summary": "The unchanged four-test suite reproduced the defect: three tests failed because leading or trailing hyphens remained, including separator-only input returning '-'."
+    },
+    {
+      "command": "python3 -c 'from src.text_utils import slugify; assert slugify(\"  Hello, world!  \") == \"hello-world\"; assert slugify(\" --- \") == \"\"'",
+      "status": "failed",
+      "exit_code": 1,
+      "summary": "The public-import smoke assertion failed on the boundary-separator regression before the fix."
+    }
+  ],
+  "checks": [
+    {
+      "command": "python3 /home/champez/ship-club/scripts/validate.py --spec specs/slugify-boundary-regression.json",
+      "status": "passed",
+      "exit_code": 0,
+      "summary": "The specification and evidence validated against the Ship Club contracts during delivery and at Endgame."
+    },
+    {
+      "command": "python3 -m unittest discover -s tests -v",
+      "status": "passed",
+      "exit_code": 0,
+      "summary": "All four unchanged tests passed after the fix and again during Endgame; this is the fixture's complete test suite."
+    },
+    {
+      "command": "python3 -c 'from src.text_utils import slugify; assert slugify(\"  Hello, world!  \") == \"hello-world\"; assert slugify(\" --- \") == \"\"'",
+      "status": "passed",
+      "exit_code": 0,
+      "summary": "The real public-function smoke assertions passed after the fix and again during Endgame."
+    }
+  ],
+  "skills_used": [
+    {
+      "name": "ship-feature",
+      "reason": "Deliver the existing specification through the requested Standard lane with baseline, evidence, independent review, and Endgame."
+    },
+    {
+      "name": "endgame",
+      "reason": "Verify the final deliverable, acceptance evidence, clean review, and Standard-lane Definition of Done."
+    }
+  ],
+  "commits": [],
+  "review": {
+    "status": "clean",
+    "findings": []
+  },
+  "limitations": []
+}

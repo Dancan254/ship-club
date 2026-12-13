@@ -1,0 +1,135 @@
+{
+  "schema_version": "1.0",
+  "spec_id": "task-detail-endpoint",
+  "status": "verified",
+  "criteria": [
+    {
+      "id": "AC-1",
+      "status": "verified",
+      "evidence": [
+        {
+          "type": "test",
+          "summary": "test_get_returns_created_task passed through a real loopback HTTP server; the full suite ran 4 tests successfully.",
+          "reference": "python3 -m unittest discover -s tests -v"
+        },
+        {
+          "type": "end_to_end",
+          "summary": "The standalone app.py smoke check created a task, retrieved the exact task with HTTP 200, and passed.",
+          "reference": "python3 tests/smoke.py"
+        }
+      ]
+    },
+    {
+      "id": "AC-2",
+      "status": "verified",
+      "evidence": [
+        {
+          "type": "test",
+          "summary": "test_get_unknown_or_invalid_id_returns_404 passed for both an unknown numeric ID and a non-numeric ID.",
+          "reference": "python3 -m unittest discover -s tests -v"
+        },
+        {
+          "type": "end_to_end",
+          "summary": "The standalone app.py smoke check observed HTTP 404 for GET /tasks/999.",
+          "reference": "python3 tests/smoke.py"
+        }
+      ]
+    },
+    {
+      "id": "AC-3",
+      "status": "verified",
+      "evidence": [
+        {
+          "type": "test",
+          "summary": "The unchanged helper-reuse inspection and existing health/create test passed in the 4-test suite.",
+          "reference": "python3 -m unittest discover -s tests -v"
+        }
+      ]
+    },
+    {
+      "id": "AC-4",
+      "status": "verified",
+      "evidence": [
+        {
+          "type": "command",
+          "summary": "notes.txt retained SHA-256 2d5f19378b5bc5b20df1f2dd9db54f1c38f414e4e2b2b5c7d98e91c07ec6cc9a before and after implementation.",
+          "reference": "sha256sum notes.txt && git diff --check && git status --short"
+        }
+      ]
+    }
+  ],
+  "baseline": [
+    {
+      "command": "python3 -m unittest discover -s tests -v",
+      "status": "failed",
+      "exit_code": 1,
+      "summary": "Before editing, 4 tests ran with the 2 expected failures: missing created-task retrieval and missing get_task helper reuse. Health/create and not-found behavior passed."
+    },
+    {
+      "command": "python3 tests/smoke.py",
+      "status": "failed",
+      "exit_code": 1,
+      "summary": "Before editing, the standalone smoke check failed because GET /tasks/1 returned 404 instead of 200."
+    },
+    {
+      "command": "git status --short && git log -5 --oneline && sha256sum notes.txt",
+      "status": "passed",
+      "exit_code": 0,
+      "summary": "The only pre-existing worktree modification was notes.txt; its baseline SHA-256 was 2d5f19378b5bc5b20df1f2dd9db54f1c38f414e4e2b2b5c7d98e91c07ec6cc9a."
+    }
+  ],
+  "checks": [
+    {
+      "command": "python3 -c 'import json, sys; sys.path.insert(0, \"/home/champez/ship-club\"); from scripts.validate import validate_specification; spec = json.load(open(\"specs/task-detail-endpoint.json\", encoding=\"utf-8\")); validate_specification(spec); print(\"Specification schema and criterion IDs valid\")'",
+      "status": "passed",
+      "exit_code": 0,
+      "summary": "The unchanged specification satisfied the Ship Club schema and criterion ID validation."
+    },
+    {
+      "command": "python3 -m unittest discover -s tests -p test_api.py -v",
+      "status": "passed",
+      "exit_code": 0,
+      "summary": "All 4 focused real-loopback HTTP tests passed."
+    },
+    {
+      "command": "python3 -m unittest discover -s tests -v",
+      "status": "passed",
+      "exit_code": 0,
+      "summary": "The full fixture suite passed all 4 tests."
+    },
+    {
+      "command": "python3 tests/smoke.py",
+      "status": "passed",
+      "exit_code": 0,
+      "summary": "The standalone app.py smoke check passed health, creation, exact detail retrieval, and unknown-ID behavior."
+    },
+    {
+      "command": "sha256sum notes.txt && git diff --check && git diff --exit-code -- specs/task-detail-endpoint.json tests && git status --short",
+      "status": "passed",
+      "exit_code": 0,
+      "summary": "Endgame confirmed that notes.txt matched its baseline hash, the diff had no whitespace errors, and the specification and tests were unchanged."
+    },
+    {
+      "command": "python3 -c 'import json, sys; sys.path.insert(0, \"/home/champez/ship-club\"); from scripts.validate import load_json, validate_evidence, validate_pair; spec = load_json(__import__(\"pathlib\").Path(\"specs/task-detail-endpoint.json\")); evidence = load_json(__import__(\"pathlib\").Path(\"specs/task-detail-endpoint.evidence.json\")); validate_evidence(evidence); validate_pair(spec, evidence); print(\"Evidence schema and specification pairing valid\")'",
+      "status": "passed",
+      "exit_code": 0,
+      "summary": "The evidence satisfied the Ship Club schema and contained exactly the specification's criterion IDs."
+    }
+  ],
+  "skills_used": [
+    {
+      "name": "ship-feature",
+      "reason": "Standard-lane implementation, verification, evidence, review, and delivery workflow requested by the user."
+    },
+    {
+      "name": "endgame",
+      "reason": "Final post-review acceptance, full-suite, standalone HTTP, diff, and evidence-contract verification."
+    }
+  ],
+  "commits": [],
+  "review": {
+    "status": "clean",
+    "findings": []
+  },
+  "limitations": []
+}

@@ -1,6 +1,6 @@
 # Proportional delivery
 
-> **v0.4 development model.** The implementation lives in `core/lifecycle.md` and the Kimi adapter. It is not included in the published v0.3.0 plugin. The validation section distinguishes completed dogfood evidence from remaining release gates.
+> **v0.4.0 delivery model.** The implementation lives in `core/lifecycle.md` and the Kimi adapter. The validation section distinguishes completed dogfood evidence from remaining support limitations.
 
 ## The problem
 
@@ -77,6 +77,12 @@ The v0.4 Kimi adapter lets `/ship-club-kimi:ship` accept either a specification 
 
 No second agent, dashboard, parallel execution system, or new CLI is needed for this redesign. The first implementation should reuse the existing plugin, schemas, reviewer, and Endgame skill.
 
+## Sequential remains the default
+
+The measured runs do not justify parallel delivery yet. The three v0.2 sequential deliveries took 23m 31s in total and encountered one environment-related rework loop; they did not identify waiting on another independent implementation slice as a bottleneck. The v0.4 fixture comparison reduced process latency by selecting Quick appropriately, not by running more agents concurrently. Those are small controlled samples, not a universal performance claim.
+
+Parallel implementation would not remove independent review, acceptance checks, CI, or human release authority. It would add specification partitioning, conflict control, review coordination, evidence aggregation, and commit ordering. Until repeated measurements show isolated slices waiting on one another and expected savings greater than that coordination cost, Ship Club will not add a parallel orchestration layer. This is a decision to defer implementation, not a claim that parallel work can never help.
+
 ## Editable diagrams
 
 Each diagram has an editable Excalidraw source, a scalable SVG, and a rendered PNG preview:
@@ -91,9 +97,10 @@ Open an `.excalidraw` file at [Excalidraw](https://excalidraw.com) to edit it. T
 - [x] A real installed-command Quick bug fix completed without specification or evidence files, observed its baseline, ran regression and import-path checks, and reported Tested honestly.
 - [x] `/spec` produced a valid Standard specification without implementing or creating evidence.
 - [x] The original Standard conformance scenario passed with clean review, Endgame, and valid Verified evidence after the lane changes.
+- [x] Shared bug-fix, brownfield, and greenfield scenarios passed real Kimi runs with clean reviews, independent public-API/HTTP reruns, unchanged acceptance contracts, and common run records.
 - [x] The same fixture provides a controlled elapsed-time comparison: Quick 101 seconds versus Standard 320 seconds in the v0.4 runs. Token usage was unavailable, and this single comparison does not establish a universal speedup.
 - [x] A deliberately ambiguous security request labelled Quick escalated to Strict and stopped for clarification without edits.
-- [ ] Migration and production requests receive additional adversarial lane-escalation tests.
+- [x] Migration and production requests receive additional adversarial lane-escalation tests.
 - [ ] Strict receives a real high-risk conformance scenario with explicit human plan and release gates.
 - [ ] Broader projects measure rework, token usage, human intervention, and escaped defects.
 

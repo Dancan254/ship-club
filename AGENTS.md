@@ -8,7 +8,7 @@ Ship Club is an open, agent-native software delivery framework. The Kimi Code ad
 
 - `core/` contains portable lifecycle rules and JSON contracts, including the CI verification schema.
 - `adapters/kimi/` contains the Kimi Code plugin, proportional-delivery skills, commands, and reviewer agent.
-- `conformance/cases/` contains intentionally incomplete fixtures used to exercise adapters.
+- `conformance/cases/` contains intentionally incomplete walking-skeleton, bug-fix, brownfield, and greenfield fixtures used to exercise adapters.
 - `conformance/runs/` contains sanitized historical dogfood specifications, evidence, and measurements.
 - `examples/task-api/` contains the dependency-free Python greenfield example.
 - `examples/task-api-java/` contains the Spring Boot, PostgreSQL, and Testcontainers reference; follow its nested `AGENTS.md`.
@@ -28,7 +28,7 @@ scripts/kimi-conformance.sh
 (cd examples/task-api-java && ./mvnw test)
 ```
 
-The Java example requires JDK 25 and Docker. The conformance script uses the locally configured Kimi account, makes real model calls, and writes only beneath `.work/`. Run it explicitly; it is not part of the unit test suite.
+The Java example requires JDK 25 and Docker. The conformance script uses the locally configured Kimi account, makes real model calls, and writes only beneath `.work/`; with no argument it runs all four scenarios, or pass `walking-skeleton`, `bug-fix`, `brownfield-feature`, or `greenfield-slice`. Run it explicitly; it is not part of the unit test suite.
 
 ## Engineering rules
 

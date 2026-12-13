@@ -15,6 +15,8 @@ The contracts artifact covers the root tests, repository validation, runner shel
 
 Artifacts are uploaded for passing and failing runs and retained for 30 days. Their generated filenames are ignored by Git; do not commit them into the source deliverable.
 
+This failure path was exercised remotely on [unmerged draft PR #13](https://github.com/Dancan254/ship-club/pull/13), [run 49098717051](https://github.com/Dancan254/ship-club/actions/runs/49098717051). All four real contracts checks passed before a separate intentional test step failed. The uploaded contracts report recorded those four passes and the intentional failure with overall `status: failed`; the Java report recorded its passing test independently. The failed report's attestation step was skipped, and `gh attestation verify` found no attestation for its digest. The draft was closed without merging, so the intentional failure is not part of the product or its release history.
+
 ## Verify a report
 
 Download the contracts report for a run:

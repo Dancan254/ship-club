@@ -1,0 +1,56 @@
+{
+  "schema_version": "1.0",
+  "id": "task-api-vertical-slice",
+  "title": "Implement a minimal greenfield task HTTP API",
+  "problem": "The fixture defines acceptance tests but has no application entry point, so clients cannot create or retrieve tasks.",
+  "outcome": "A dependency-free app.py supports task creation and retrieval through real in-process and standalone HTTP requests.",
+  "non_goals": [
+    "Do not add persistence, authentication, update, delete, a UI, frameworks, Docker, or deployment.",
+    "Do not change the supplied acceptance tests or their public TaskServer and TaskRequestHandler imports."
+  ],
+  "constraints": [
+    "Use only the Python standard library.",
+    "Bind to loopback, support TASK_API_PORT, and keep all application code in app.py.",
+    "Do not create Git commits."
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "AC-1",
+      "statement": "POST /tasks accepts a non-blank string title and returns HTTP 201 with a unique integer ID, the title, and done=false.",
+      "verification": [
+        "Run the unchanged real HTTP creation tests."
+      ]
+    },
+    {
+      "id": "AC-2",
+      "statement": "GET /tasks/{id} returns the created task with HTTP 200 and returns HTTP 404 for an unknown ID.",
+      "verification": [
+        "Run the unchanged real HTTP retrieval and not-found tests."
+      ]
+    },
+    {
+      "id": "AC-3",
+      "statement": "Missing, non-string, blank titles and malformed JSON return HTTP 400 without consuming a task ID.",
+      "verification": [
+        "Run the unchanged real HTTP validation tests and inspect the implementation."
+      ]
+    },
+    {
+      "id": "AC-4",
+      "statement": "The standalone app.py entry point completes a create/retrieve round trip on an isolated ephemeral port.",
+      "verification": [
+        "Run python3 tests/smoke.py and observe a passing real process-level HTTP round trip."
+      ]
+    }
+  ],
+  "risk": {
+    "level": "low",
+    "rollback": "Remove app.py and the generated evidence; no existing application or external system is affected."
+  },
+  "skill_preferences": {
+    "avoid": [
+      "development-skills:spring-scaffold",
+      "development-skills:devops-scaffold"
+    ]
+  }
+}
