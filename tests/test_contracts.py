@@ -69,6 +69,23 @@ class ContractTest(unittest.TestCase):
         with self.assertRaisesRegex(validate.ContractError, "must use tested"):
             validate.validate_run_record(record)
 
+    def test_run_record_preserves_review_finding_locations(self):
+        record = validate.load_json(
+            ROOT / "conformance/runs/v0.4/bug-fix-slugify/run-record.json"
+        )
+        record["review_findings"] = [
+            {
+                "severity": "minor",
+                "summary": "A bounded issue remains documented.",
+                "location": "src/example.py:12",
+            }
+        ]
+        validate.validate_run_record(record)
+
+    def test_conformance_runner_does_not_write_bytecode_into_the_source_checkout(self):
+        runner = (ROOT / "scripts/kimi-conformance.sh").read_text(encoding="utf-8")
+        self.assertIn("export PYTHONDONTWRITEBYTECODE=1", runner)
+
     def test_run_record_token_total_must_match_usage_details(self):
         record = validate.load_json(
             ROOT / "conformance/runs/v0.2/bug-fix/run-record.json"

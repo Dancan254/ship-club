@@ -33,7 +33,8 @@
         "required": ["severity", "summary"],
         "properties": {
           "severity": {"enum": ["blocker", "major", "minor", "nit"]},
-          "summary": {"type": "string"}
+          "summary": {"type": "string"},
+          "location": {"type": "string"}
         },
         "additionalProperties": false
       }

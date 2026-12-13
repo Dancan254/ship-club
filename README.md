@@ -32,7 +32,7 @@ Ship Club coordinates delivery; it does not replace tests, CI, code review, or h
 
 | Proven | Not yet proven |
 | --- | --- |
-| 36 contract and CI-verification tests plus structural validation | Production use and production deployment |
+| 38 contract and CI-verification tests plus structural validation | Production use and production deployment |
 | Real Kimi Quick, specification-intake, Standard, and shared bug-fix/brownfield/greenfield runs | A complete high-risk Strict implementation and production rollout |
 | Quick installed-command delivery in 101 seconds without formal artifacts | A second native agent adapter |
 | Clean independent reviews in all four recorded v0.4 Standard runs | External adoption and broader workloads |
