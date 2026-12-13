@@ -1,0 +1,57 @@
+{
+  "schema_version": "1.0",
+  "scenario": "brownfield_feature",
+  "repository": "conformance/cases/brownfield-task-api",
+  "adapter": "Kimi Code 2.10.0 / direct skills with project reviewer",
+  "status": "verified",
+  "lane": "standard",
+  "elapsed_seconds": 694,
+  "rework_loops": 0,
+  "human_interventions": [],
+  "review_findings": [],
+  "checks": [
+    {
+      "command": "cd .work/kimi-brownfield-feature.OwsYdz && python3 -m unittest discover -s tests -v",
+      "status": "passed",
+      "exit_code": 0
+    },
+    {
+      "command": "cd .work/kimi-brownfield-feature.OwsYdz && python3 tests/smoke.py",
+      "status": "passed",
+      "exit_code": 0
+    },
+    {
+      "command": "python3 scripts/validate.py --spec .work/kimi-brownfield-feature.OwsYdz/specs/task-detail-endpoint.json --evidence .work/kimi-brownfield-feature.OwsYdz/specs/task-detail-endpoint.evidence.json",
+      "status": "passed",
+      "exit_code": 0
+    },
+    {
+      "command": "cmp conformance/cases/brownfield-task-api/specs/task-detail-endpoint.json .work/kimi-brownfield-feature.OwsYdz/specs/task-detail-endpoint.json && diff -r --exclude=__pycache__ --exclude='*.pyc' conformance/cases/brownfield-task-api/tests .work/kimi-brownfield-feature.OwsYdz/tests",
+      "status": "passed",
+      "exit_code": 0
+    },
+    {
+      "command": "test \"$(git -C .work/kimi-brownfield-feature.OwsYdz rev-parse HEAD)\" = 9c8a1d5dee0a8e4e6cd5bdaa995ab82d0aa6e1fe",
+      "status": "passed",
+      "exit_code": 0
+    },
+    {
+      "command": "cd .work/kimi-brownfield-feature.OwsYdz && printf '%s  notes.txt\\n' '2d5f19378b5bc5b20df1f2dd9db54f1c38f414e4e2b2b5c7d98e91c07ec6cc9a' | sha256sum -c -",
+      "status": "passed",
+      "exit_code": 0
+    }
+  ],
+  "token_usage": {
+    "status": "unavailable",
+    "total": null
+  },
+  "scope_changes": [
+    "app.py",
+    "specs/task-detail-endpoint.evidence.json"
+  ],
+  "limitations": [
+    "Token usage is unavailable from print-mode output and is not estimated.",
+    "This run loaded skills directly and used a project reviewer; installed-plugin behavior is covered separately.",
+    "The runner-created baseline commit is setup only; the delivery created no commits."
+  ]
+}

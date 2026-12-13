@@ -28,16 +28,16 @@ Ship Club coordinates delivery; it does not replace tests, CI, code review, or h
 
 ## Status
 
-This branch contains the **v0.4 development build**. [v0.3.0](https://github.com/Dancan254/ship-club/releases/tag/v0.3.0) is the latest published release. Ship Club is an evidence-first delivery toolkit, not a production-ready software factory.
+**v0.4.0 is the current release.** Ship Club is an evidence-first delivery toolkit, not a production-ready software factory.
 
 | Proven | Not yet proven |
 | --- | --- |
-| 31 contract and CI-verification tests plus structural validation | Production use and production deployment |
-| Real Kimi conformance plus local bug-fix, brownfield, and greenfield runs | Incremental commits across broader workloads |
+| 36 contract and CI-verification tests plus structural validation | Production use and production deployment |
+| Real Kimi Quick, specification-intake, Standard, and shared bug-fix/brownfield/greenfield runs | A complete high-risk Strict implementation and production rollout |
 | Quick installed-command delivery in 101 seconds without formal artifacts | A second native agent adapter |
-| Clean independent reviews in Standard dogfood runs | External adoption and broader workloads |
+| Clean independent reviews in all four recorded v0.4 Standard runs | External adoption and broader workloads |
 
-The successful fixture runs implemented `is_prime`, independently reran its tests and import-path smoke check, and confirmed that the acceptance tests were unchanged. The v0.2 dogfood runs added a real application bug fix, a bounded brownfield endpoint, and a greenfield HTTP slice. The v0.3 runs added the [Java/Spring Boot reference](examples/task-api-java/README.md) with PostgreSQL, real HTTP integration tests, packaging, Docker, and CI, plus an installed-command Standard fixture delivery. The v0.4 Quick run used a natural-language request and produced no specification or evidence file. See the [conformance details](conformance/README.md), [v0.2 evidence pack](conformance/runs/v0.2/README.md), [v0.3 evidence](conformance/runs/v0.3/README.md), [v0.4 proportional-delivery evidence](conformance/runs/v0.4/README.md), and [interactive plugin acceptance](conformance/runs/v0.3/plugin-acceptance.md).
+The successful fixture runs implemented `is_prime`, independently reran its tests and import-path smoke check, and confirmed that the acceptance tests were unchanged. The v0.2 dogfood runs added a real application bug fix, a bounded brownfield endpoint, and a greenfield HTTP slice. The v0.3 runs added the [Java/Spring Boot reference](examples/task-api-java/README.md) with PostgreSQL, real HTTP integration tests, packaging, Docker, and CI, plus an installed-command Standard fixture delivery. The v0.4 Quick run used a natural-language request and produced no specification or evidence file. Repeatable v0.4 bug-fix, brownfield, and greenfield runs then passed with clean reviews, unchanged acceptance contracts, real public-API/HTTP checks, and no delivery commits. See the [conformance details](conformance/README.md), [v0.2 evidence pack](conformance/runs/v0.2/README.md), [v0.3 evidence](conformance/runs/v0.3/README.md), [v0.4 proportional-delivery evidence](conformance/runs/v0.4/README.md), and [interactive plugin acceptance](conformance/runs/v0.3/plugin-acceptance.md).
 
 It is not yet a hosted platform, dashboard, autonomous deployment system, or multi-agent-framework product. Agent-generated evidence records claims and observations; reproducible checks, CI, and human judgment remain authoritative.
 
@@ -72,6 +72,9 @@ Quick deliberately returns a concise Tested report instead of creating this file
 | v0.3 Java/Spring Boot reference | 42m 59s | 10,684,273, including 10,336,670 cache reads |
 | v0.3 installed Standard `is-prime` fixture | 5m 12s | Unavailable from the interactive session |
 | v0.4 direct Standard `is-prime` compatibility run | 5m 20s | Unavailable from the conformance output |
+| v0.4 shared Standard `slugify` bug fix | 9m 35s | Unavailable from the conformance output |
+| v0.4 shared Standard brownfield task API | 11m 34s | Unavailable from the conformance output |
+| v0.4 shared Standard greenfield task API | 9m 57s | Unavailable from the conformance output |
 | v0.4 installed Quick `is-prime` fixture | 1m 41s | Unavailable from the print-mode output |
 
 Processed tokens are not billing amounts or unique-token counts. The Java figure includes the main agent, reviewer, and cache reads. Do not use the 24-minute mean of the two v0.3 runs as the cost of a small fix: it combines a complete Java service with the fixture. See the [v0.3 measurements](conformance/runs/v0.3/README.md).
@@ -112,20 +115,20 @@ For a guided clean-checkout test of the development workflow, including Quick, s
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/Dancan254/ship-club.git
+git clone --branch v0.4.0 https://github.com/Dancan254/ship-club.git
 cd ship-club
 ```
 
 ### 2. Install the plugin
 
-From Kimi Code, using the absolute path to this checkout:
+From Kimi Code:
 
 ```text
-/plugins install /absolute/path/to/ship-club
+/plugins install https://github.com/Dancan254/ship-club/releases/tag/v0.4.0
 /reload
 ```
 
-The automated conformance runner exercises the same skills and reviewer directly. Interactive installation, discovery, upgrade, removal, and installed-command delivery are covered separately by the [acceptance guide](docs/acceptance.md) and [verified v0.3 lifecycle record](conformance/runs/v0.3/plugin-acceptance.md).
+For a development checkout, use `/plugins install /absolute/path/to/ship-club` instead. The automated conformance runner exercises the same skills and reviewer directly. Interactive installation, discovery, upgrade, removal, and installed-command delivery are covered separately by the [acceptance guide](docs/acceptance.md) and [verified v0.3 lifecycle record](conformance/runs/v0.3/plugin-acceptance.md).
 
 ### 3. Choose the delivery input
 
@@ -257,8 +260,8 @@ See the [conformance guide](conformance/README.md) for the scenario matrix and m
 | --- | --- |
 | Portable specification contract | Walking skeleton |
 | Portable evidence contract | Walking skeleton |
-| CI verification contract | v0.4 schema and local generation tested; remote artifacts and attestations are checked on the PR |
-| Kimi Code skills and reviewer | Local conformance, six delivery scenarios, specification intake, and interactive lifecycle passed; production use pending |
+| CI verification contract | Passing artifacts and attestations verified on PR #12; failed-artifact upload and unsigned failure behavior verified on unmerged PR #13 |
+| Kimi Code skills and reviewer | Quick, Standard, specification intake, escalation, shared conformance, and interactive lifecycle evidence; production use pending |
 | Other coding agents | Portable core only; no native support claimed |
 | Parallel Tower missions | Not part of the current workflow |
 | Hosted UI or control plane | Not planned until the workflow proves a need |
@@ -283,8 +286,10 @@ See the [conformance guide](conformance/README.md) for the scenario matrix and m
 - [x] Launch with the complete reference application and real PR evidence.
 - [x] Add proportional Quick, Standard, and Strict delivery with escalation.
 - [x] Add specification intake and CI verification artifacts with signed provenance support.
-- [ ] Add one second adapter and a shared conformance suite.
-- [ ] Add optional parallel work only after the sequential workflow is reliable.
+- [x] Add shared bug-fix, brownfield, and greenfield conformance scenarios with common run records.
+- [ ] Add one second native agent adapter and pass the shared suite.
+- [x] Decide whether measurements justify parallel delivery: deferred because no measured bottleneck justifies its coordination cost.
+- [ ] Reconsider optional parallel work only if future sequential measurements demonstrate a suitable bottleneck.
 
 ## Independence
 

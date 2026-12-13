@@ -1,0 +1,52 @@
+{
+  "schema_version": "1.0",
+  "scenario": "greenfield_slice",
+  "repository": "conformance/cases/greenfield-task-api",
+  "adapter": "Kimi Code 2.10.0 / direct skills with project reviewer",
+  "status": "verified",
+  "lane": "standard",
+  "elapsed_seconds": 597,
+  "rework_loops": 0,
+  "human_interventions": [],
+  "review_findings": [],
+  "checks": [
+    {
+      "command": "cd .work/kimi-greenfield-slice.K0xiTN && python3 -m unittest discover -s tests -v",
+      "status": "passed",
+      "exit_code": 0
+    },
+    {
+      "command": "cd .work/kimi-greenfield-slice.K0xiTN && python3 tests/smoke.py",
+      "status": "passed",
+      "exit_code": 0
+    },
+    {
+      "command": "python3 scripts/validate.py --spec .work/kimi-greenfield-slice.K0xiTN/specs/task-api-vertical-slice.json --evidence .work/kimi-greenfield-slice.K0xiTN/specs/task-api-vertical-slice.evidence.json",
+      "status": "passed",
+      "exit_code": 0
+    },
+    {
+      "command": "cmp conformance/cases/greenfield-task-api/specs/task-api-vertical-slice.json .work/kimi-greenfield-slice.K0xiTN/specs/task-api-vertical-slice.json && diff -r --exclude=__pycache__ --exclude='*.pyc' conformance/cases/greenfield-task-api/tests .work/kimi-greenfield-slice.K0xiTN/tests",
+      "status": "passed",
+      "exit_code": 0
+    },
+    {
+      "command": "test \"$(git -C .work/kimi-greenfield-slice.K0xiTN rev-parse HEAD)\" = 5009dca83bc4df97f344d109cf175500518972ca",
+      "status": "passed",
+      "exit_code": 0
+    }
+  ],
+  "token_usage": {
+    "status": "unavailable",
+    "total": null
+  },
+  "scope_changes": [
+    "app.py",
+    "specs/task-api-vertical-slice.evidence.json"
+  ],
+  "limitations": [
+    "Token usage is unavailable from print-mode output and is not estimated.",
+    "This run loaded skills directly and used a project reviewer; installed-plugin behavior is covered separately.",
+    "The runner-created baseline commit is setup only; the delivery created no commits."
+  ]
+}

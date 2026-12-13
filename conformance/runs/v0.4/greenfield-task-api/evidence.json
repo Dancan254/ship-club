@@ -1,0 +1,101 @@
+{
+  "schema_version": "1.0",
+  "spec_id": "task-api-vertical-slice",
+  "status": "verified",
+  "criteria": [
+    {
+      "id": "AC-1",
+      "status": "verified",
+      "evidence": [
+        {
+          "type": "test",
+          "summary": "The unchanged creation test passed: two POST /tasks requests returned 201, unique integer IDs 1 and 2, original titles, and done=false.",
+          "reference": "tests/test_api.py::TaskAPITest.test_post_creates_tasks_with_unique_integer_ids"
+        }
+      ]
+    },
+    {
+      "id": "AC-2",
+      "status": "verified",
+      "evidence": [
+        {
+          "type": "test",
+          "summary": "The unchanged retrieval and unknown-ID tests passed: created tasks returned 200 with the same representation and GET /tasks/999 returned 404.",
+          "reference": "tests/test_api.py::TaskAPITest.test_get_returns_created_task; tests/test_api.py::TaskAPITest.test_get_unknown_id_returns_404"
+        }
+      ]
+    },
+    {
+      "id": "AC-3",
+      "status": "verified",
+      "evidence": [
+        {
+          "type": "test",
+          "summary": "All four unchanged validation tests passed: missing, blank, non-string titles and malformed JSON returned 400, and the following valid create received ID 1.",
+          "reference": "tests/test_api.py::TaskAPITest validation tests"
+        }
+      ]
+    },
+    {
+      "id": "AC-4",
+      "status": "verified",
+      "evidence": [
+        {
+          "type": "end_to_end",
+          "summary": "The standalone smoke passed with a real app.py subprocess on an isolated ephemeral loopback port: create returned 201 and retrieval returned the identical task with 200.",
+          "reference": "tests/smoke.py"
+        }
+      ]
+    }
+  ],
+  "baseline": [
+    {
+      "command": "python3 -m unittest discover -s tests -v",
+      "status": "failed",
+      "exit_code": 1,
+      "summary": "Pre-implementation test discovery failed because app.py did not exist (ModuleNotFoundError: app)."
+    },
+    {
+      "command": "python3 tests/smoke.py",
+      "status": "failed",
+      "exit_code": 1,
+      "summary": "Pre-implementation standalone smoke failed because the app.py process could not start."
+    }
+  ],
+  "checks": [
+    {
+      "command": "python3 scripts/validate.py (from /home/champez/ship-club)",
+      "status": "passed",
+      "exit_code": 0,
+      "summary": "Repository validator passed for 4 specifications, 4 evidence files, 7 run records, 4 skills, 1 agent, and 3 commands before implementation."
+    },
+    {
+      "command": "python3 -m unittest discover -s tests -v",
+      "status": "passed",
+      "exit_code": 0,
+      "summary": "Final Endgame rerun passed all 7 unchanged real in-process HTTP acceptance tests on the deliverable."
+    },
+    {
+      "command": "python3 tests/smoke.py",
+      "status": "passed",
+      "exit_code": 0,
+      "summary": "Final Endgame rerun passed the standalone app.py create/retrieve round trip on an isolated ephemeral loopback port."
+    }
+  ],
+  "skills_used": [
+    {
+      "name": "ship-feature",
+      "reason": "Standard-lane implementation, verification, independent review, and structured evidence."
+    },
+    {
+      "name": "endgame",
+      "reason": "Final acceptance, end-to-end, diff, evidence, and Definition of Done gate."
+    }
+  ],
+  "commits": [],
+  "review": {
+    "status": "clean",
+    "findings": []
+  },
+  "limitations": []
+}

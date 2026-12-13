@@ -1,6 +1,6 @@
 # Ship Club v0.4 acceptance guide
 
-Use this guide to test the complete v0.4 development workflow as a new user. The latest published plugin remains v0.3.0 until a v0.4 release is created. Record any confusing step or failed command; do not edit evidence to match an expected result.
+Use this guide to test the complete v0.4.0 workflow as a new user. Record any confusing step or failed command; do not edit evidence to match an expected result.
 
 ## Prerequisites
 
@@ -14,7 +14,7 @@ The Java suite uses Testcontainers to start PostgreSQL. No separately managed da
 ## 1. Start from a clean checkout
 
 ```bash
-git clone https://github.com/Dancan254/ship-club.git ship-club-acceptance
+git clone --branch v0.4.0 https://github.com/Dancan254/ship-club.git ship-club-acceptance
 cd ship-club-acceptance
 python3 -m venv .venv
 . .venv/bin/activate
@@ -35,14 +35,16 @@ Run both existing example suites:
 
 ## 2. Install and inspect the Kimi plugin
 
-Start the interactive Kimi TUI with `kimi`, then run the following commands. On Kimi Code 2.8.1, `kimi -p` does not execute plugin-management slash commands; it sends them to the model, so prompt-mode output is not installation evidence.
+Start the interactive Kimi TUI with `kimi`, then install the exact release under test. On Kimi Code 2.8.1, `kimi -p` does not execute plugin-management slash commands; it sends them to the model, so prompt-mode output is not installation evidence.
 
 ```text
-/plugins install /absolute/path/to/ship-club-acceptance
+/plugins install https://github.com/Dancan254/ship-club/releases/tag/v0.4.0
 /reload
 /plugins list
 /plugins info ship-club-kimi
 ```
+
+For local contributor testing only, replace the release URL with `/absolute/path/to/ship-club-acceptance`.
 
 At the third-party prompt, review the source and choose **Trust and install**. Kimi Code 2.10.0 opens this dialog with **Exit** selected; move down twice to **Trust and install** and press Enter. The plugin information should report version `0.4.0` with no diagnostics.
 
@@ -208,4 +210,4 @@ Confirm Ship Club no longer appears as installed and its commands are unavailabl
 
 Review `conformance/runs/` for the sanitized specifications, evidence, measurements, review outcomes, and limitations. Evidence consistency supports a claim; the commands above, CI, independent review, and your acceptance remain the authority.
 
-For the v0.4 pull request, download both CI verification artifacts and follow [the verification guide](verification.md) to check their commit SHAs, run links, and signed provenance. Fork pull requests cannot sign artifacts with the repository's identity and must be reported as unsigned.
+For the v0.4 release, download both final CI verification artifacts and follow [the verification guide](verification.md) to check their commit SHAs, run links, and signed provenance. Fork pull requests cannot sign artifacts with the repository's identity and must be reported as unsigned. The guide also links the separately closed, unmerged PR that demonstrated failed-artifact upload.

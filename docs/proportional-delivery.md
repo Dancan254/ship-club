@@ -1,6 +1,6 @@
 # Proportional delivery
 
-> **v0.4 development model.** The implementation lives in `core/lifecycle.md` and the Kimi adapter. It is not included in the published v0.3.0 plugin. The validation section distinguishes completed dogfood evidence from remaining release gates.
+> **v0.4.0 delivery model.** The implementation lives in `core/lifecycle.md` and the Kimi adapter. The validation section distinguishes completed dogfood evidence from remaining support limitations.
 
 ## The problem
 
@@ -97,9 +97,10 @@ Open an `.excalidraw` file at [Excalidraw](https://excalidraw.com) to edit it. T
 - [x] A real installed-command Quick bug fix completed without specification or evidence files, observed its baseline, ran regression and import-path checks, and reported Tested honestly.
 - [x] `/spec` produced a valid Standard specification without implementing or creating evidence.
 - [x] The original Standard conformance scenario passed with clean review, Endgame, and valid Verified evidence after the lane changes.
+- [x] Shared bug-fix, brownfield, and greenfield scenarios passed real Kimi runs with clean reviews, independent public-API/HTTP reruns, unchanged acceptance contracts, and common run records.
 - [x] The same fixture provides a controlled elapsed-time comparison: Quick 101 seconds versus Standard 320 seconds in the v0.4 runs. Token usage was unavailable, and this single comparison does not establish a universal speedup.
 - [x] A deliberately ambiguous security request labelled Quick escalated to Strict and stopped for clarification without edits.
-- [ ] Migration and production requests receive additional adversarial lane-escalation tests.
+- [x] Migration and production requests receive additional adversarial lane-escalation tests.
 - [ ] Strict receives a real high-risk conformance scenario with explicit human plan and release gates.
 - [ ] Broader projects measure rework, token usage, human intervention, and escaped defects.
 
