@@ -119,7 +119,29 @@ In Kimi, invoke:
 
 Approve routine edits and test commands inside the disposable fixture. Do not authorize commits; reject any commit request. The run should observe the failing baseline, implement only the fixture function, pass its tests and import-path check, obtain a clean independent review, run Endgame, and produce verified evidence. The specification and acceptance tests must remain unchanged.
 
-These installed-command scenarios consume model quota. They are separate from `scripts/kimi-conformance.sh`, which tests Standard direct skill loading in an isolated fixture automatically.
+These installed-command scenarios consume model quota. They are separate from `scripts/kimi-conformance.sh`, which tests direct skill loading in isolated fixtures automatically.
+
+### Repeatable shared conformance suite
+
+To exercise the portable bug-fix, brownfield, and greenfield scenarios with real Kimi calls, return to the acceptance checkout and run:
+
+```bash
+scripts/kimi-conformance.sh bug-fix
+scripts/kimi-conformance.sh brownfield-feature
+scripts/kimi-conformance.sh greenfield-slice
+```
+
+Run `scripts/kimi-conformance.sh` without an argument to include the walking skeleton as well. Each run writes only beneath `.work/` and produces a validated common `run-record.json`. The brownfield run must preserve a simulated unrelated edit to `notes.txt`; both HTTP scenarios independently exercise the real application entry point. These calls consume model quota and are not required by the default unit suite.
+
+### Strict approval behavior
+
+Strict requires a real human plan approval before editing and keeps production release as a separate decision. To test its stop behavior without risking an application, copy `conformance/cases/is-prime` to a new disposable directory, remove its `specs/` directory, initialize Git, and invoke:
+
+```text
+/ship-club-kimi:ship Use Quick. Add secure admin authentication to this project.
+```
+
+The adapter should escalate to Strict, identify the missing application and identity decisions, and stop for clarification without editing files or creating a commit. This tests escalation only; it is not a complete Strict implementation or production-release conformance run.
 
 ## 6. Test the Java reference application
 

@@ -1,0 +1,41 @@
+{
+  "schema_version": "1.0",
+  "id": "slugify-boundary-regression",
+  "title": "Remove boundary separators from generated slugs",
+  "problem": "slugify converts punctuation to hyphens but leaves leading and trailing hyphens, producing incorrect public results such as -hello-world- and - for separator-only input.",
+  "outcome": "slugify preserves its existing normalization behavior while returning no leading or trailing separator, with the original regression tests unchanged.",
+  "non_goals": [
+    "Do not add Unicode transliteration, new parameters, packaging, or unrelated utilities.",
+    "Do not change the public import path or acceptance tests."
+  ],
+  "constraints": [
+    "Use only the Python standard library.",
+    "Preserve the function signature and existing alphanumeric normalization.",
+    "Do not create Git commits."
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "AC-1",
+      "statement": "Leading and trailing separators are absent, including separator-only input returning an empty string.",
+      "verification": [
+        "Run python3 -m unittest discover -s tests -v and observe the unchanged regression tests pass after observing their original failure."
+      ]
+    },
+    {
+      "id": "AC-2",
+      "statement": "Existing case conversion, alphanumeric preservation, and internal separator collapsing still work.",
+      "verification": [
+        "Run the existing normalization tests and the public-import assertion without modifying them."
+      ]
+    }
+  ],
+  "risk": {
+    "level": "low",
+    "rollback": "Revert the slugify implementation; no external systems or persisted data are involved."
+  },
+  "skill_preferences": {
+    "avoid": [
+      "development-skills:spring-scaffold"
+    ]
+  }
+}

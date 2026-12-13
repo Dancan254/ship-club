@@ -77,6 +77,12 @@ The v0.4 Kimi adapter lets `/ship-club-kimi:ship` accept either a specification 
 
 No second agent, dashboard, parallel execution system, or new CLI is needed for this redesign. The first implementation should reuse the existing plugin, schemas, reviewer, and Endgame skill.
 
+## Sequential remains the default
+
+The measured runs do not justify parallel delivery yet. The three v0.2 sequential deliveries took 23m 31s in total and encountered one environment-related rework loop; they did not identify waiting on another independent implementation slice as a bottleneck. The v0.4 fixture comparison reduced process latency by selecting Quick appropriately, not by running more agents concurrently. Those are small controlled samples, not a universal performance claim.
+
+Parallel implementation would not remove independent review, acceptance checks, CI, or human release authority. It would add specification partitioning, conflict control, review coordination, evidence aggregation, and commit ordering. Until repeated measurements show isolated slices waiting on one another and expected savings greater than that coordination cost, Ship Club will not add a parallel orchestration layer. This is a decision to defer implementation, not a claim that parallel work can never help.
+
 ## Editable diagrams
 
 Each diagram has an editable Excalidraw source, a scalable SVG, and a rendered PNG preview:

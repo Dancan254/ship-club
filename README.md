@@ -222,26 +222,34 @@ cd examples/task-api-java
 
 See the [Java reference README](examples/task-api-java/README.md) for the PostgreSQL-backed `spring-boot:test-run` entry point and real `curl` requests.
 
-## Run the real Kimi conformance scenario
+## Run the real Kimi conformance scenarios
 
-With Kimi Code installed and authenticated:
+With Kimi Code installed and authenticated, run all four shared scenarios:
 
 ```bash
 scripts/kimi-conformance.sh
 ```
 
-The script:
+Or select one while developing:
 
-1. Copies the incomplete `is-prime` fixture beneath `.work/`.
-2. Initializes an isolated Git root and registers the independent project reviewer.
-3. Observes the expected failing baseline.
-4. Makes a real Kimi call using the Ship Club skills.
-5. Runs implementation, review, and Endgame.
-6. Confirms that the specification and acceptance tests remained byte-for-byte unchanged.
-7. Independently reruns unit and end-to-end checks.
-8. Requires a verified status and an observed failing baseline, then validates the specification/evidence pair.
+```bash
+scripts/kimi-conformance.sh bug-fix
+scripts/kimi-conformance.sh brownfield-feature
+scripts/kimi-conformance.sh greenfield-slice
+```
 
-This consumes the configured Kimi account's model quota. Non-interactive Kimi runs permit regular file and shell operations automatically; the runner therefore operates only on a disposable fixture copy. Do not run it against a real application or an untrusted repository.
+For each scenario, the script:
+
+1. Copies its intentionally failing fixture beneath `.work/`.
+2. Initializes an isolated Git root and setup-only baseline commit, then registers the independent project reviewer.
+3. Observes the expected failing baseline and, for brownfield, adds an unrelated local edit.
+4. Makes a real Standard-lane Kimi call using the Ship Club skills.
+5. Runs implementation, independent review, and Endgame.
+6. Confirms that the specification and complete acceptance-test directory remained byte-for-byte unchanged.
+7. Independently reruns unit tests and the public-API or real standalone HTTP check.
+8. Requires a verified status and observed failing baseline, validates the specification/evidence pair, and writes a schema-validated common run record.
+
+See the [conformance guide](conformance/README.md) for the scenario matrix and measurement semantics. Every run consumes the configured Kimi account's model quota. Non-interactive Kimi runs permit regular file and shell operations automatically; the runner therefore operates only on disposable fixture copies. Do not run it against a real application or an untrusted repository.
 
 ## Support matrix
 
