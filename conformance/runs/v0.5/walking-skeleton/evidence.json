@@ -1,0 +1,108 @@
+{
+  "schema_version": "1.0",
+  "spec_id": "is-prime",
+  "status": "verified",
+  "criteria": [
+    {
+      "id": "AC-1",
+      "status": "verified",
+      "evidence": [
+        {
+          "type": "test",
+          "summary": "test_integers_below_two_are_not_prime passed for -10, -1, 0, and 1.",
+          "reference": "tests/test_number_utils.py"
+        }
+      ]
+    },
+    {
+      "id": "AC-2",
+      "status": "verified",
+      "evidence": [
+        {
+          "type": "test",
+          "summary": "test_small_primes (2, 3, 5, 7, 11, 97) and test_composite_numbers (4, 9, 25, 91, 100) passed.",
+          "reference": "tests/test_number_utils.py"
+        },
+        {
+          "type": "command",
+          "summary": "Ad-hoc cross-check against a brute-force reference for every integer in [-50, 5000) found no mismatches; 2**31-1, 25, 49, and 121 were also classified correctly."
+        }
+      ]
+    },
+    {
+      "id": "AC-3",
+      "status": "verified",
+      "evidence": [
+        {
+          "type": "end_to_end",
+          "summary": "Calling is_prime through the public import path src.number_utils returned True for 97 and False for 91; the command exited 0."
+        }
+      ]
+    }
+  ],
+  "baseline": [
+    {
+      "command": "python3 -m unittest discover -s tests -v",
+      "status": "failed",
+      "exit_code": 1,
+      "summary": "Ran 3 tests; FAILED (errors=15). Every subtest raised NotImplementedError from the unimplemented is_prime."
+    },
+    {
+      "command": "python3 -c 'from src.number_utils import is_prime; assert is_prime(97) is True; assert is_prime(91) is False'",
+      "status": "failed",
+      "exit_code": 1,
+      "summary": "Raised NotImplementedError: is_prime is intentionally incomplete for conformance."
+    }
+  ],
+  "checks": [
+    {
+      "command": "python3 -m unittest discover -s tests -v",
+      "status": "passed",
+      "exit_code": 0,
+      "summary": "Ran 3 tests (15 subtests); OK. Python 3.14.4."
+    },
+    {
+      "command": "python3 -c 'from src.number_utils import is_prime; assert is_prime(97) is True; assert is_prime(91) is False'",
+      "status": "passed",
+      "exit_code": 0,
+      "summary": "Public import path call returned the expected booleans."
+    },
+    {
+      "command": "python3 -c 'from src.number_utils import is_prime; assert all(is_prime(n) == (n > 1 and all(n % d for d in range(2, n))) for n in range(-50, 5000)); assert is_prime(2**31 - 1) is True; assert not any(is_prime(n) for n in (25, 49, 121))'",
+      "status": "passed",
+      "exit_code": 0,
+      "summary": "No mismatches; supplementary check, not committed as a test."
+    }
+  ],
+  "skills_used": [
+    {
+      "name": "ship-club:ship-feature",
+      "reason": "Standard-lane delivery of the is-prime specification."
+    },
+    {
+      "name": "ship-club:endgame",
+      "reason": "Final verification gate: re-ran all checks on the reviewed implementation and confirmed tests, specification, and AGENTS.md were unchanged."
+    }
+  ],
+  "review": {
+    "status": "clean",
+    "findings": [
+      {
+        "severity": "nit",
+        "summary": "Supplementary brute-force check was recorded as a placeholder rather than a reproducible command. Resolved: the actual one-liner was re-run (exit 0) and recorded.",
+        "location": "specs/is-prime.evidence.json"
+      },
+      {
+        "severity": "nit",
+        "summary": "The 6k ± 1 comment explains why, which repository style allows; no change needed.",
+        "location": "src/number_utils.py:11"
+      }
+    ]
+  },
+  "limitations": [
+    "Inputs are assumed to be int as annotated; behavior for non-integer types (floats, bools treated as ints) is not specified or tested.",
+    "Trial division is O(sqrt(n)); very large integers are correct but slow, which the specification does not constrain.",
+    "No CI run exists for this fixture; evidence comes from local commands only.",
+    "The project defines no build, type, lint, or security checks, so none were run."
+  ]
+}

@@ -1,0 +1,167 @@
+{
+  "schema_version": "1.0",
+  "spec_id": "task-api-vertical-slice",
+  "status": "verified",
+  "criteria": [
+    {
+      "id": "AC-1",
+      "status": "verified",
+      "evidence": [
+        {
+          "type": "test",
+          "summary": "test_post_creates_tasks_with_unique_integer_ids passed over real loopback HTTP: 201 with ids 1 and 2, titles echoed, done=false.",
+          "reference": "tests/test_api.py"
+        }
+      ]
+    },
+    {
+      "id": "AC-2",
+      "status": "verified",
+      "evidence": [
+        {
+          "type": "test",
+          "summary": "test_get_returns_created_task (200, body equals created task) and test_get_unknown_id_returns_404 passed over real loopback HTTP.",
+          "reference": "tests/test_api.py"
+        },
+        {
+          "type": "manual",
+          "summary": "Inline probe: GET /tasks/abc and GET /tasks return 404 with a JSON error body."
+        }
+      ]
+    },
+    {
+      "id": "AC-3",
+      "status": "verified",
+      "evidence": [
+        {
+          "type": "test",
+          "summary": "Missing, blank, non-string title and malformed JSON tests passed; each 400 is followed by a successful create with id 1.",
+          "reference": "tests/test_api.py"
+        },
+        {
+          "type": "manual",
+          "summary": "Implementation inspection: read_title validates fully before create_task allocates an id. Inline probe: JSON array body, null title, invalid UTF-8, negative, non-numeric, and absent Content-Length all return 400, and the next valid create receives id 1.",
+          "reference": "app.py"
+        }
+      ]
+    },
+    {
+      "id": "AC-4",
+      "status": "verified",
+      "evidence": [
+        {
+          "type": "end_to_end",
+          "summary": "python3 tests/smoke.py launched app.py as a subprocess with TASK_API_PORT on an ephemeral loopback port and completed a create/retrieve round trip.",
+          "reference": "tests/smoke.py"
+        }
+      ]
+    }
+  ],
+  "baseline": [
+    {
+      "command": "python3 -m unittest discover -s tests -v",
+      "status": "failed",
+      "exit_code": 1,
+      "summary": "Expected pre-existing failure: test_api import error, ModuleNotFoundError: No module named 'app'."
+    },
+    {
+      "command": "python3 tests/smoke.py",
+      "status": "failed",
+      "exit_code": 1,
+      "summary": "Expected pre-existing failure: app.py does not exist, so the subprocess exits immediately."
+    },
+    {
+      "command": "python3 /home/champez/ship-club/.work/claude-plugin.MGMHKl/scripts/validate.py --spec specs/task-api-vertical-slice.json --evidence specs/task-api-vertical-slice.evidence.json",
+      "status": "passed",
+      "exit_code": 0,
+      "summary": "Specification and initial evidence were schema-valid."
+    }
+  ],
+  "checks": [
+    {
+      "command": "python3 -m unittest discover -s tests -v",
+      "status": "passed",
+      "exit_code": 0,
+      "summary": "Ran 7 tests, OK (Python 3.14.4)."
+    },
+    {
+      "command": "python3 tests/smoke.py",
+      "status": "passed",
+      "exit_code": 0,
+      "summary": "Standalone smoke passed: create and retrieve through the app.py entry point."
+    },
+    {
+      "command": "inline python3 heredoc edge-case probe against an in-process TaskServer on 127.0.0.1:0",
+      "status": "passed",
+      "exit_code": 0,
+      "summary": "Non-object JSON, null title, invalid UTF-8, negative/non-numeric/absent Content-Length returned 400; unknown routes returned 404; the next valid create returned id 1."
+    },
+    {
+      "command": "git diff --exit-code -- specs/task-api-vertical-slice.json tests/",
+      "status": "passed",
+      "exit_code": 0,
+      "summary": "Endgame: specification and acceptance tests unchanged; git status shows only app.py added and this evidence file modified."
+    },
+    {
+      "command": "python3 -m unittest discover -s tests -v (Endgame rerun after review)",
+      "status": "passed",
+      "exit_code": 0,
+      "summary": "Ran 7 tests, OK on the reviewed, unchanged app.py."
+    },
+    {
+      "command": "python3 tests/smoke.py (Endgame rerun after review)",
+      "status": "passed",
+      "exit_code": 0,
+      "summary": "Standalone smoke passed on the reviewed, unchanged app.py."
+    },
+    {
+      "command": "python3 /home/champez/ship-club/.work/claude-plugin.MGMHKl/scripts/validate.py --spec specs/task-api-vertical-slice.json --evidence specs/task-api-vertical-slice.evidence.json",
+      "status": "passed",
+      "exit_code": 0,
+      "summary": "Final specification and evidence pair is schema-valid and consistent."
+    }
+  ],
+  "skills_used": [
+    {
+      "name": "ship-club:ship-feature",
+      "reason": "Standard-lane delivery of the supplied specification."
+    },
+    {
+      "name": "ship-club:endgame",
+      "reason": "Final verification gate for the Standard lane."
+    }
+  ],
+  "commits": [],
+  "review": {
+    "status": "clean",
+    "findings": [
+      {
+        "severity": "minor",
+        "summary": "Deeply nested JSON raises RecursionError, which read_title does not catch; the connection drops instead of returning 400. No task ID is consumed. Outside the spec's named malformed-JSON case; not fixed.",
+        "location": "app.py:51-57"
+      },
+      {
+        "severity": "minor",
+        "summary": "No request body size limit or read timeout; an overstated Content-Length blocks that handler thread until the client disconnects. Loopback-only fixture; not fixed.",
+        "location": "app.py:52-55"
+      },
+      {
+        "severity": "nit",
+        "summary": "\\d in TASK_PATH matches non-ASCII Unicode digits; [0-9] would be stricter.",
+        "location": "app.py:8"
+      },
+      {
+        "severity": "nit",
+        "summary": "GET /tasks/{id} with a query string returns 404 because the raw path is matched.",
+        "location": "app.py:43"
+      }
+    ]
+  },
+  "limitations": [
+    "No Git commits were created, per user and fixture instructions.",
+    "Tasks are stored in memory only and are lost when the process exits, as specified.",
+    "Verification is local only; no CI run exists for this fixture.",
+    "The supplemental edge-case probe was an inline command and is not saved as a reproducible test, per the no-scratch-files instruction.",
+    "Reviewer minor findings (deeply nested JSON, unbounded body read) and nits were accepted as out of scope and left unfixed."
+  ]
+}

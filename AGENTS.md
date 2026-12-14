@@ -8,13 +8,15 @@ Ship Club is an open, agent-native software delivery framework. The Kimi Code ad
 
 - `core/` contains portable lifecycle rules and JSON contracts, including the CI verification schema.
 - `adapters/kimi/` contains the Kimi Code plugin, proportional-delivery skills, commands, and reviewer agent.
+- `adapters/claude/` contains the Claude Code plugin, skills, commands, and read-only reviewer subagent.
+- `.claude-plugin/` contains the Claude plugin manifest and native marketplace catalog; the plugin package root is the repository root so installed skills can reach `core/`.
 - `conformance/cases/` contains intentionally incomplete walking-skeleton, bug-fix, brownfield, and greenfield fixtures used to exercise adapters.
 - `conformance/runs/` contains sanitized historical dogfood specifications, evidence, and measurements.
 - `examples/task-api/` contains the dependency-free Python greenfield example.
 - `examples/task-api-java/` contains the Spring Boot, PostgreSQL, and Testcontainers reference; follow its nested `AGENTS.md`.
 - `docs/acceptance.md` is the clean-checkout human acceptance path.
 - `docs/proportional-delivery.md` explains Quick, Standard, and Strict; `docs/verification.md` documents CI artifacts and attestations.
-- `docs/diagrams/` contains editable Excalidraw sources and rendered SVG/PNG previews.
+- `docs/diagrams/` contains SVG diagrams and rendered PNG previews.
 - `scripts/validate.py` validates contracts, examples, run records, skill resources, and plugin structure.
 - `scripts/write_verification.py` generates schema-validated CI run reports; generated reports are artifacts, not committed source.
 - `tests/` contains project tests. Conformance fixtures are not part of the default unit test run.
@@ -25,10 +27,11 @@ Ship Club is an open, agent-native software delivery framework. The Kimi Code ad
 python3 -m unittest discover -s tests -v
 python3 scripts/validate.py
 scripts/kimi-conformance.sh
+scripts/claude-conformance.sh
 (cd examples/task-api-java && ./mvnw test)
 ```
 
-The Java example requires JDK 25 and Docker. The conformance script uses the locally configured Kimi account, makes real model calls, and writes only beneath `.work/`; with no argument it runs all four scenarios, or pass `walking-skeleton`, `bug-fix`, `brownfield-feature`, or `greenfield-slice`. Run it explicitly; it is not part of the unit test suite.
+The Java example requires JDK 25 and Docker. The conformance scripts use the locally configured Kimi or Claude account, make real model calls, and write only beneath `.work/`; with no argument each runs all four scenarios, or pass `walking-skeleton`, `bug-fix`, `brownfield-feature`, or `greenfield-slice`. Run them explicitly; they are not part of the unit test suite.
 
 ## Engineering rules
 
@@ -43,7 +46,7 @@ The Java example requires JDK 25 and Docker. The conformance script uses the loc
 - Do not weaken tests or quality gates to make a conformance run pass.
 - Conformance fixtures intentionally start incomplete. Modify copies under `.work/`, not the source fixtures, during adapter runs.
 - Do not commit, push, create PRs, deploy, or change production systems unless the user explicitly asks.
-- When changing plugin files, check them against the current official Kimi Code documentation.
+- When changing plugin files, check them against the current official Kimi Code or Claude Code documentation for the affected adapter.
 
 ## Contract changes
 

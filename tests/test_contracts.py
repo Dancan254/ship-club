@@ -205,6 +205,8 @@ class ContractTest(unittest.TestCase):
                     ".ship-club/",
                     "baseline.log",
                     "kimi-delivery.log",
+                    "claude-delivery.json",
+                    "claude-delivery.stderr.log",
                     "run-record.json",
                 ):
                     self.assertIn(pattern, ignore.splitlines())
@@ -362,6 +364,63 @@ class ContractTest(unittest.TestCase):
         evidence["criteria"] = evidence["criteria"][:-1]
         with self.assertRaisesRegex(validate.ContractError, "differ from specification"):
             validate.validate_pair(self.specification, evidence)
+
+    def test_claude_plugin_and_marketplace_are_valid(self):
+        self.assertEqual(validate.validate_claude_plugin(), (4, 1, 3))
+        manifest = validate.load_json(ROOT / ".claude-plugin/plugin.json")
+        marketplace = validate.load_json(ROOT / ".claude-plugin/marketplace.json")
+        self.assertEqual(manifest["name"], "ship-club")
+        self.assertEqual(marketplace["plugins"][0]["source"], "./")
+
+    def test_claude_reviewer_has_only_read_only_tools(self):
+        reviewer = ROOT / "adapters/claude/agents/reviewer.md"
+        metadata = validate.parse_frontmatter(reviewer)
+        tools = {tool.strip() for tool in metadata["tools"].split(",")}
+        self.assertEqual(tools, {"Read", "Grep", "Glob"})
+        self.assertIn("return `not_run`", reviewer.read_text(encoding="utf-8"))
+
+    def test_claude_review_uses_native_agent_and_complete_diff(self):
+        workflow = (
+            ROOT / "adapters/claude/skills/ship-feature/SKILL.md"
+        ).read_text(encoding="utf-8")
+        for requirement in (
+            "complete final diff",
+            "including untracked files",
+            ".ship-club/reviews/",
+            "Agent tool",
+            "ship-club:reviewer",
+            "Do not ask the reviewer to run Git",
+        ):
+            self.assertIn(requirement, workflow)
+
+    def test_claude_resources_resolve_from_the_plugin_placeholder(self):
+        skill = ROOT / "adapters/claude/skills/ship-feature/SKILL.md"
+        validate.validate_claude_resources(skill)
+        with mock.patch.object(validate.Path, "is_file", return_value=False):
+            with self.assertRaisesRegex(validate.ContractError, "unresolved Claude plugin resource"):
+                validate.validate_claude_resources(skill)
+
+    def test_claude_conformance_runner_preserves_shared_gates(self):
+        runner = (ROOT / "scripts/claude-conformance.sh").read_text(encoding="utf-8")
+        for requirement in (
+            "export PYTHONDONTWRITEBYTECODE=1",
+            "--plugin-dir \"$package_dir\"",
+            "cp -R \"$ROOT/core\" \"$package_dir/core\"",
+            "/ship-club:ship specs/$spec_id.json",
+            "ship-club:reviewer",
+            "subagent_stats",
+            "cache_creation_input_tokens",
+            "validate_run_record(record)",
+            "[[ $(git rev-parse HEAD) == \"$baseline_head\" ]]",
+            "diff -r --exclude=__pycache__ --exclude='*.pyc' \"$fixture/tests\" \"$run_dir/tests\"",
+            "unrelated_before=$(sha256sum",
+            "Temporary review artifacts remain in .ship-club",
+            "including no added test files",
+            "Provide the complete review patch inline",
+        ):
+            self.assertIn(requirement, runner)
+        for selection in ("walking-skeleton", "bug-fix", "brownfield-feature", "greenfield-slice"):
+            self.assertIn(selection, runner)
 
 
 if __name__ == "__main__":

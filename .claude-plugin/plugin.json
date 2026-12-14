@@ -1,0 +1,24 @@
+{
+  "name": "ship-club",
+  "displayName": "Ship Club for Claude Code",
+  "version": "0.5.0",
+  "description": "Evidence-first software delivery workflows for Claude Code",
+  "author": {
+    "name": "Dancan254",
+    "url": "https://github.com/Dancan254"
+  },
+  "homepage": "https://github.com/Dancan254/ship-club",
+  "repository": "https://github.com/Dancan254/ship-club",
+  "license": "MIT",
+  "skills": "./adapters/claude/skills/",
+  "commands": "./adapters/claude/commands/",
+  "agents": [
+    "./adapters/claude/agents/reviewer.md"
+  ],
+  "keywords": [
+    "software-delivery",
+    "verification",
+    "code-review",
+    "evidence"
+  ]
+}

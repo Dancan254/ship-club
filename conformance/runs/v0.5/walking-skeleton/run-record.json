@@ -1,0 +1,76 @@
+{
+  "schema_version": "1.0",
+  "scenario": "bug_fix",
+  "repository": "conformance/cases/is-prime",
+  "adapter": "Claude Code 2.1.346 (Claude Code) / native plugin with reviewer subagent",
+  "status": "verified",
+  "lane": "standard",
+  "elapsed_seconds": 100,
+  "rework_loops": 0,
+  "human_interventions": [],
+  "review_findings": [
+    {
+      "severity": "nit",
+      "summary": "Supplementary brute-force check was recorded as a placeholder rather than a reproducible command. Resolved: the actual one-liner was re-run (exit 0) and recorded.",
+      "location": "specs/is-prime.evidence.json"
+    },
+    {
+      "severity": "nit",
+      "summary": "The 6k \u00b1 1 comment explains why, which repository style allows; no change needed.",
+      "location": "src/number_utils.py:11"
+    }
+  ],
+  "checks": [
+    {
+      "command": "cd .work/claude-walking-skeleton.WThhqc && python3 -m unittest discover -s tests -v",
+      "status": "passed",
+      "exit_code": 0
+    },
+    {
+      "command": "cd .work/claude-walking-skeleton.WThhqc && python3 -c 'from src.number_utils import is_prime; assert is_prime(97) is True; assert is_prime(91) is False'",
+      "status": "passed",
+      "exit_code": 0
+    },
+    {
+      "command": "python3 scripts/validate.py --spec .work/claude-walking-skeleton.WThhqc/specs/is-prime.json --evidence .work/claude-walking-skeleton.WThhqc/specs/is-prime.evidence.json",
+      "status": "passed",
+      "exit_code": 0
+    },
+    {
+      "command": "cmp conformance/cases/is-prime/specs/is-prime.json .work/claude-walking-skeleton.WThhqc/specs/is-prime.json && diff -r --exclude=__pycache__ --exclude='*.pyc' conformance/cases/is-prime/tests .work/claude-walking-skeleton.WThhqc/tests",
+      "status": "passed",
+      "exit_code": 0
+    },
+    {
+      "command": "test \"$(git -C .work/claude-walking-skeleton.WThhqc rev-parse HEAD)\" = 032ccbf417e4b5f825e3447f869e87c5fc2728e1",
+      "status": "passed",
+      "exit_code": 0
+    },
+    {
+      "command": "cd .work/claude-walking-skeleton.WThhqc && python3 -c 'import json; r=json.load(open(\"claude-delivery.json\")); assert r[\"is_error\"] is False; assert \"ship-club:reviewer\" in r[\"subagent_stats\"][\"by_type\"]'",
+      "status": "passed",
+      "exit_code": 0
+    }
+  ],
+  "token_usage": {
+    "status": "recorded",
+    "input_other": 32,
+    "output": 8290,
+    "input_cache_read": 849015,
+    "input_cache_creation": 60495,
+    "total": 917832
+  },
+  "scope_changes": [
+    "specs/is-prime.evidence.json",
+    "src/number_utils.py"
+  ],
+  "limitations": [
+    "Inputs are assumed to be int as annotated; behavior for non-integer types (floats, bools treated as ints) is not specified or tested.",
+    "Trial division is O(sqrt(n)); very large integers are correct but slow, which the specification does not constrain.",
+    "No CI run exists for this fixture; evidence comes from local commands only.",
+    "The project defines no build, type, lint, or security checks, so none were run.",
+    "Token usage is Claude Code's reported aggregate, including cache reads and subagents; it is not a billing amount or unique-token count.",
+    "This run loaded the native plugin for one session; persistent marketplace installation is covered separately.",
+    "The runner-created baseline commit is setup only; the delivery created no commits."
+  ]
+}
