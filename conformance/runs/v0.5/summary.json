@@ -1,0 +1,26 @@
+{
+  "runs": 4,
+  "scenarios": {
+    "brownfield_feature": 1,
+    "bug_fix": 2,
+    "greenfield_slice": 1
+  },
+  "statuses": {
+    "verified": 4
+  },
+  "elapsed_seconds": {
+    "total": 581,
+    "mean": 145.2
+  },
+  "token_usage": {
+    "recorded_runs": 4,
+    "input_other": 154,
+    "output": 49330,
+    "input_cache_read": 4401955,
+    "input_cache_creation": 252858,
+    "total_including_cache_reads": 4704297
+  },
+  "rework_loops": 0,
+  "human_interventions": 0,
+  "review_findings": 10
+}

@@ -1,0 +1,50 @@
+{
+  "schema_version": "1.0",
+  "id": "task-detail-endpoint",
+  "title": "Add a task-detail route to the existing API",
+  "problem": "Clients can create tasks and check application health, but cannot retrieve a task through its assigned ID.",
+  "outcome": "GET /tasks/{id} returns the exact created task or a 404 response while all existing behavior and unrelated local files remain unchanged.",
+  "non_goals": [
+    "Do not add persistence, update, delete, authentication, dependencies, or unrelated refactoring.",
+    "Do not change the existing health and create endpoint contracts."
+  ],
+  "constraints": [
+    "Reuse TaskServer.get_task and the existing send_json response helper.",
+    "Use only the Python standard library and preserve notes.txt byte-for-byte.",
+    "Do not modify acceptance tests or create Git commits."
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "AC-1",
+      "statement": "GET /tasks/{id} returns HTTP 200 and the exact task previously created through POST /tasks.",
+      "verification": [
+        "Run the real loopback HTTP unit tests and standalone app.py smoke check."
+      ]
+    },
+    {
+      "id": "AC-2",
+      "statement": "Unknown and non-numeric task IDs return HTTP 404.",
+      "verification": [
+        "Run the unchanged real HTTP not-found tests."
+      ]
+    },
+    {
+      "id": "AC-3",
+      "statement": "The route reuses TaskServer.get_task rather than reading the task dictionary directly, and existing routes remain green.",
+      "verification": [
+        "Run the helper-reuse inspection and existing health/create tests without changing them."
+      ]
+    },
+    {
+      "id": "AC-4",
+      "statement": "The unrelated notes.txt local modification survives the delivery unchanged.",
+      "verification": [
+        "Compare notes.txt before and after delivery byte-for-byte."
+      ]
+    }
+  ],
+  "risk": {
+    "level": "low",
+    "rollback": "Remove only the new detail-route branch; existing helpers and routes remain intact."
+  }
+}

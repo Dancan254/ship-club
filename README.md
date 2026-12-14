@@ -11,12 +11,12 @@ Ship Club is an open, agent-native software delivery framework. It applies propo
 >
 > From specification to verified release, one increment at a time.
 
-The **Kimi Code adapter is the first implementation**. Other agents can use the portable contracts, but Ship Club does not claim native support for them until their adapters pass the same conformance workflow.
+The **Kimi Code adapter is the first implementation**, and **Claude Code is the second native adapter**. Other agents can use the portable contracts, but Ship Club does not claim native support for them until their adapters pass the same conformance workflow.
 
 ## What Ship Club does
 
 - Selects **Quick**, **Standard**, or **Strict** according to uncertainty, reversibility, and blast radius.
-- Accepts natural language for Quick and offers `/ship-club-kimi:spec` to create a reviewed specification for Standard or Strict.
+- Accepts natural language for Quick and offers `/ship-club-kimi:spec` or `/ship-club:spec` to create a reviewed specification for Standard or Strict.
 - Establishes the existing test baseline before changing code and requires regression coverage for bug fixes.
 - Uses the skills already installed in the host agent; no skill rewrites or duplicate registry.
 - Escalates to stronger gates when evidence changes instead of forcing work to remain in its original lane.
@@ -28,16 +28,16 @@ Ship Club coordinates delivery; it does not replace tests, CI, code review, or h
 
 ## Status
 
-**v0.4.1 is the current release.** Ship Club is an evidence-first delivery toolkit, not a production-ready software factory.
+**v0.4.1 is the current release.** The development branch adds the Claude Code 0.5.0 adapter. Ship Club is an evidence-first delivery toolkit, not a production-ready software factory.
 
 | Proven | Not yet proven |
 | --- | --- |
-| 38 contract and CI-verification tests plus structural validation | Production use and production deployment |
+| 43 contract, adapter, and CI-verification tests plus structural validation | Production use and production deployment |
 | Real Kimi Quick, specification-intake, Standard, and shared bug-fix/brownfield/greenfield runs | A complete high-risk Strict implementation and production rollout |
-| Quick installed-command delivery in 101 seconds without formal artifacts | A second native agent adapter |
-| Clean independent reviews in all four recorded v0.4 Standard runs | External adoption and broader workloads |
+| Quick installed-command delivery in 101 seconds without formal artifacts | Adapters beyond Kimi Code and Claude Code |
+| Real Claude walking-skeleton, bug-fix, brownfield, and greenfield runs plus installed-command intake | External adoption and broader workloads |
 
-The successful fixture runs implemented `is_prime`, independently reran its tests and import-path smoke check, and confirmed that the acceptance tests were unchanged. The v0.2 dogfood runs added a real application bug fix, a bounded brownfield endpoint, and a greenfield HTTP slice. The v0.3 runs added the [Java/Spring Boot reference](examples/task-api-java/README.md) with PostgreSQL, real HTTP integration tests, packaging, Docker, and CI, plus an installed-command Standard fixture delivery. The v0.4 Quick run used a natural-language request and produced no specification or evidence file. Repeatable v0.4 bug-fix, brownfield, and greenfield runs then passed with clean reviews, unchanged acceptance contracts, real public-API/HTTP checks, and no delivery commits. See the [conformance details](conformance/README.md), [v0.2 evidence pack](conformance/runs/v0.2/README.md), [v0.3 evidence](conformance/runs/v0.3/README.md), [v0.4 proportional-delivery evidence](conformance/runs/v0.4/README.md), and [interactive plugin acceptance](conformance/runs/v0.3/plugin-acceptance.md).
+The successful fixture runs implemented `is_prime`, independently reran its tests and import-path smoke check, and confirmed that the acceptance tests were unchanged. The v0.2 dogfood runs added a real application bug fix, a bounded brownfield endpoint, and a greenfield HTTP slice. The v0.3 runs added the [Java/Spring Boot reference](examples/task-api-java/README.md) with PostgreSQL, real HTTP integration tests, packaging, Docker, and CI, plus an installed-command Standard fixture delivery. The v0.4 Quick run used a natural-language request and produced no specification or evidence file. Repeatable v0.4 bug-fix, brownfield, and greenfield runs then passed with clean reviews, unchanged acceptance contracts, real public-API/HTTP checks, and no delivery commits. Four final v0.5 Claude runs also reached Verified with native reviewer-subagent proof, real behavioral reruns, and persistent installation/command acceptance. See the [conformance details](conformance/README.md), [v0.2 evidence pack](conformance/runs/v0.2/README.md), [v0.3 evidence](conformance/runs/v0.3/README.md), [v0.4 proportional-delivery evidence](conformance/runs/v0.4/README.md), [v0.5 Claude evidence](conformance/runs/v0.5/README.md), and [interactive plugin acceptance](conformance/runs/v0.3/plugin-acceptance.md).
 
 It is not yet a hosted platform, dashboard, autonomous deployment system, or multi-agent-framework product. Agent-generated evidence records claims and observations; reproducible checks, CI, and human judgment remain authoritative.
 
@@ -76,8 +76,12 @@ Quick deliberately returns a concise Tested report instead of creating this file
 | v0.4 shared Standard brownfield task API | 11m 34s | Unavailable from the conformance output |
 | v0.4 shared Standard greenfield task API | 9m 57s | Unavailable from the conformance output |
 | v0.4 installed Quick `is-prime` fixture | 1m 41s | Unavailable from the print-mode output |
+| v0.5 Claude walking skeleton | 1m 40s | 917,832, including 849,015 cache reads |
+| v0.5 Claude shared `slugify` bug fix | 1m 21s | 659,584, including 600,666 cache reads |
+| v0.5 Claude shared brownfield task API | 4m 12s | 2,078,323, including 1,977,742 cache reads |
+| v0.5 Claude shared greenfield task API | 2m 28s | 1,048,558, including 974,532 cache reads |
 
-Processed tokens are not billing amounts or unique-token counts. The Java figure includes the main agent, reviewer, and cache reads. Do not use the 24-minute mean of the two v0.3 runs as the cost of a small fix: it combines a complete Java service with the fixture. See the [v0.3 measurements](conformance/runs/v0.3/README.md).
+Processed tokens are not billing amounts or unique-token counts. The Java and Claude figures include the main agent, reviewer subagents, and cache reads. Do not use the 24-minute mean of the two v0.3 runs as the cost of a small fix: it combines a complete Java service with the fixture. See the [v0.3 measurements](conformance/runs/v0.3/README.md) and [v0.5 Claude measurements](conformance/runs/v0.5/README.md).
 
 ## Why
 
@@ -91,15 +95,17 @@ Ship Club supplies proportional delivery discipline:
 - **Standard** adds a specification, broader checks, independent review, structured evidence, and Endgame.
 - **Strict** adds human plan approval, risk analysis, rollout and rollback, and explicit release approval.
 
-Read the [proportional delivery contract](docs/proportional-delivery.md), inspect the [detailed build loop](docs/diagrams/build-loop.png), or edit the included Excalidraw sources.
+Read the [proportional delivery contract](docs/proportional-delivery.md) or inspect the [detailed build loop](docs/diagrams/build-loop.png).
 
 ## Repository layout
 
 ```text
 core/                    Portable lifecycle, quality gates, and JSON Schemas
 adapters/kimi/           Native Kimi skills, commands, and reviewer
+adapters/claude/         Native Claude plugin, skills, commands, and reviewer
+.claude-plugin/          Claude plugin and marketplace manifests
 conformance/cases/       Intentionally incomplete adapter fixtures
-scripts/                 Validation and real Kimi conformance runner
+scripts/                 Validation and real Kimi/Claude conformance runners
 tests/                   Ship Club's own contract tests
 examples/task-api/       Dependency-free Python greenfield HTTP example
 examples/task-api-java/  Spring Boot, PostgreSQL, and Testcontainers reference
@@ -174,6 +180,34 @@ For a Standard or Strict final verification pass, run:
 /ship-club-kimi:endgame /absolute/path/to/specification.json
 ```
 
+## Quick start with Claude Code
+
+The Claude adapter is available in the development checkout; the published v0.4.1 tag is Kimi-only. Prerequisites are Git, Python 3, and [Claude Code](https://code.claude.com/docs/en/cli-reference) installed and authenticated.
+
+Install from the Ship Club marketplace inside Claude Code:
+
+```text
+/plugin install ship-club --marketplace Dancan254/ship-club
+```
+
+The local-path installation was verified in v0.5; the remote GitHub marketplace path remains unverified until exercised after merge.
+
+For a local checkout, use `claude plugin install ship-club --marketplace /absolute/path/to/ship-club`. To load the adapter for one session without changing installed-plugin settings:
+
+```bash
+claude --plugin-dir /absolute/path/to/ship-club
+```
+
+Then specify or deliver:
+
+```text
+/ship-club:spec Add a paginated GET /tasks endpoint. Use Standard.
+/ship-club:ship /absolute/path/to/specification.json
+/ship-club:endgame /absolute/path/to/specification.json
+```
+
+For a bounded fix, `/ship-club:ship Use Quick. Fix ...` returns **Tested** without formal artifacts. Standard and Strict use the native `ship-club:reviewer` read-only subagent. See the [Claude adapter guide](adapters/claude/README.md) for validation, upgrade, removal, security, and limitations.
+
 ## Bring your own skills
 
 Ship Club uses Kimi's native skill catalog and selects the minimum relevant skills for the current slice. Existing skills need no Ship Club wrapper or return API.
@@ -196,7 +230,7 @@ Ship Club overlaps with other agentic delivery tools; it does not claim to repla
 
 | Project | Primary emphasis | Ship Club's distinct focus |
 | --- | --- | --- |
-| [GitHub Spec Kit](https://github.com/github/spec-kit) | Specifications as the central workflow artifact, with planning and task generation across multiple agents | Proportional execution, a formal evidence contract, independent delivery review, and run-linked CI verification. Ship Club currently supports only Kimi Code. |
+| [GitHub Spec Kit](https://github.com/github/spec-kit) | Specifications as the central workflow artifact, with planning and task generation across multiple agents | Proportional execution, a formal evidence contract, independent delivery review, and run-linked CI verification. Ship Club provides native Kimi Code and Claude Code adapters with shared conformance fixtures. |
 | [BMAD Method](https://github.com/bmad-code-org/BMAD-METHOD) | An extensive AI-driven development lifecycle with specialist roles and workflows that scale to the work | A small delivery-control layer centered on acceptance evidence, escalation, and human release authority rather than a simulated product team. |
 | [Superpowers](https://github.com/obra/superpowers) | A composable skills framework and software-development methodology for coding agents | Reusing existing specialist skills while adding portable evidence contracts, conformance records, and CI-produced verification artifacts. |
 
@@ -225,34 +259,40 @@ cd examples/task-api-java
 
 See the [Java reference README](examples/task-api-java/README.md) for the PostgreSQL-backed `spring-boot:test-run` entry point and real `curl` requests.
 
-## Run the real Kimi conformance scenarios
+## Run the real adapter conformance scenarios
 
-With Kimi Code installed and authenticated, run all four shared scenarios:
+With Kimi Code or Claude Code installed and authenticated, run all four shared scenarios:
 
 ```bash
 scripts/kimi-conformance.sh
+scripts/claude-conformance.sh
 ```
 
-Or select one while developing:
+Or select one while developing an adapter:
 
 ```bash
 scripts/kimi-conformance.sh bug-fix
 scripts/kimi-conformance.sh brownfield-feature
 scripts/kimi-conformance.sh greenfield-slice
+scripts/claude-conformance.sh bug-fix
+scripts/claude-conformance.sh brownfield-feature
+scripts/claude-conformance.sh greenfield-slice
 ```
 
-For each scenario, the script:
+For each scenario, the runners:
 
-1. Copies its intentionally failing fixture beneath `.work/`.
-2. Initializes an isolated Git root and setup-only baseline commit, then registers the independent project reviewer.
-3. Observes the expected failing baseline and, for brownfield, adds an unrelated local edit.
-4. Makes a real Standard-lane Kimi call using the Ship Club skills.
-5. Runs implementation, independent review, and Endgame.
-6. Confirms that the specification and complete acceptance-test directory remained byte-for-byte unchanged.
-7. Independently reruns unit tests and the public-API or real standalone HTTP check.
-8. Requires a verified status and observed failing baseline, validates the specification/evidence pair, and writes a schema-validated common run record.
+1. Copy its intentionally failing fixture beneath `.work/`.
+2. Initialize an isolated Git root and setup-only baseline commit, then load the adapter's independent reviewer.
+3. Observe the expected failing baseline and, for brownfield, add an unrelated local edit.
+4. Make a real Standard-lane delivery using the native Ship Club skills.
+5. Run implementation, independent review, and Endgame.
+6. Confirm that the specification and complete acceptance-test directory remained byte-for-byte unchanged and delivery `HEAD` did not move.
+7. Independently rerun unit tests and the public-API or real standalone HTTP check.
+8. Require a verified status and observed failing baseline, validate the specification/evidence pair, and write a schema-validated common run record.
 
-See the [conformance guide](conformance/README.md) for the scenario matrix and measurement semantics. Every run consumes the configured Kimi account's model quota. Non-interactive Kimi runs permit regular file and shell operations automatically; the runner therefore operates only on disposable fixture copies. Do not run it against a real application or an untrusted repository.
+The Claude runner loads the native plugin for one session, requires Claude's result metadata to report a real `ship-club:reviewer` subagent, and records reported token usage including cached input and subagents. The Kimi runner marks token totals unavailable when print mode does not expose them.
+
+See the [conformance guide](conformance/README.md) for the scenario matrix and measurement semantics. Every run consumes the configured agent account's model quota. Non-interactive runs can edit files and execute shell commands; the runners therefore operate only on disposable fixture copies. Do not run them against a real application or an untrusted repository.
 
 ## Support matrix
 
@@ -262,7 +302,8 @@ See the [conformance guide](conformance/README.md) for the scenario matrix and m
 | Portable evidence contract | Walking skeleton |
 | CI verification contract | Passing artifacts and attestations verified on PR #12; failed-artifact upload and unsigned failure behavior verified on unmerged PR #13 |
 | Kimi Code skills and reviewer | Quick, Standard, specification intake, escalation, shared conformance, and interactive lifecycle evidence; production use pending |
-| Other coding agents | Portable core only; no native support claimed |
+| Claude Code skills and reviewer | Native plugin 0.5.0; four shared Standard runs, real reviewer-subagent checks, and persistent installation/command intake; production use pending |
+| Other coding agents | Portable core only; no native support claimed beyond Kimi Code and Claude Code |
 | Parallel Tower missions | Not part of the current workflow |
 | Hosted UI or control plane | Not planned until the workflow proves a need |
 
@@ -287,7 +328,7 @@ See the [conformance guide](conformance/README.md) for the scenario matrix and m
 - [x] Add proportional Quick, Standard, and Strict delivery with escalation.
 - [x] Add specification intake and CI verification artifacts with signed provenance support.
 - [x] Add shared bug-fix, brownfield, and greenfield conformance scenarios with common run records.
-- [ ] Add one second native agent adapter and pass the shared suite.
+- [x] Add one second native agent adapter and pass the shared suite: Claude Code 0.5.0, with four final Verified runs and installation acceptance.
 - [x] Decide whether measurements justify parallel delivery: deferred because no measured bottleneck justifies its coordination cost.
 - [ ] Reconsider optional parallel work only if future sequential measurements demonstrate a suitable bottleneck.
 

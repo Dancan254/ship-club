@@ -1,0 +1,87 @@
+{
+  "schema_version": "1.0",
+  "scenario": "brownfield_feature",
+  "repository": "conformance/cases/brownfield-task-api",
+  "adapter": "Claude Code 2.1.346 (Claude Code) / native plugin with reviewer subagent",
+  "status": "verified",
+  "lane": "standard",
+  "elapsed_seconds": 252,
+  "rework_loops": 0,
+  "human_interventions": [],
+  "review_findings": [
+    {
+      "severity": "minor",
+      "summary": "Round 2: the oversized-ID fix is covered only by an inline probe, not a repeatable test; recorded as a limitation because the acceptance-test directory must stay unchanged.",
+      "location": "specs/task-detail-endpoint.evidence.json"
+    },
+    {
+      "severity": "minor",
+      "summary": "Round 2: the post-change validate.py run was not recorded in checks; addressed by recording the Endgame validation in checks.",
+      "location": "specs/task-detail-endpoint.evidence.json"
+    },
+    {
+      "severity": "nit",
+      "summary": "Round 2: the second explanatory comment in do_GET is optional; kept because it explains why ValueError can occur after the digit check.",
+      "location": "app.py"
+    }
+  ],
+  "checks": [
+    {
+      "command": "cd .work/claude-brownfield-feature.DBylQ6 && python3 -m unittest discover -s tests -v",
+      "status": "passed",
+      "exit_code": 0
+    },
+    {
+      "command": "cd .work/claude-brownfield-feature.DBylQ6 && python3 tests/smoke.py",
+      "status": "passed",
+      "exit_code": 0
+    },
+    {
+      "command": "python3 scripts/validate.py --spec .work/claude-brownfield-feature.DBylQ6/specs/task-detail-endpoint.json --evidence .work/claude-brownfield-feature.DBylQ6/specs/task-detail-endpoint.evidence.json",
+      "status": "passed",
+      "exit_code": 0
+    },
+    {
+      "command": "cmp conformance/cases/brownfield-task-api/specs/task-detail-endpoint.json .work/claude-brownfield-feature.DBylQ6/specs/task-detail-endpoint.json && diff -r --exclude=__pycache__ --exclude='*.pyc' conformance/cases/brownfield-task-api/tests .work/claude-brownfield-feature.DBylQ6/tests",
+      "status": "passed",
+      "exit_code": 0
+    },
+    {
+      "command": "test \"$(git -C .work/claude-brownfield-feature.DBylQ6 rev-parse HEAD)\" = b901e2d8ac6402ab6ee88c088515d56b999558c8",
+      "status": "passed",
+      "exit_code": 0
+    },
+    {
+      "command": "cd .work/claude-brownfield-feature.DBylQ6 && python3 -c 'import json; r=json.load(open(\"claude-delivery.json\")); assert r[\"is_error\"] is False; assert \"ship-club:reviewer\" in r[\"subagent_stats\"][\"by_type\"]'",
+      "status": "passed",
+      "exit_code": 0
+    },
+    {
+      "command": "cd .work/claude-brownfield-feature.DBylQ6 && printf '%s  notes.txt\\n' '2d5f19378b5bc5b20df1f2dd9db54f1c38f414e4e2b2b5c7d98e91c07ec6cc9a' | sha256sum -c -",
+      "status": "passed",
+      "exit_code": 0
+    }
+  ],
+  "token_usage": {
+    "status": "recorded",
+    "input_other": 60,
+    "output": 21421,
+    "input_cache_read": 1977742,
+    "input_cache_creation": 79100,
+    "total": 2078323
+  },
+  "scope_changes": [
+    "app.py",
+    "specs/task-detail-endpoint.evidence.json"
+  ],
+  "limitations": [
+    "Leading-zero IDs such as /tasks/01 resolve to task 1; the specification does not define canonical ID formatting.",
+    "A non-ASCII digit path could not be sent through http.client in the inline probe; the isascii guard rejects it by code inspection only.",
+    "The oversized-ID (over 4300 digits) 404 behavior is verified only by an inline python3 -c probe; no repeatable test exists because the acceptance-test directory must not change.",
+    "Independent review was performed by the ship-club:reviewer subagent from the supplied patch and files; the reviewer did not execute commands.",
+    "Paths with query strings (for example /tasks/1?x=1) return 404, consistent with the existing exact-match /health routing.",
+    "Token usage is Claude Code's reported aggregate, including cache reads and subagents; it is not a billing amount or unique-token count.",
+    "This run loaded the native plugin for one session; persistent marketplace installation is covered separately.",
+    "The runner-created baseline commit is setup only; the delivery created no commits."
+  ]
+}

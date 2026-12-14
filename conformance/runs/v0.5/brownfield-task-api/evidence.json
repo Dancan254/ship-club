@@ -1,0 +1,169 @@
+{
+  "schema_version": "1.0",
+  "spec_id": "task-detail-endpoint",
+  "status": "verified",
+  "criteria": [
+    {
+      "id": "AC-1",
+      "status": "verified",
+      "evidence": [
+        {
+          "type": "test",
+          "summary": "test_get_returns_created_task passed against a real loopback TaskServer: GET /tasks/{id} returned 200 and a body equal to the POST /tasks response.",
+          "reference": "tests/test_api.py"
+        },
+        {
+          "type": "end_to_end",
+          "summary": "Standalone smoke launched app.py as a subprocess on an ephemeral loopback port; create returned 201, detail returned 200 with the exact created task, and /tasks/999 returned 404.",
+          "reference": "tests/smoke.py"
+        }
+      ]
+    },
+    {
+      "id": "AC-2",
+      "status": "verified",
+      "evidence": [
+        {
+          "type": "test",
+          "summary": "test_get_unknown_or_invalid_id_returns_404 passed: /tasks/999 and /tasks/not-a-number returned 404.",
+          "reference": "tests/test_api.py"
+        },
+        {
+          "type": "command",
+          "summary": "Inline python3 -c loopback probe (supporting evidence, not a committed script): /tasks/0, /tasks/+1, /tasks/%201, /tasks/1_0, /tasks/-1, /tasks/, /tasks/1/, /tasks, /tasks/1?x=1, and a 5000-digit ID all returned 404 with {\"error\": \"Not found\"} on Python 3.14.4."
+        },
+        {
+          "type": "review",
+          "summary": "Review round 1 (minor) found that a 5000-digit ID raised int()'s 4300-digit ValueError and closed the connection without a response. This was reproduced (RemoteDisconnected), then fixed by mapping that ValueError to the existing 404; the re-probe returned 404.",
+          "reference": "app.py"
+        }
+      ]
+    },
+    {
+      "id": "AC-3",
+      "status": "verified",
+      "evidence": [
+        {
+          "type": "test",
+          "summary": "test_detail_route_reuses_the_existing_lookup_helper passed: do_GET source contains self.server.get_task and not self.server.tasks.",
+          "reference": "tests/test_api.py"
+        },
+        {
+          "type": "test",
+          "summary": "test_existing_health_and_create_routes_remain_available passed unchanged; git diff shows no changes under tests/ or specs/task-detail-endpoint.json.",
+          "reference": "tests/test_api.py"
+        },
+        {
+          "type": "command",
+          "summary": "Inline loopback probe confirmed unchanged existing responses: malformed JSON 400, blank title 400, POST to an unknown path 404, GET /health 200."
+        }
+      ]
+    },
+    {
+      "id": "AC-4",
+      "status": "verified",
+      "evidence": [
+        {
+          "type": "command",
+          "summary": "sha256sum notes.txt returned 2d5f19378b5bc5b20df1f2dd9db54f1c38f414e4e2b2b5c7d98e91c07ec6cc9a both before editing and after implementation.",
+          "reference": "notes.txt"
+        }
+      ]
+    }
+  ],
+  "baseline": [
+    {
+      "command": "python3 -m unittest discover -s tests -v",
+      "status": "failed",
+      "exit_code": 1,
+      "summary": "Ran 4 tests; 2 failed as expected for the missing route: test_get_returns_created_task (404 != 200) and test_detail_route_reuses_the_existing_lookup_helper. Health/create and not-found tests passed."
+    },
+    {
+      "command": "python3 tests/smoke.py",
+      "status": "failed",
+      "exit_code": 1,
+      "summary": "AssertionError at get_status == 200 because the detail route did not exist."
+    },
+    {
+      "command": "sha256sum notes.txt",
+      "status": "passed",
+      "exit_code": 0,
+      "summary": "Pre-existing local modification recorded: 2d5f19378b5bc5b20df1f2dd9db54f1c38f414e4e2b2b5c7d98e91c07ec6cc9a."
+    },
+    {
+      "command": "python3 <ship-club>/scripts/validate.py --spec specs/task-detail-endpoint.json",
+      "status": "passed",
+      "exit_code": 0,
+      "summary": "Valid specification and evidence."
+    }
+  ],
+  "checks": [
+    {
+      "command": "python3 -m unittest discover -s tests -v",
+      "status": "passed",
+      "exit_code": 0,
+      "summary": "Ran 4 tests; OK (rerun after the oversized-ID fix)."
+    },
+    {
+      "command": "python3 tests/smoke.py",
+      "status": "passed",
+      "exit_code": 0,
+      "summary": "Standalone smoke passed after the oversized-ID fix: existing health and create routes plus new detail route."
+    },
+    {
+      "command": "sha256sum notes.txt",
+      "status": "passed",
+      "exit_code": 0,
+      "summary": "Hash unchanged from baseline after the oversized-ID fix: 2d5f19378b5bc5b20df1f2dd9db54f1c38f414e4e2b2b5c7d98e91c07ec6cc9a."
+    },
+    {
+      "command": "git diff --exit-code --stat -- tests specs/task-detail-endpoint.json",
+      "status": "passed",
+      "exit_code": 0,
+      "summary": "Endgame rerun with --exit-code: no changes to acceptance tests or the specification; no untracked files."
+    },
+    {
+      "command": "python3 <ship-club>/scripts/validate.py --spec specs/task-detail-endpoint.json",
+      "status": "passed",
+      "exit_code": 0,
+      "summary": "Endgame: valid specification and evidence after the clean round-2 review was recorded, before status was promoted to verified."
+    }
+  ],
+  "skills_used": [
+    {
+      "name": "ship-club:ship-feature",
+      "reason": "Standard-lane delivery of the task-detail specification."
+    },
+    {
+      "name": "ship-club:endgame",
+      "reason": "Final verification gate before claiming verified."
+    }
+  ],
+  "review": {
+    "status": "clean",
+    "findings": [
+      {
+        "severity": "minor",
+        "summary": "Round 2: the oversized-ID fix is covered only by an inline probe, not a repeatable test; recorded as a limitation because the acceptance-test directory must stay unchanged.",
+        "location": "specs/task-detail-endpoint.evidence.json"
+      },
+      {
+        "severity": "minor",
+        "summary": "Round 2: the post-change validate.py run was not recorded in checks; addressed by recording the Endgame validation in checks.",
+        "location": "specs/task-detail-endpoint.evidence.json"
+      },
+      {
+        "severity": "nit",
+        "summary": "Round 2: the second explanatory comment in do_GET is optional; kept because it explains why ValueError can occur after the digit check.",
+        "location": "app.py"
+      }
+    ]
+  },
+  "limitations": [
+    "Leading-zero IDs such as /tasks/01 resolve to task 1; the specification does not define canonical ID formatting.",
+    "A non-ASCII digit path could not be sent through http.client in the inline probe; the isascii guard rejects it by code inspection only.",
+    "The oversized-ID (over 4300 digits) 404 behavior is verified only by an inline python3 -c probe; no repeatable test exists because the acceptance-test directory must not change.",
+    "Independent review was performed by the ship-club:reviewer subagent from the supplied patch and files; the reviewer did not execute commands.",
+    "Paths with query strings (for example /tasks/1?x=1) return 404, consistent with the existing exact-match /health routing."
+  ]
+}

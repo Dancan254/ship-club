@@ -83,14 +83,12 @@ The measured runs do not justify parallel delivery yet. The three v0.2 sequentia
 
 Parallel implementation would not remove independent review, acceptance checks, CI, or human release authority. It would add specification partitioning, conflict control, review coordination, evidence aggregation, and commit ordering. Until repeated measurements show isolated slices waiting on one another and expected savings greater than that coordination cost, Ship Club will not add a parallel orchestration layer. This is a decision to defer implementation, not a claim that parallel work can never help.
 
-## Editable diagrams
+## Diagrams
 
-Each diagram has an editable Excalidraw source, a scalable SVG, and a rendered PNG preview:
+Each diagram has a scalable SVG and a rendered PNG preview:
 
-- [Proportional flow source](diagrams/proportional-flow.excalidraw) · [SVG](diagrams/proportional-flow.svg) · [PNG](diagrams/proportional-flow.png)
-- [Build loop source](diagrams/build-loop.excalidraw) · [SVG](diagrams/build-loop.svg) · [PNG](diagrams/build-loop.png)
-
-Open an `.excalidraw` file at [Excalidraw](https://excalidraw.com) to edit it. The PNG and SVG files are previews; neither is the editable source of truth.
+- Proportional flow: [SVG](diagrams/proportional-flow.svg) · [PNG](diagrams/proportional-flow.png)
+- Build loop: [SVG](diagrams/build-loop.svg) · [PNG](diagrams/build-loop.png)
 
 ## Validation status
 

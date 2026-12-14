@@ -261,6 +261,69 @@ def validate_plugin():
     return len(skill_paths), len(agent_paths), len(command_paths)
 
 
+def validate_claude_resources(path):
+    plugin_root = ROOT
+    text = path.read_text(encoding="utf-8")
+    for match in re.finditer(r"\$\{CLAUDE_PLUGIN_ROOT\}/([^`\s]+)", text):
+        resource = (plugin_root / match.group(1)).resolve()
+        if ROOT not in resource.parents or not resource.is_file():
+            raise ContractError(f"{path}: unresolved Claude plugin resource {match.group(1)}")
+
+
+def validate_claude_plugin():
+    plugin_root = ROOT
+    component_root = ROOT / "adapters/claude"
+    manifest = load_json(plugin_root / ".claude-plugin/plugin.json")
+    for field in ("name", "version", "description", "author"):
+        if field not in manifest:
+            raise ContractError(f"Claude plugin manifest is missing {field}")
+    if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", manifest["name"]):
+        raise ContractError("Claude plugin name must be kebab-case")
+    if not re.fullmatch(r"(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)", manifest["version"]):
+        raise ContractError("Claude plugin version must be an unqualified semantic version")
+
+    skill_paths = sorted((component_root / "skills").glob("*/SKILL.md"))
+    if not skill_paths:
+        raise ContractError("Claude plugin has no skills")
+    for path in skill_paths:
+        metadata = parse_frontmatter(path)
+        for field in ("name", "description"):
+            if not metadata.get(field):
+                raise ContractError(f"{path}: missing {field}")
+        if metadata["name"] != path.parent.name:
+            raise ContractError(f"{path}: skill name must match its directory")
+        validate_claude_resources(path)
+
+    agent_paths = sorted((component_root / "agents").glob("*.md"))
+    if not agent_paths:
+        raise ContractError("Claude plugin has no agents")
+    for path in agent_paths:
+        metadata = parse_frontmatter(path)
+        for field in ("name", "description", "tools"):
+            if not metadata.get(field):
+                raise ContractError(f"{path}: missing {field}")
+
+    command_paths = sorted((component_root / "commands").glob("*.md"))
+    if not command_paths:
+        raise ContractError("Claude plugin has no commands")
+    for path in command_paths:
+        if not parse_frontmatter(path).get("description"):
+            raise ContractError(f"{path}: missing description")
+
+    marketplace = load_json(ROOT / ".claude-plugin/marketplace.json")
+    entries = [entry for entry in marketplace["plugins"] if entry["name"] == manifest["name"]]
+    if len(entries) != 1:
+        raise ContractError("Claude marketplace must contain exactly one Ship Club plugin entry")
+    source = entries[0]["source"]
+    if not isinstance(source, str) or not source.startswith("./"):
+        raise ContractError("Claude marketplace plugin source must be a ./ relative path")
+    source_path = (ROOT / source).resolve()
+    if source_path != plugin_root.resolve():
+        raise ContractError("Claude marketplace plugin source does not match the adapter directory")
+
+    return len(skill_paths), len(agent_paths), len(command_paths)
+
+
 def validate_repository():
     specification_schema = load_json(SPECIFICATION_SCHEMA_PATH)
     evidence_schema = load_json(EVIDENCE_SCHEMA_PATH)
@@ -315,7 +378,11 @@ def validate_repository():
         validate_run_summary(load_json(version_dir / "summary.json"), run_records)
         run_record_count += len(run_records)
 
-    skill_count, agent_count, command_count = validate_plugin()
+    kimi_counts = validate_plugin()
+    claude_counts = validate_claude_plugin()
+    skill_count, agent_count, command_count = (
+        kimi + claude for kimi, claude in zip(kimi_counts, claude_counts)
+    )
     return {
         "specifications": len(specification_paths),
         "evidence": evidence_count,

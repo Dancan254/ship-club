@@ -1,0 +1,104 @@
+{
+  "schema_version": "1.0",
+  "spec_id": "slugify-boundary-regression",
+  "status": "verified",
+  "criteria": [
+    {
+      "id": "AC-1",
+      "status": "verified",
+      "evidence": [
+        {
+          "type": "test",
+          "summary": "Unchanged regression tests test_regression_removes_leading_and_trailing_separators and test_separator_only_input_becomes_empty failed at baseline ('-hello-world-', '-') and pass after the fix.",
+          "reference": "tests/test_text_utils.py"
+        },
+        {
+          "type": "end_to_end",
+          "summary": "Public-import assertion from AGENTS.md (slugify('  Hello, world!  ') == 'hello-world', slugify(' --- ') == '') failed at baseline with AssertionError and passes after the fix.",
+          "reference": "AGENTS.md"
+        }
+      ]
+    },
+    {
+      "id": "AC-2",
+      "status": "verified",
+      "evidence": [
+        {
+          "type": "test",
+          "summary": "test_preserves_alphanumeric_content_and_collapses_separators (failed at baseline with a trailing hyphen) and test_already_normalized_value_is_unchanged pass unmodified after the fix.",
+          "reference": "tests/test_text_utils.py"
+        },
+        {
+          "type": "manual",
+          "summary": "Probe via public import: '' -> '', 'a' -> 'a', '--A--B--' -> 'a-b', 'Hello, Ship Club 2!' -> 'hello-ship-club-2', 'ship-club' -> 'ship-club'."
+        }
+      ]
+    }
+  ],
+  "baseline": [
+    {
+      "command": "python3 -m unittest discover -s tests -v",
+      "status": "failed",
+      "exit_code": 1,
+      "summary": "Ran 4 tests: 3 failed (collapses_separators -> 'hello-ship-club-2-', leading/trailing -> '-hello-world-', separator-only -> '-'); already_normalized passed."
+    },
+    {
+      "command": "python3 -c 'from src.text_utils import slugify; assert slugify(\"  Hello, world!  \") == \"hello-world\"; assert slugify(\" --- \") == \"\"'",
+      "status": "failed",
+      "exit_code": 1,
+      "summary": "AssertionError on the first assertion."
+    }
+  ],
+  "checks": [
+    {
+      "command": "python3 -m unittest discover -s tests -v",
+      "status": "passed",
+      "exit_code": 0,
+      "summary": "Ran 4 tests, OK."
+    },
+    {
+      "command": "python3 -c 'from src.text_utils import slugify; assert slugify(\"  Hello, world!  \") == \"hello-world\"; assert slugify(\" --- \") == \"\"'",
+      "status": "passed",
+      "exit_code": 0,
+      "summary": "Both public-import assertions pass."
+    },
+    {
+      "command": "git status --short && git diff",
+      "status": "passed",
+      "exit_code": 0,
+      "summary": "Only src/text_utils.py modified (one line); tests/ and the specification are unchanged."
+    },
+    {
+      "command": "git diff --exit-code HEAD -- tests specs/slugify-boundary-regression.json AGENTS.md",
+      "status": "passed",
+      "exit_code": 0,
+      "summary": "Endgame: regression tests, specification, and AGENTS.md are byte-for-byte identical to HEAD; tests and acceptance assertion rerun green on the final deliverable."
+    }
+  ],
+  "skills_used": [
+    {
+      "name": "ship-club:ship-feature",
+      "reason": "Standard-lane delivery of the specification."
+    },
+    {
+      "name": "ship-club:endgame",
+      "reason": "Final Standard-lane verification gate."
+    }
+  ],
+  "commits": [],
+  "review": {
+    "status": "clean",
+    "findings": [
+      {
+        "severity": "nit",
+        "summary": "ship-club:reviewer noted .strip('-') runs before .lower(); order is irrelevant because only ASCII alphanumerics and hyphens remain. No change required.",
+        "location": "src/text_utils.py:5"
+      }
+    ]
+  },
+  "limitations": [
+    "No Git commits were created, by instruction; the change is uncommitted in the working tree.",
+    "Non-ASCII letters are still dropped rather than transliterated (e.g. 'Ünïcode café' -> 'n-code-caf'); this is pre-existing behavior and an explicit non-goal.",
+    "No CI run exists for this fixture; evidence is from local Python 3.14.4 commands only."
+  ]
+}

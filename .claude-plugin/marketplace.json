@@ -1,0 +1,22 @@
+{
+  "name": "ship-club",
+  "description": "Evidence-first, proportional software delivery workflows",
+  "version": "0.5.0",
+  "owner": {
+    "name": "Dancan254",
+    "url": "https://github.com/Dancan254"
+  },
+  "plugins": [
+    {
+      "name": "ship-club",
+      "source": "./",
+      "description": "Evidence-first software delivery workflows for Claude Code",
+      "category": "software-development",
+      "tags": [
+        "verification",
+        "code-review",
+        "delivery"
+      ]
+    }
+  ]
+}

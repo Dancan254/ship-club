@@ -20,10 +20,11 @@ Every supported adapter must demonstrate:
 
 The source fixtures intentionally fail their acceptance baselines. Their specifications, tests, and placeholder evidence are contracts, not expected outputs to copy into a delivery. Run only copies beneath `.work/`; never edit the source fixtures to make a run pass.
 
-Run all four Kimi scenarios explicitly:
+Run all four scenarios for an adapter explicitly:
 
 ```bash
 scripts/kimi-conformance.sh
+scripts/claude-conformance.sh
 ```
 
 Run one scenario while developing an adapter:
@@ -32,20 +33,25 @@ Run one scenario while developing an adapter:
 scripts/kimi-conformance.sh bug-fix
 scripts/kimi-conformance.sh brownfield-feature
 scripts/kimi-conformance.sh greenfield-slice
+scripts/claude-conformance.sh bug-fix
+scripts/claude-conformance.sh brownfield-feature
+scripts/claude-conformance.sh greenfield-slice
 ```
 
-The runner uses the configured Kimi account and model quota. It is not part of the default no-quota unit suite. For each scenario it:
+The runners use the configured agent account and model quota. They are not part of the default no-quota unit suite. For each scenario they:
 
-1. Copies the fixture, creates an isolated Git root and setup-only baseline commit, and registers the project reviewer. The delivery must leave `HEAD` unchanged.
-2. Observes the expected failing baseline. The brownfield setup also appends a simulated unrelated user edit after the baseline commit.
-3. Makes a real non-interactive Standard-lane Kimi delivery using the Ship Club skills.
-4. Independently confirms that the specification and complete tests directory are byte-for-byte unchanged.
-5. Reruns unit tests and the scenario's public-API or real HTTP check.
-6. Requires observed failing-baseline evidence, a clean review, and Verified status, then validates the specification/evidence pair.
-7. Writes and validates a `run-record.json` using the common [run-record schema](../core/schemas/run-record.schema.json).
+1. Copy the fixture, create an isolated Git root and setup-only baseline commit, and load the adapter's independent reviewer. The delivery must leave `HEAD` unchanged.
+2. Observe the expected failing baseline. The brownfield setup also appends a simulated unrelated user edit after the baseline commit.
+3. Make a real non-interactive Standard-lane delivery using Ship Club's native skills.
+4. Independently confirm that the specification and complete tests directory are byte-for-byte unchanged.
+5. Rerun unit tests and the scenario's public-API or real HTTP check.
+6. Require observed failing-baseline evidence, a clean review, and Verified status, then validate the specification/evidence pair.
+7. Write and validate a `run-record.json` using the common [run-record schema](../core/schemas/run-record.schema.json).
 
-Elapsed time covers the Kimi delivery call, not fixture preparation or independent verification. `rework_loops` counts runner-driven review rework, not private model reasoning or ordinary implementation iterations. Token totals are marked unavailable when print mode does not expose them; the runner does not estimate them. Raw sessions and logs remain in the ignored `.work/` directory and are not publication evidence by themselves.
+The Kimi runner loads skills directly and registers a project reviewer. The Claude runner loads the native plugin for one session, requires Claude's result metadata to report a `ship-club:reviewer` subagent, uses inline review patches and supplemental probes, and rejects a leftover `.ship-club/` directory. Neither accepts an evidence-only claim without independent behavioral reruns.
 
-The root unit suite checks fixture shape, runner coverage, and expected failing baselines without invoking a model. Historical sanitized results are in [v0.2](runs/v0.2/README.md), [v0.3](runs/v0.3/README.md), and [v0.4](runs/v0.4/README.md). The [interactive lifecycle record](runs/v0.3/plugin-acceptance.md) separately covers installation, discovery, upgrade, and removal.
+Elapsed time covers the agent delivery call, not fixture preparation or independent verification. `rework_loops` counts runner-driven review rework, not private model reasoning or ordinary implementation iterations. Kimi token totals are marked unavailable when print mode does not expose them. Claude runs record reported input, output, cache-read, and cache-creation usage, including subagents; those totals are not billing amounts or unique-token counts. Raw sessions and logs remain in the ignored `.work/` directory and are not publication evidence by themselves.
 
-Passing controlled fixtures does not establish production readiness or universal reliability. A second adapter must run the same scenarios without lowering these gates before native support can be claimed.
+The root unit suite checks fixture shape, runner coverage, plugin structure, and expected failing baselines without invoking a model. Historical sanitized results are in [v0.2](runs/v0.2/README.md), [v0.3](runs/v0.3/README.md), [v0.4](runs/v0.4/README.md), and [v0.5](runs/v0.5/README.md). The [interactive lifecycle record](runs/v0.3/plugin-acceptance.md) separately covers Kimi installation, discovery, upgrade, and removal.
+
+Passing controlled fixtures does not establish production readiness or universal reliability. Every adapter must run the same scenarios without lowering these gates before native support can be claimed.
