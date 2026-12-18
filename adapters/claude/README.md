@@ -82,7 +82,7 @@ For a final Standard or Strict verification pass:
 /ship-club:endgame /absolute/path/to/specification.json
 ```
 
-Use `/ship-club:garden init`, `prove`, `learn`, or `wall` for the local learning loop. Garden activates prevention only after specific human approval and a passing check. Use `/ship-club:assemble <task>` to request an advisory round from every native agent exposed by the current Claude session. The coordinator records real handoffs and does not treat consensus as verification. These development additions have structural and CLI verification; a real all-agent host run remains pending. See [the Garden guide](../../docs/garden.md).
+Use `/ship-club:garden init`, `prove`, `learn`, or `wall` for the local learning loop. Garden activates prevention only after specific human approval and a passing check. Use `/ship-club:assemble <task>` to request an advisory round from every native agent exposed by the current Claude session. The coordinator records real handoffs and does not treat consensus as verification. A controlled no-names Claude 2.1.352 run completed all seven exposed agent types with valid handoffs, and the installed `/ship-club:garden wall` command passed. See [the acceptance results](../../docs/acceptance-results-v0.6.md).
 
 ## Existing skills
 

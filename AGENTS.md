@@ -17,7 +17,7 @@ Ship Club is an open, agent-native software delivery framework. The Kimi Code ad
 - `examples/task-api-java/` contains the Spring Boot, PostgreSQL, and Testcontainers reference; follow its nested `AGENTS.md`.
 - `examples/idempotency-api/` contains the real HTTP concurrency reproduction, fixed behavior, and Garden demo.
 - `garden` and `scripts/garden.py` provide the local proof, learning, and static Garden Wall CLI.
-- `docs/acceptance.md` is the v0.4 clean-checkout human acceptance path; `docs/acceptance-v0.6.md` covers Garden, native assembly, and Kimi Claw acceptance.
+- `docs/acceptance.md` is the v0.4 clean-checkout human acceptance path; `docs/acceptance-v0.6.md` covers Garden, native assembly, and Kimi Claw acceptance; `docs/acceptance-results-v0.6.md` records sanitized observed host results.
 - `docs/proportional-delivery.md` explains Quick, Standard, and Strict; `docs/verification.md` documents CI artifacts and attestations.
 - `docs/garden.md` documents runtime proof, reviewed learning, agent assembly, and the local Garden Wall.
 - `docs/diagrams/` contains SVG diagrams and rendered PNG previews.

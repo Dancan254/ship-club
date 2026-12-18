@@ -61,7 +61,7 @@ Quick reports **Tested** after focused checks and final-diff inspection. It does
 
 For complex work, start Kimi with `kimi --plan` or enter Plan mode before invoking the command. Strict always requires human plan approval before implementation. Plan approval remains with the user.
 
-Use `/ship-club-kimi:garden init`, `prove`, `learn`, or `wall` for the local learning loop. Garden activates prevention only after specific human approval and a passing check. Use `/ship-club-kimi:assemble <task>` or say “Agents, assemble” to request an advisory round from every native agent exposed by the current Kimi session. The coordinator records real handoffs and does not treat consensus as verification. These development additions have structural and CLI verification; a real all-agent host run remains pending. See [the Garden guide](../../docs/garden.md).
+Use `/ship-club-kimi:garden init`, `prove`, `learn`, or `wall` for the local learning loop. Garden activates prevention only after specific human approval and a passing check. Use `/ship-club-kimi:assemble <task>` or say “Agents, assemble” to request an advisory round from every native agent exposed by the current Kimi session. The coordinator records real handoffs and does not treat consensus as verification. A controlled no-names Kimi 2.10.1 run completed all four exposed agent types with valid handoffs; interactive plugin installation remains a separate acceptance step. See [the acceptance results](../../docs/acceptance-results-v0.6.md).
 
 Kimi installs plugins per user, not per project. Local installations are copied to `$KIMI_CODE_HOME/plugins/managed/ship-club-kimi/`; changing the original checkout does not change the installed copy.
 

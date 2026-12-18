@@ -33,7 +33,7 @@ Ship Club coordinates delivery; it does not replace tests, CI, code review, or h
 | Proven | Not yet proven |
 | --- | --- |
 | 65 contract, adapter, Garden, and CI-verification tests plus structural validation | Production use and production deployment |
-| Real before/after Garden CLI proof and a real concurrent HTTP idempotency example | A real all-agent native assembly and Kimi Claw sync/invocation |
+| Real before/after Garden CLI proof plus schema-valid all-agent assemblies on Kimi Code 2.10.1 and Claude Code 2.1.352 | Kimi Claw sync/invocation and interactive Kimi plugin acceptance |
 | Real Kimi Quick, specification-intake, Standard, and shared bug-fix/brownfield/greenfield runs | A complete high-risk Strict implementation and production rollout |
 | Quick installed-command delivery in 101 seconds without formal artifacts | Adapters beyond Kimi Code and Claude Code |
 | Real Claude walking-skeleton, bug-fix, brownfield, and greenfield runs plus installed-command intake | External adoption and broader workloads |
@@ -250,7 +250,7 @@ Native agent assembly is explicit:
 /ship-club:assemble Assess this concurrency fix
 ```
 
-The coordinator addresses every delegatable agent exposed by that host when no names are supplied, records actual handoffs, and synthesizes disagreements without treating consensus as proof. Implementation returns to the normal lane with one coherent writer. A real all-agent host run remains an acceptance step.
+The coordinator addresses every delegatable agent exposed by that host when no names are supplied, records actual handoffs, and synthesizes disagreements without treating consensus as proof. Implementation returns to the normal lane with one coherent writer. Controlled all-agent runs passed on both native hosts with schema-valid records; see the [v0.6 acceptance results](docs/acceptance-results-v0.6.md).
 
 For Kimi Claw, sync the [portable Garden Skill](adapters/claw/README.md) from Kimi Agent mode. Claw support is Skill-based; native Ship Club plugin commands and `assemble` are not claimed there.
 
@@ -380,7 +380,8 @@ See the [conformance guide](conformance/README.md) for the scenario matrix and m
 - [x] Add executable Garden before/after proof, human-approved prevention records, schema validation, and a static local Garden Wall.
 - [x] Add explicit coordinator-mediated `assemble` workflows for all host-exposed native agents, with recorded handoffs and no consensus-as-evidence shortcut.
 - [x] Add a real concurrent HTTP idempotency example and portable Kimi Claw Garden Skill.
-- [ ] Exercise a real all-agent native assembly and Kimi Claw Skill sync/invocation during host acceptance.
+- [x] Exercise a real all-agent native assembly on both Kimi Code and Claude Code with schema-valid handoffs and unchanged source files.
+- [ ] Exercise Kimi Claw Skill sync/invocation and interactive Kimi plugin acceptance during host acceptance.
 - [x] Decide whether measurements justify parallel delivery: deferred because no measured bottleneck justifies its coordination cost.
 - [ ] Reconsider optional parallel work only if future sequential measurements demonstrate a suitable bottleneck.
 

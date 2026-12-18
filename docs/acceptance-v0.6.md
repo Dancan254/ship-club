@@ -54,8 +54,8 @@ Record the real baseline and final behavior:
 
 ../../../garden prove . --id concurrent-retry --phase final \
   --proof-summary "Concurrent retries must not duplicate an operation" \
-  --command "python3 demo.py fixed" \
-  --summary "Fixed mode retained one operation and returned statuses 200/201"
+  --command "python3 -m unittest discover -s tests -v" \
+  --summary "The real HTTP lock-contention regression and complete five-test suite passed"
 ```
 
 Inspect `.ship-club/garden/proofs/concurrent-retry.json`. Both exit codes must be zero and status must be `proved`. The passing baseline is meaningful because its real output demonstrates two operations.

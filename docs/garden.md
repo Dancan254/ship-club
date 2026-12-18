@@ -53,8 +53,8 @@ After the smallest fix and its normal Ship Club checks, record final behavior:
   --id concurrent-retry \
   --phase final \
   --proof-summary "Concurrent retries must not duplicate an operation" \
-  --command "python3 demo.py fixed" \
-  --summary "One stored operation and statuses 200/201 were observed"
+  --command "python3 -m unittest discover -s tests -v" \
+  --summary "The real HTTP lock-contention regression and complete suite passed"
 ```
 
 The final command's zero exit and the existing baseline produce `proved`. A nonzero exit produces `blocked` and a nonzero Garden exit while preserving the record. Baselines cannot be silently overwritten. Commands run with stdin closed and a configurable timeout; a timeout is reported without inventing an exit code.
@@ -145,7 +145,7 @@ User → Coordinator → available agents
 
 Agents return to the coordinator; they do not enter an unbounded peer chat. The coordinator can resume a specific agent for clarification. Every outcome is recorded under `.ship-club/garden/assemblies/`. Agreements and disagreements remain claims until executable checks resolve them.
 
-The advisory prompt forbids edits and state-changing commands, but custom agent profiles retain their host-configured permissions. Ship Club does not pretend to make an unknown mutating profile read-only. After the round, implementation uses the normal lane and minimum relevant agents with one coherent writer—not a free-for-all worktree merge. Native multi-agent assembly has not yet received a real all-agent host conformance run.
+The advisory prompt forbids edits and state-changing commands, but custom agent profiles retain their host-configured permissions. Ship Club does not pretend to make an unknown mutating profile read-only. After the round, implementation uses the normal lane and minimum relevant agents with one coherent writer—not a free-for-all worktree merge. Controlled all-agent runs passed on Kimi Code 2.10.1 and Claude Code 2.1.352 with schema-valid records and unchanged source hashes; see the [acceptance results](acceptance-results-v0.6.md).
 
 ## Kimi Claw
 

@@ -44,8 +44,8 @@ python3 -m unittest discover -s tests -v
   --id concurrent-retry \
   --phase final \
   --proof-summary "Concurrent retries must not duplicate an operation" \
-  --command "python3 demo.py fixed" \
-  --summary "Fixed mode returned the stored response and retained one operation"
+  --command "python3 -m unittest discover -s tests -v" \
+  --summary "The real HTTP lock-contention regression and complete five-test suite passed"
 ```
 
 Propose the durable prevention:
@@ -58,7 +58,7 @@ Propose the durable prevention:
   --proof concurrent-retry \
   --kind test \
   --artifact tests/test_idempotency.py \
-  --prevention-summary "Real concurrent HTTP requests exercise the original defect"
+  --prevention-summary "Real HTTP lock-contention coverage fails when mutual exclusion is bypassed"
 ```
 
 Review the proposal. Only after you explicitly approve it, add `--approve --approved-by "Your name" --check "python3 -m unittest discover -s tests -v"` to that command together with `--force` to activate the same record. The human name and approval must be real.
@@ -70,4 +70,4 @@ Render and validate the local dashboard:
 python3 "$SHIP_CLUB_ROOT/scripts/validate.py" --garden .ship-club/garden
 ```
 
-Open `.ship-club/garden/wall.html` in a browser. Garden runtime state is ignored by Git. This example proves the demonstrated concurrency case; it does not claim distributed idempotency across processes, durable storage, authentication, or production readiness.
+Open `.ship-club/garden/wall.html` in a browser. Garden runtime state is ignored by Git. Keys have no expiry and are not scoped per client; different-payload reuse deliberately returns the generic HTTP 409 conflict response. This example proves the demonstrated concurrency case; it does not claim distributed idempotency across processes, durable storage, authentication, or production readiness.
