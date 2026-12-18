@@ -12,6 +12,10 @@ SPECIFICATION_SCHEMA_PATH = ROOT / "core/schemas/specification.schema.json"
 EVIDENCE_SCHEMA_PATH = ROOT / "core/schemas/evidence.schema.json"
 RUN_RECORD_SCHEMA_PATH = ROOT / "core/schemas/run-record.schema.json"
 VERIFICATION_SCHEMA_PATH = ROOT / "core/schemas/verification.schema.json"
+VERIFICATION_MAP_SCHEMA_PATH = ROOT / "core/schemas/verification-map.schema.json"
+PROOF_SCHEMA_PATH = ROOT / "core/schemas/proof.schema.json"
+LEARNING_SCHEMA_PATH = ROOT / "core/schemas/learning.schema.json"
+ASSEMBLY_SCHEMA_PATH = ROOT / "core/schemas/assembly.schema.json"
 
 
 class ContractError(ValueError):
@@ -324,6 +328,103 @@ def validate_claude_plugin():
     return len(skill_paths), len(agent_paths), len(command_paths)
 
 
+def validate_claw_skills():
+    skill_paths = sorted((ROOT / "adapters/claw").glob("*/SKILL.md"))
+    if not skill_paths:
+        raise ContractError("Kimi Claw portable skills are missing")
+    for path in skill_paths:
+        metadata = parse_frontmatter(path)
+        for field in ("name", "description"):
+            if not metadata.get(field):
+                raise ContractError(f"{path}: missing {field}")
+        if metadata["name"] != path.parent.name:
+            raise ContractError(f"{path}: skill name must match its directory")
+    return len(skill_paths)
+
+
+def validate_garden_state(garden_dir):
+    garden_dir = garden_dir.resolve()
+    if garden_dir.name != "garden" or garden_dir.parent.name != ".ship-club":
+        raise ContractError("Garden state must be a project's .ship-club/garden directory")
+    project = garden_dir.parent.parent
+    verification_map_path = garden_dir / "verification-map.json"
+    verification_map = load_json(verification_map_path)
+    validate_schema(verification_map, load_json(VERIFICATION_MAP_SCHEMA_PATH))
+    require_unique([item["id"] for item in verification_map["commands"]], "verification command ids")
+    require_unique([item["id"] for item in verification_map["journeys"]], "journey ids")
+
+    proofs = {}
+    proof_schema = load_json(PROOF_SCHEMA_PATH)
+    for path in sorted((garden_dir / "proofs").glob("*.json")):
+        proof = load_json(path)
+        validate_schema(proof, proof_schema)
+        if path.stem != proof["id"]:
+            raise ContractError(f"Proof filename does not match its id: {path}")
+        if proof["status"] == "proved" and (
+            "final" not in proof or proof["final"]["exit_code"] != 0
+        ):
+            raise ContractError(f"Proved runtime record lacks a passing final observation: {path}")
+        if proof["status"] == "baselined" and "final" in proof:
+            raise ContractError(f"Baselined runtime record cannot contain a final observation: {path}")
+        if proof["status"] == "blocked" and (
+            "final" not in proof or proof["final"]["exit_code"] == 0
+        ):
+            raise ContractError(f"Blocked runtime record requires a failing final observation: {path}")
+        proofs[proof["id"]] = proof
+
+    learning_schema = load_json(LEARNING_SCHEMA_PATH)
+    learning_count = 0
+    for path in sorted((garden_dir / "learnings").glob("*.json")):
+        learning = load_json(path)
+        validate_schema(learning, learning_schema)
+        if path.stem != learning["id"]:
+            raise ContractError(f"Learning filename does not match its id: {path}")
+        if learning["status"] == "active":
+            if learning["proof_id"] not in proofs or proofs[learning["proof_id"]]["status"] != "proved":
+                raise ContractError(f"Active learning lacks a proved runtime proof: {path}")
+            if "approval" not in learning:
+                raise ContractError(f"Active learning lacks human approval: {path}")
+            if learning.get("check", {}).get("status") != "passed" or learning["check"].get("exit_code") != 0:
+                raise ContractError(f"Active learning lacks a passing prevention check: {path}")
+            artifact = Path(learning["prevention"]["artifact"])
+            resolved = (project / artifact).resolve()
+            if artifact.is_absolute() or ".." in artifact.parts or project not in resolved.parents or not resolved.is_file():
+                raise ContractError(f"Active learning artifact is not a project file: {path}")
+            if learning["prevention"]["kind"] == "documentation" and not learning["prevention"].get("documentation_reason"):
+                raise ContractError(f"Active documentation learning lacks a reason: {path}")
+        elif "approval" in learning:
+            raise ContractError(f"Proposed learning cannot contain approval: {path}")
+        learning_count += 1
+
+    assembly_schema = load_json(ASSEMBLY_SCHEMA_PATH)
+    assembly_count = 0
+    for path in sorted((garden_dir / "assemblies").glob("*.json")):
+        assembly = load_json(path)
+        validate_schema(assembly, assembly_schema)
+        if path.stem != assembly["id"]:
+            raise ContractError(f"Assembly filename does not match its id: {path}")
+        require_unique([agent["name"] for agent in assembly["agents"]], "assembly agent names")
+        for agent in assembly["agents"]:
+            if agent["status"] in {"completed", "failed"} and not agent.get("summary"):
+                raise ContractError(f"{agent['status']} agent handoff lacks a summary: {path}")
+        unsettled = {"pending", "dispatched"}
+        settled = [agent for agent in assembly["agents"] if agent["status"] not in unsettled]
+        if assembly["status"] == "collecting" and len(settled) == len(assembly["agents"]):
+            raise ContractError(f"Collecting assembly has no unsettled agents: {path}")
+        if assembly["status"] in {"ready", "blocked"} and len(settled) != len(assembly["agents"]):
+            raise ContractError(f"Settled assembly still has pending or dispatched agents: {path}")
+        if assembly["status"] == "ready" and not any(agent["status"] == "completed" for agent in assembly["agents"]):
+            raise ContractError(f"Ready assembly has no completed handoff: {path}")
+        assembly_count += 1
+
+    return {
+        "verification_maps": 1,
+        "proofs": len(proofs),
+        "learnings": learning_count,
+        "assemblies": assembly_count,
+    }
+
+
 def validate_repository():
     specification_schema = load_json(SPECIFICATION_SCHEMA_PATH)
     evidence_schema = load_json(EVIDENCE_SCHEMA_PATH)
@@ -333,6 +434,13 @@ def validate_repository():
     Draft202012Validator.check_schema(evidence_schema)
     Draft202012Validator.check_schema(run_record_schema)
     Draft202012Validator.check_schema(verification_schema)
+    for schema_path in (
+        VERIFICATION_MAP_SCHEMA_PATH,
+        PROOF_SCHEMA_PATH,
+        LEARNING_SCHEMA_PATH,
+        ASSEMBLY_SCHEMA_PATH,
+    ):
+        Draft202012Validator.check_schema(load_json(schema_path))
 
     specification_paths = sorted(ROOT.glob("conformance/cases/*/specs/*.json"))
     specification_paths = [
@@ -380,6 +488,7 @@ def validate_repository():
 
     kimi_counts = validate_plugin()
     claude_counts = validate_claude_plugin()
+    claw_skill_count = validate_claw_skills()
     skill_count, agent_count, command_count = (
         kimi + claude for kimi, claude in zip(kimi_counts, claude_counts)
     )
@@ -390,6 +499,7 @@ def validate_repository():
         "skills": skill_count,
         "agents": agent_count,
         "commands": command_count,
+        "claw_skills": claw_skill_count,
     }
 
 
@@ -397,10 +507,18 @@ def main():
     parser = argparse.ArgumentParser(description="Validate Ship Club contracts and adapter structure")
     parser.add_argument("--spec", type=Path, help="Validate one specification and its evidence")
     parser.add_argument("--evidence", type=Path, help="Evidence paired with --spec")
+    parser.add_argument("--garden", type=Path, help="Validate a project's .ship-club/garden state")
     args = parser.parse_args()
 
     if args.evidence and not args.spec:
         parser.error("--evidence requires --spec")
+    if args.garden and (args.spec or args.evidence):
+        parser.error("--garden cannot be combined with --spec or --evidence")
+
+    if args.garden:
+        counts = validate_garden_state(args.garden)
+        print("Garden validation passed: " + ", ".join(f"{key}={value}" for key, value in counts.items()))
+        return
 
     if args.spec:
         specification = load_json(args.spec)

@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Dancan254/ship-club/blob/main/core/schemas/proof.schema.json",
+  "title": "Ship Club runtime proof",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "id", "summary", "created_at", "updated_at", "status", "baseline"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "id": {"$ref": "#/$defs/identifier"},
+    "summary": {"$ref": "#/$defs/nonEmptyString"},
+    "journey": {"$ref": "#/$defs/identifier"},
+    "created_at": {"type": "string", "format": "date-time"},
+    "updated_at": {"type": "string", "format": "date-time"},
+    "status": {"enum": ["baselined", "proved", "blocked"]},
+    "baseline": {"$ref": "#/$defs/observation"},
+    "final": {"$ref": "#/$defs/observation"}
+  },
+  "$defs": {
+    "identifier": {"type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"},
+    "nonEmptyString": {"type": "string", "minLength": 1, "pattern": "\\S"},
+    "observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["command", "summary", "status", "exit_code", "duration_seconds", "observed_at"],
+      "properties": {
+        "command": {"$ref": "#/$defs/nonEmptyString"},
+        "summary": {"$ref": "#/$defs/nonEmptyString"},
+        "status": {"enum": ["passed", "failed"]},
+        "exit_code": {"type": "integer"},
+        "duration_seconds": {"type": "number", "minimum": 0},
+        "observed_at": {"type": "string", "format": "date-time"}
+      }
+    }
+  }
+}

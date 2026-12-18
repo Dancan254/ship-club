@@ -1,6 +1,6 @@
 # Proportional delivery
 
-> **v0.4.0 delivery model.** The implementation lives in `core/lifecycle.md` and the Kimi adapter. The validation section distinguishes completed dogfood evidence from remaining support limitations.
+> **v0.4.0 delivery model.** The implementation lives in `core/lifecycle.md` and the native Kimi and Claude adapters. The validation section distinguishes completed dogfood evidence from remaining support limitations.
 
 ## The problem
 

@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Dancan254/ship-club/blob/main/core/schemas/learning.schema.json",
+  "title": "Ship Club reviewed learning",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "id", "lesson", "correction", "proof_id", "prevention", "occurrences", "status", "created_at", "updated_at"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "id": {"$ref": "#/$defs/identifier"},
+    "lesson": {"$ref": "#/$defs/nonEmptyString"},
+    "correction": {"$ref": "#/$defs/nonEmptyString"},
+    "proof_id": {"$ref": "#/$defs/identifier"},
+    "prevention": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "artifact", "summary"],
+      "properties": {
+        "kind": {"enum": ["architecture_constraint", "type", "schema", "lint", "test", "ci", "runtime_assertion", "documentation"]},
+        "artifact": {"$ref": "#/$defs/nonEmptyString"},
+        "summary": {"$ref": "#/$defs/nonEmptyString"},
+        "documentation_reason": {"$ref": "#/$defs/nonEmptyString"}
+      }
+    },
+    "occurrences": {"type": "integer", "minimum": 1},
+    "status": {"enum": ["proposed", "active"]},
+    "check": {"$ref": "#/$defs/check"},
+    "approval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["approved_by", "approved_at"],
+      "properties": {
+        "approved_by": {"$ref": "#/$defs/nonEmptyString"},
+        "approved_at": {"type": "string", "format": "date-time"}
+      }
+    },
+    "created_at": {"type": "string", "format": "date-time"},
+    "updated_at": {"type": "string", "format": "date-time"}
+  },
+  "$defs": {
+    "identifier": {"type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"},
+    "nonEmptyString": {"type": "string", "minLength": 1, "pattern": "\\S"},
+    "check": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["command", "status", "exit_code", "duration_seconds", "observed_at", "summary"],
+      "properties": {
+        "command": {"$ref": "#/$defs/nonEmptyString"},
+        "status": {"enum": ["passed", "failed"]},
+        "exit_code": {"type": "integer"},
+        "duration_seconds": {"type": "number", "minimum": 0},
+        "observed_at": {"type": "string", "format": "date-time"},
+        "summary": {"$ref": "#/$defs/nonEmptyString"}
+      }
+    }
+  }
+}

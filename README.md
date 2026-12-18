@@ -28,11 +28,12 @@ Ship Club coordinates delivery; it does not replace tests, CI, code review, or h
 
 ## Status
 
-**v0.4.1 is the current release.** The development branch adds the Claude Code 0.5.0 adapter. Ship Club is an evidence-first delivery toolkit, not a production-ready software factory.
+**v0.4.1 is the current release.** The development branch adds the 0.6.0 Kimi and Claude adapters with Garden runtime proof, reviewed learning, a static Garden Wall, and coordinator-mediated agent assembly. Ship Club is an evidence-first delivery toolkit, not a production-ready software factory.
 
 | Proven | Not yet proven |
 | --- | --- |
-| 43 contract, adapter, and CI-verification tests plus structural validation | Production use and production deployment |
+| 56 contract, adapter, Garden, and CI-verification tests plus structural validation | Production use and production deployment |
+| Real before/after Garden CLI proof and a real concurrent HTTP idempotency example | A real all-agent native assembly and Kimi Claw sync/invocation |
 | Real Kimi Quick, specification-intake, Standard, and shared bug-fix/brownfield/greenfield runs | A complete high-risk Strict implementation and production rollout |
 | Quick installed-command delivery in 101 seconds without formal artifacts | Adapters beyond Kimi Code and Claude Code |
 | Real Claude walking-skeleton, bug-fix, brownfield, and greenfield runs plus installed-command intake | External adoption and broader workloads |
@@ -103,12 +104,15 @@ Read the [proportional delivery contract](docs/proportional-delivery.md) or insp
 core/                    Portable lifecycle, quality gates, and JSON Schemas
 adapters/kimi/           Native Kimi skills, commands, and reviewer
 adapters/claude/         Native Claude plugin, skills, commands, and reviewer
+adapters/claw/           Portable Garden Skill and Kimi Claw setup guide
 .claude-plugin/          Claude plugin and marketplace manifests
+garden                   Local proof, learning, and static Garden Wall CLI
 conformance/cases/       Intentionally incomplete adapter fixtures
 scripts/                 Validation and real Kimi/Claude conformance runners
 tests/                   Ship Club's own contract tests
 examples/task-api/       Dependency-free Python greenfield HTTP example
 examples/task-api-java/  Spring Boot, PostgreSQL, and Testcontainers reference
+examples/idempotency-api/ Real concurrent HTTP retry reproduction and Garden demo
 kimi.plugin.json         Kimi plugin manifest
 ```
 
@@ -208,6 +212,48 @@ Then specify or deliver:
 
 For a bounded fix, `/ship-club:ship Use Quick. Fix ...` returns **Tested** without formal artifacts. Standard and Strict use the native `ship-club:reviewer` read-only subagent. See the [Claude adapter guide](adapters/claude/README.md) for validation, upgrade, removal, security, and limitations.
 
+## Garden: prove, prevent, remember
+
+Garden turns a correction into **verified behavior plus a durable guardrail**, without requiring formal artifacts for every Quick task:
+
+```text
+Reproduce → Change → Prove → Prevent → Remember
+```
+
+Run the complete local concurrency example:
+
+```bash
+cd examples/idempotency-api
+python3 demo.py broken  # two operations from concurrent retries
+python3 demo.py fixed   # one operation; HTTP statuses 200 and 201
+python3 -m unittest discover -s tests -v
+```
+
+From any target repository, initialize a verification map and record real before/after commands:
+
+```bash
+/path/to/ship-club/garden init .
+/path/to/ship-club/garden journey . \
+  --id retry-operation --description "Concurrent retries create one operation"
+/path/to/ship-club/garden prove . --id concurrent-retry --phase baseline \
+  --proof-summary "Retries must not duplicate work" --journey retry-operation \
+  --command "python3 demo.py broken" --summary "Two operations observed"
+# Make and test the smallest fix, then use --phase final with the final real command.
+```
+
+`garden learn` proposes a durable constraint. Activation requires specific human approval, a proved runtime record, a project-local artifact, and a passing prevention check. `garden wall` generates a local static HTML view of proof, failures, agent handoffs, approvals, and guardrails. See the [Garden guide](docs/garden.md) for complete commands and validation, or follow the [v0.6 acceptance checklist](docs/acceptance-v0.6.md).
+
+Native agent assembly is explicit:
+
+```text
+/ship-club-kimi:assemble Assess this concurrency fix
+/ship-club:assemble Assess this concurrency fix
+```
+
+The coordinator addresses every delegatable agent exposed by that host when no names are supplied, records actual handoffs, and synthesizes disagreements without treating consensus as proof. Implementation returns to the normal lane with one coherent writer. A real all-agent host run remains an acceptance step.
+
+For Kimi Claw, sync the [portable Garden Skill](adapters/claw/README.md) from Kimi Agent mode. Claw support is Skill-based; native Ship Club plugin commands and `assemble` are not claimed there.
+
 ## Bring your own skills
 
 Ship Club uses Kimi's native skill catalog and selects the minimum relevant skills for the current slice. Existing skills need no Ship Club wrapper or return API.
@@ -302,7 +348,9 @@ See the [conformance guide](conformance/README.md) for the scenario matrix and m
 | Portable evidence contract | Walking skeleton |
 | CI verification contract | Passing artifacts and attestations verified on PR #12; failed-artifact upload and unsigned failure behavior verified on unmerged PR #13 |
 | Kimi Code skills and reviewer | Quick, Standard, specification intake, escalation, shared conformance, and interactive lifecycle evidence; production use pending |
-| Claude Code skills and reviewer | Native plugin 0.5.0; four shared Standard runs, real reviewer-subagent checks, and persistent installation/command intake; production use pending |
+| Claude Code skills and reviewer | Native plugin 0.6.0; four shared Standard runs, real reviewer-subagent checks, and persistent installation/command intake from 0.5.0; Garden and assembly added in development and production use pending |
+| Garden CLI and Wall | Real before/after command records, approval-gated learning, schema validation, and static local HTML verified; hosted service not included |
+| Kimi Claw | Portable Garden Skill only; actual Skill sync/invocation pending and no native plugin or assemble support claimed |
 | Other coding agents | Portable core only; no native support claimed beyond Kimi Code and Claude Code |
 | Parallel Tower missions | Not part of the current workflow |
 | Hosted UI or control plane | Not planned until the workflow proves a need |
@@ -329,6 +377,10 @@ See the [conformance guide](conformance/README.md) for the scenario matrix and m
 - [x] Add specification intake and CI verification artifacts with signed provenance support.
 - [x] Add shared bug-fix, brownfield, and greenfield conformance scenarios with common run records.
 - [x] Add one second native agent adapter and pass the shared suite: Claude Code 0.5.0, with four final Verified runs and installation acceptance.
+- [x] Add executable Garden before/after proof, human-approved prevention records, schema validation, and a static local Garden Wall.
+- [x] Add explicit coordinator-mediated `assemble` workflows for all host-exposed native agents, with recorded handoffs and no consensus-as-evidence shortcut.
+- [x] Add a real concurrent HTTP idempotency example and portable Kimi Claw Garden Skill.
+- [ ] Exercise a real all-agent native assembly and Kimi Claw Skill sync/invocation during host acceptance.
 - [x] Decide whether measurements justify parallel delivery: deferred because no measured bottleneck justifies its coordination cost.
 - [ ] Reconsider optional parallel work only if future sequential measurements demonstrate a suitable bottleneck.
 

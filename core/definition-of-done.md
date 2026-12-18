@@ -8,6 +8,7 @@ A change is done only when the rules for its selected lane and every applicable 
 - Focused checks pass on the final deliverable; Standard and Strict also pass the relevant broader suite.
 - The changed behavior has been exercised through its real interface where practical: API, browser, CLI, consumer, or job.
 - Bug fixes include regression coverage that exercises the original failure.
+- Garden proof, when requested, preserves the real baseline and final observations; learning activation has specific human approval and a passing prevention check.
 - No test, coverage rule, lint rule, security check, or CI trigger was weakened to obtain a passing result.
 - The final diff contains no unrelated cleanup, speculative abstraction, generated artifact, secret, or unnecessary dependency.
 - Existing project conventions and reusable implementations were considered before new ones were introduced.

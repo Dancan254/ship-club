@@ -35,11 +35,18 @@ jobs:
         run: |
           python -m unittest discover -s tests -v
           python tests/smoke.py
+      - id: garden-example
+        name: Test the Garden idempotency example
+        working-directory: examples/idempotency-api
+        run: |
+          python -m unittest discover -s tests -v
+          python demo.py broken
+          python demo.py fixed
       - name: Write CI verification artifact
         if: always()
         env:
           CHECKS_JSON: >-
-            [{"command":"python -m unittest discover -s tests -v","outcome":"${{ steps.contract-tests.outcome }}"},{"command":"python scripts/validate.py","outcome":"${{ steps.contract-validation.outcome }}"},{"command":"bash -n scripts/kimi-conformance.sh","outcome":"${{ steps.runner-syntax.outcome }}"},{"command":"cd examples/task-api && python -m unittest discover -s tests -v && python tests/smoke.py","outcome":"${{ steps.python-example.outcome }}"}]
+            [{"command":"python -m unittest discover -s tests -v","outcome":"${{ steps.contract-tests.outcome }}"},{"command":"python scripts/validate.py","outcome":"${{ steps.contract-validation.outcome }}"},{"command":"bash -n scripts/kimi-conformance.sh","outcome":"${{ steps.runner-syntax.outcome }}"},{"command":"cd examples/task-api && python -m unittest discover -s tests -v && python tests/smoke.py","outcome":"${{ steps.python-example.outcome }}"},{"command":"cd examples/idempotency-api && python -m unittest discover -s tests -v && python demo.py broken && python demo.py fixed","outcome":"${{ steps.garden-example.outcome }}"}]
         run: python scripts/write_verification.py
       - name: Upload CI verification artifact
         if: always()
