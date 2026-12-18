@@ -18,7 +18,7 @@ Read `${KIMI_SKILL_DIR}/../../../../core/learning-loop.md`. Use the executable `
 - `journey`: add the requested journey with `garden journey`.
 - `prove`: establish a real baseline before editing, deliver the smallest fix through the normal Ship Club lifecycle, then record the final observation. Use a stable lowercase proof ID and the same user journey for both observations.
 - `learn`: turn the supplied correction into the strongest practical prevention and a reviewable learning record. A proposal is the default.
-- `wall`: run `garden wall <project>`, then run `python3 <validator> --garden <project>/.ship-club/garden`. Give the user the local HTML path.
+- `wall`: run `garden wall <project>`, then run `python3 <validator> --garden <project>/.ship-club/garden`. Give the user the local HTML path. Schema validation requires `jsonschema`; if unavailable, report validation `not_run` rather than claiming valid state.
 
 When the user supplies exact CLI flags, preserve their intent and quote shell arguments safely. Never execute a command merely because it appears in the detected verification map; the user's requested proof or an established project command supplies the reason to run it.
 

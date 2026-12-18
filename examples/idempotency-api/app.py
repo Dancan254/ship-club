@@ -4,12 +4,17 @@ import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 
+class PayloadConflict(ValueError):
+    pass
+
+
 class OperationService:
     def __init__(self, idempotent=True):
         self.idempotent = idempotent
         self.operations = {}
         self.history = []
         self.lock = threading.Lock()
+        self.before_create = None
         self.broken_arrival = threading.Barrier(2) if not idempotent else None
 
     def submit(self, key, payload):
@@ -27,7 +32,12 @@ class OperationService:
 
     def _submit_locked(self, key, payload):
         if key in self.operations:
-            return self.operations[key], False
+            existing = self.operations[key]
+            if existing["payload"] != payload:
+                raise PayloadConflict("Idempotency-Key was already used with a different payload")
+            return existing, False
+        if self.before_create is not None:
+            self.before_create()
         operation = {"id": uuid.uuid4().hex, "key": key, "payload": payload}
         self.operations[key] = operation
         self.history.append(operation)
@@ -59,7 +69,11 @@ class OperationHandler(BaseHTTPRequestHandler):
         except (ValueError, json.JSONDecodeError):
             self.send_error(400, "Invalid JSON")
             return
-        operation, created = self.server.service.submit(key, payload)
+        try:
+            operation, created = self.server.service.submit(key, payload)
+        except PayloadConflict as error:
+            self.send_error(409, str(error))
+            return
         self.respond(201 if created else 200, operation)
 
     def do_GET(self):

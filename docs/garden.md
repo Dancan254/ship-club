@@ -10,7 +10,7 @@ It does not replace the proportional lifecycle. Quick remains lightweight; use G
 
 ## Install and prerequisites
 
-The `garden` executable is included in the Ship Club checkout and requires Python 3 with no additional runtime package. Repository schema validation additionally uses the existing `jsonschema` development dependency. Kimi and Claude plugin commands load the same executable from their installed package.
+The `garden` executable is included in the Ship Club checkout and requires Python 3 with no additional CLI runtime package. Garden and assembly schema validation additionally requires `jsonschema`, as do Ship Club's repository tests. Kimi and Claude plugin commands load the same executable and validator from their installed package; if `jsonschema` is unavailable, validation must be reported `not_run`.
 
 ## 1. Map verification
 
@@ -149,9 +149,9 @@ The advisory prompt forbids edits and state-changing commands, but custom agent 
 
 ## Kimi Claw
 
-The portable Skill is `adapters/claw/ship-club-garden/SKILL.md`. Add it as a custom Skill in Kimi Agent mode on the web, then sync it through Kimi Claw's Skills panel. Invoke it with `/ship-club-garden` or a natural-language proof request. See the [Claw setup guide](../adapters/claw/README.md).
+The portable Skill is `adapters/claw/ship-club-garden/SKILL.md`. Add it as a custom Skill in Kimi Agent mode on the web, then sync it through a supported Kimi-hosted Claw web or mobile Skills panel. Invoke it there with `/ship-club-garden` or a natural-language proof request. See the [Claw setup guide](../adapters/claw/README.md).
 
-Official documentation supports custom Skill sync and invocation in Kimi Claw. It does not establish support for Kimi Code plugin commands or arbitrary custom subagent catalogs, so Ship Club advertises **portable Garden Skill support**, not native `assemble` support, for Claw. Actual Claw sync and invocation remain host-acceptance steps.
+Official documentation supports custom Skill sync and invocation on those Claw surfaces, but says Skill entry points are unavailable in third-party OpenClaw, local Claw, and desktop Claw. Ship Club does not claim support for those variants. It also does not establish support for Kimi Code plugin commands or arbitrary custom subagent catalogs, so Ship Club advertises **portable Garden Skill support**, not native `assemble` support, for Claw. Actual Claw sync and invocation remain host-acceptance steps.
 
 References: [Use Skills in Agent Mode](https://www.kimi.com/en/help/plugins-and-skills/use-skills-in-agent) and [Use Skills in Kimi Claw](https://www.kimi.com/en/help/plugins-and-skills/use-skills-in-claw).
 

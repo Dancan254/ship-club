@@ -19,7 +19,7 @@ The manifest and component layout follow the [official Claude Code plugin docume
 
 ## Install the plugin
 
-Prerequisites: Git, Python 3, and Claude Code installed and authenticated. The conformance evidence for this adapter uses Claude Code 2.1.346. Python and `jsonschema` are needed only for Ship Club's own validation and tests.
+Prerequisites: Git, Python 3, and Claude Code installed and authenticated. The conformance evidence for this adapter uses Claude Code 2.1.346. `jsonschema` is required for Garden/assembly schema validation and Ship Club's own validation and tests; the Garden CLI itself uses only the Python standard library.
 
 From Claude Code, install from the Ship Club marketplace:
 

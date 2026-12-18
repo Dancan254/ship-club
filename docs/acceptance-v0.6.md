@@ -1,6 +1,20 @@
 # Ship Club v0.6 Garden acceptance guide
 
-Use this guide against a local development checkout. It supplements the [v0.4 lifecycle acceptance](acceptance.md); it does not replace the Standard, Strict, Java, or shared adapter checks.
+Use this guide against the exact v0.6 release candidate. Record the candidate SHA, host versions, observations, and limitations; do not edit evidence to match an expected result.
+
+Prerequisites are Git, Python 3 with `jsonschema`, and authenticated Kimi Code and Claude Code installations for native acceptance. Java 25 and Docker are required only for the reusable Java reference checks.
+
+```bash
+git clone https://github.com/Dancan254/ship-club.git ship-club-v0.6-acceptance
+cd ship-club-v0.6-acceptance
+git checkout <exact-v0.6-release-candidate-sha>
+git rev-parse HEAD
+python3 -m venv .venv
+. .venv/bin/activate
+python3 -m pip install -r requirements-dev.txt
+```
+
+Confirm the printed SHA is the reviewed candidate and use this checkout's absolute path for every local plugin installation below. For the original Quick, Standard, Strict, Java, and shared adapter scenarios, reuse only the delivery sections of the [v0.4 lifecycle acceptance](acceptance.md); do **not** follow its v0.4.1 clone or release-installation instructions. This guide does not replace those lifecycle gates.
 
 ## 1. Verify the complete local deliverable
 
@@ -105,19 +119,19 @@ Restart or reload Claude Code as prompted. Confirm `/ship-club:garden` and `/shi
 
 This consumes model quota because every available agent has an independent context. Review your installed custom agents before proceeding; their configured tool permissions remain in force.
 
-From a disposable repository, invoke:
+From separate disposable repository copies, run **both** no-names all-agent commands and record each host version. First Kimi Code:
 
 ```text
 /ship-club-kimi:assemble Assess the idempotency demonstration. Advisory round only; do not implement.
 ```
 
-or:
+Then Claude Code:
 
 ```text
 /ship-club:assemble Assess the idempotency demonstration. Advisory round only; do not implement.
 ```
 
-Confirm that:
+For **each host separately**, confirm that:
 
 - the roster matches the agents actually exposed by that host, including the Ship Club reviewer;
 - every real dispatch returns to the coordinator and unavailable agents are not reported as successful;
@@ -126,12 +140,23 @@ Confirm that:
 - no implementation, commit, publishing, or deployment occurs during the advisory-only request;
 - `garden wall` and Garden schema validation include the settled assembly.
 
-Naming two or three agents first is a useful lower-cost smoke test. The no-names all-agent behavior still needs its own explicit run.
+Selected-agent and unavailable-agent cases are useful additional checks, but they cannot replace the required no-names run on both hosts.
 
 ## 5. Exercise Kimi Claw
 
-Follow `adapters/claw/README.md` using the official Kimi web Agent and Claw Skills interfaces. Sync `ship-club-garden`, invoke it against a disposable copy of the idempotency example, and confirm honest baseline/final reporting.
+Follow `adapters/claw/README.md` using the official Kimi web Agent and a supported **Kimi-hosted Claw web or mobile** interface. Record the exact surface and product version. Sync `ship-club-garden`, invoke it against a disposable copy of the idempotency example, and confirm honest baseline/final reporting.
 
-If Claw has the Ship Club checkout, also verify the CLI records and Garden Wall. If it does not, the Skill must not claim those files exist. Do not expect `/ship-club-kimi:*` plugin commands or native all-agent assembly in Claw; those are not part of the portable Skill support claim.
+The official documentation says Skill entry points are unavailable in third-party OpenClaw, local Claw, and desktop Claw; this acceptance does not cover those variants. If the supported Claw has the Ship Club checkout, also verify the CLI records and Garden Wall. If it does not, the Skill must not claim those files exist. Do not expect `/ship-club-kimi:*` plugin commands or native all-agent assembly in Claw; those are not part of the portable Skill support claim.
+
+## 6. Verify the exact candidate's CI artifacts
+
+After the final candidate commit has completed CI, identify its runs and download the contracts and Java reports:
+
+```bash
+candidate_sha="$(git rev-parse HEAD)"
+gh run list --commit "$candidate_sha" --repo Dancan254/ship-club
+```
+
+Follow [the verification guide](verification.md) to download both reports for the selected run, confirm their `commit_sha` and run links, and verify their signed attestations when the run has signing permission. On a pull-request merge commit, inspect its parents and confirm one is the exact reviewed candidate. A checklist, local test run, or agent assertion cannot substitute for this remote evidence.
 
 Record actual host versions, observations, limitations, and costs separately. Do not convert this checklist into passing evidence without performing the steps.

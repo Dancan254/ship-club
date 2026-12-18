@@ -406,6 +406,7 @@ class ContractTest(unittest.TestCase):
             "export PYTHONDONTWRITEBYTECODE=1",
             "--plugin-dir \"$package_dir\"",
             "cp -R \"$ROOT/core\" \"$package_dir/core\"",
+            "cp \"$ROOT/garden\" \"$package_dir/garden\"",
             "/ship-club:ship specs/$spec_id.json",
             "ship-club:reviewer",
             "subagent_stats",

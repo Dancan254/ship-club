@@ -41,6 +41,13 @@ def validate_schema(instance, schema):
         raise ContractError("\n".join(messages))
 
 
+def validate_observation(observation, description):
+    if observation["status"] == "passed" and observation["exit_code"] != 0:
+        raise ContractError(f"Passed {description} lacks exit_code 0")
+    if observation["status"] == "failed" and observation["exit_code"] == 0:
+        raise ContractError(f"Failed {description} cannot have exit_code 0")
+
+
 def require_unique(items, description):
     if len(items) != len(set(items)):
         raise ContractError(f"Duplicate {description}")
@@ -214,7 +221,7 @@ def validate_relative_directory(root, value, field):
 
 def validate_skill_resources(path):
     text = path.read_text(encoding="utf-8")
-    for match in re.finditer(r"\$\{KIMI_SKILL_DIR\}/([^`\s]+)", text):
+    for match in re.finditer(r"\$\{KIMI_SKILL_DIR\}/([^`\s\"']+)", text):
         resource = (path.parent / match.group(1)).resolve()
         if ROOT not in resource.parents or not resource.is_file():
             raise ContractError(f"{path}: unresolved skill resource {match.group(1)}")
@@ -268,7 +275,7 @@ def validate_plugin():
 def validate_claude_resources(path):
     plugin_root = ROOT
     text = path.read_text(encoding="utf-8")
-    for match in re.finditer(r"\$\{CLAUDE_PLUGIN_ROOT\}/([^`\s]+)", text):
+    for match in re.finditer(r"\$\{CLAUDE_PLUGIN_ROOT\}/([^`\s\"']+)", text):
         resource = (plugin_root / match.group(1)).resolve()
         if ROOT not in resource.parents or not resource.is_file():
             raise ContractError(f"{path}: unresolved Claude plugin resource {match.group(1)}")
@@ -360,6 +367,9 @@ def validate_garden_state(garden_dir):
         validate_schema(proof, proof_schema)
         if path.stem != proof["id"]:
             raise ContractError(f"Proof filename does not match its id: {path}")
+        validate_observation(proof["baseline"], f"baseline observation: {path}")
+        if "final" in proof:
+            validate_observation(proof["final"], f"final observation: {path}")
         if proof["status"] == "proved" and (
             "final" not in proof or proof["final"]["exit_code"] != 0
         ):
@@ -372,6 +382,14 @@ def validate_garden_state(garden_dir):
             raise ContractError(f"Blocked runtime record requires a failing final observation: {path}")
         proofs[proof["id"]] = proof
 
+    journey_ids = {item["id"] for item in verification_map["journeys"]}
+    for proof in proofs.values():
+        if "journey" in proof and proof["journey"] not in journey_ids:
+            raise ContractError(f"Proof references an unknown journey: {proof['id']}")
+    for journey in verification_map["journeys"]:
+        if "proof_id" in journey and journey["proof_id"] not in proofs:
+            raise ContractError(f"Journey references an unknown proof: {journey['id']}")
+
     learning_schema = load_json(LEARNING_SCHEMA_PATH)
     learning_count = 0
     for path in sorted((garden_dir / "learnings").glob("*.json")):
@@ -379,6 +397,8 @@ def validate_garden_state(garden_dir):
         validate_schema(learning, learning_schema)
         if path.stem != learning["id"]:
             raise ContractError(f"Learning filename does not match its id: {path}")
+        if "check" in learning:
+            validate_observation(learning["check"], f"learning check: {path}")
         if learning["status"] == "active":
             if learning["proof_id"] not in proofs or proofs[learning["proof_id"]]["status"] != "proved":
                 raise ContractError(f"Active learning lacks a proved runtime proof: {path}")

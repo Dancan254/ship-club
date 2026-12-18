@@ -23,36 +23,61 @@ def running_server(idempotent):
 def exercise(mode):
     with running_server(idempotent=mode == "fixed") as (server, base_url):
         start = threading.Barrier(2)
-        statuses = []
-        status_lock = threading.Lock()
+        responses = []
+        worker_errors = []
+        response_lock = threading.Lock()
 
         def retry():
-            request = urllib.request.Request(
-                f"{base_url}/operations",
-                data=json.dumps({"task": "charge-once"}).encode("utf-8"),
-                headers={"Content-Type": "application/json", "Idempotency-Key": "retry-42"},
-                method="POST",
-            )
-            start.wait(timeout=5)
-            with urllib.request.urlopen(request, timeout=5) as response:
-                status = response.status
-                json.load(response)
-            with status_lock:
-                statuses.append(status)
+            try:
+                request = urllib.request.Request(
+                    f"{base_url}/operations",
+                    data=json.dumps({"task": "charge-once"}).encode("utf-8"),
+                    headers={"Content-Type": "application/json", "Idempotency-Key": "retry-42"},
+                    method="POST",
+                )
+                start.wait(timeout=5)
+                with urllib.request.urlopen(request, timeout=5) as response:
+                    status = response.status
+                    operation = json.load(response)
+                with response_lock:
+                    responses.append((status, operation["id"]))
+            except Exception as error:
+                with response_lock:
+                    worker_errors.append(error)
 
         threads = [threading.Thread(target=retry) for _ in range(2)]
         for thread in threads:
             thread.start()
+        timed_out = False
         for thread in threads:
             thread.join(timeout=10)
-            if thread.is_alive():
-                raise RuntimeError("Concurrent retry did not finish")
+            timed_out = timed_out or thread.is_alive()
+        if timed_out:
+            raise RuntimeError("Concurrent retry did not finish")
+        if worker_errors:
+            raise worker_errors[0]
+        if len(responses) != 2:
+            raise AssertionError(f"Expected 2 completed responses, observed {len(responses)}")
+
+        statuses = sorted(status for status, _ in responses)
+        expected_statuses = [200, 201] if mode == "fixed" else [201, 201]
+        if statuses != expected_statuses:
+            raise AssertionError(f"Expected statuses {expected_statuses}, observed {statuses}")
+
+        operation_ids = [operation_id for _, operation_id in responses]
+        if any(not operation_id for operation_id in operation_ids):
+            raise AssertionError("Every response must contain an operation ID")
+        expected_id_count = 1 if mode == "fixed" else 2
+        if len(set(operation_ids)) != expected_id_count:
+            raise AssertionError(
+                f"Expected {expected_id_count} distinct operation ID(s), observed {operation_ids}"
+            )
 
         with urllib.request.urlopen(f"{base_url}/operations", timeout=5) as response:
             operations = json.load(response)
         result = {
             "mode": mode,
-            "statuses": sorted(statuses),
+            "statuses": statuses,
             "operation_count": len(operations),
             "idempotent": len(operations) == 1,
         }

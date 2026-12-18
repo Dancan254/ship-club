@@ -1,7 +1,11 @@
 import json
+import os
+import shlex
+import signal
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
@@ -80,6 +84,31 @@ class GardenTest(unittest.TestCase):
             "The final concurrency check passed.",
         )
 
+    def activation_arguments(self, proof="retry-proof"):
+        return (
+            "learn",
+            str(self.project),
+            "--id",
+            "idempotent-retry",
+            "--lesson",
+            "Retries need an idempotency constraint.",
+            "--correction",
+            "Serialize duplicate keys and return the stored response.",
+            "--proof",
+            proof,
+            "--kind",
+            "test",
+            "--artifact",
+            "tests/test_guardrail.py",
+            "--prevention-summary",
+            "The regression suite exercises concurrent retries.",
+            "--check",
+            "true",
+            "--approve",
+            "--approved-by",
+            "Test Human",
+        )
+
     def test_init_detects_but_does_not_execute_commands(self):
         result = self.garden("init", str(self.project))
         verification_map = json.loads(
@@ -137,6 +166,74 @@ class GardenTest(unittest.TestCase):
         self.assertEqual(proof["final"]["exit_code"], 7)
         validate.validate_garden_state(self.project / ".ship-club/garden")
 
+    @unittest.skipUnless(os.name == "posix", "process-group regression test requires POSIX")
+    def test_timeout_kills_descendants_before_they_can_write_again(self):
+        self.garden("init", str(self.project))
+        marker = self.project / "writer.log"
+        pid_file = self.project / "writer.pids"
+        writer = (
+            "import signal, sys, time\n"
+            "signal.signal(signal.SIGTERM, signal.SIG_IGN)\n"
+            "end = time.monotonic() + 30\n"
+            "while time.monotonic() < end:\n"
+            "    with open(sys.argv[1], 'a', encoding='utf-8') as handle:\n"
+            "        handle.write('tick\\n')\n"
+            "    time.sleep(0.05)\n"
+        )
+        parent = (
+            "import os, subprocess, sys, time\n"
+            f"pid_path = {str(pid_file)!r}\n"
+            f"writer = {writer!r}\n"
+            f"marker = {str(marker)!r}\n"
+            "with open(pid_path, 'w', encoding='utf-8') as handle:\n"
+            "    handle.write(str(os.getpid()) + '\\n')\n"
+            "child = subprocess.Popen([sys.executable, '-c', writer, marker], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)\n"
+            "with open(pid_path, 'a', encoding='utf-8') as handle:\n"
+            "    handle.write(str(child.pid) + '\\n')\n"
+            "time.sleep(30)\n"
+        )
+        command = f"{shlex.quote(sys.executable)} -c {shlex.quote(parent)}"
+        pids = []
+        try:
+            result = self.garden(
+                "prove",
+                str(self.project),
+                "--id",
+                "timeout-proof",
+                "--phase",
+                "baseline",
+                "--proof-summary",
+                "A timeout must stop the complete command tree.",
+                "--command",
+                command,
+                "--summary",
+                "No observation should be recorded.",
+                "--timeout",
+                "1",
+                expected=1,
+            )
+            self.assertIn("Command exceeded 1 seconds", result.stderr)
+            deadline = time.monotonic() + 2
+            while time.monotonic() < deadline:
+                if pid_file.exists() and len(pid_file.read_text(encoding="utf-8").splitlines()) == 2:
+                    break
+                time.sleep(0.02)
+            pids = [int(value) for value in pid_file.read_text(encoding="utf-8").splitlines()]
+            self.assertEqual(len(pids), 2)
+            before = marker.read_bytes() if marker.exists() else b""
+            time.sleep(0.4)
+            after = marker.read_bytes() if marker.exists() else b""
+            self.assertEqual(after, before, "a descendant continued writing after the timeout")
+            self.assertFalse((self.project / ".ship-club/garden/proofs/timeout-proof.json").exists())
+        finally:
+            if not pids and pid_file.exists():
+                pids = [int(value) for value in pid_file.read_text(encoding="utf-8").splitlines()]
+            for pid in pids:
+                try:
+                    os.kill(pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+
     def test_baseline_cannot_be_silently_replaced(self):
         self.initialize()
         self.baseline()
@@ -155,6 +252,126 @@ class GardenTest(unittest.TestCase):
             "Replacement must not happen.",
             expected=1,
         )
+
+    def test_concurrent_baselines_cannot_replace_each_other(self):
+        self.initialize()
+        command = [
+            sys.executable,
+            str(ROOT / "garden"),
+            "prove",
+            str(self.project),
+            "--id",
+            "retry-proof",
+            "--phase",
+            "baseline",
+            "--proof-summary",
+            "Concurrent retries must not duplicate an operation.",
+            "--journey",
+            "retry-operation",
+            "--command",
+            "python3 -c \"import time; time.sleep(0.3)\"",
+        ]
+        processes = [
+            subprocess.Popen(
+                [*command, "--summary", summary],
+                cwd=self.project,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT,
+                text=True,
+            )
+            for summary in ("First baseline.", "Second baseline.")
+        ]
+        results = [process.communicate(timeout=30)[0] for process in processes]
+        returncodes = [process.returncode for process in processes]
+        self.assertEqual(sorted(returncodes), [0, 1], "\n".join(results))
+        proof = json.loads(
+            (self.project / ".ship-club/garden/proofs/retry-proof.json").read_text(encoding="utf-8")
+        )
+        self.assertIn(proof["baseline"]["summary"], {"First baseline.", "Second baseline."})
+        self.assertEqual(proof["status"], "baselined")
+        validate.validate_garden_state(self.project / ".ship-club/garden")
+
+    def test_concurrent_journey_additions_are_not_lost(self):
+        self.garden("init", str(self.project))
+        processes = [
+            subprocess.Popen(
+                [
+                    sys.executable,
+                    str(ROOT / "garden"),
+                    "journey",
+                    str(self.project),
+                    "--id",
+                    f"journey-{number}",
+                    "--description",
+                    f"Journey {number}.",
+                ],
+                cwd=self.project,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT,
+                text=True,
+            )
+            for number in range(6)
+        ]
+        results = [process.communicate(timeout=30)[0] for process in processes]
+        self.assertTrue(all(process.returncode == 0 for process in processes), "\n".join(results))
+        garden = self.project / ".ship-club/garden"
+        verification_map = json.loads((garden / "verification-map.json").read_text(encoding="utf-8"))
+        self.assertEqual(
+            {journey["id"] for journey in verification_map["journeys"]},
+            {f"journey-{number}" for number in range(6)},
+        )
+        self.assertEqual(list(garden.rglob("*.tmp")), [])
+        validate.validate_garden_state(garden)
+
+    def test_learning_rejects_malformed_proofs(self):
+        self.initialize()
+        self.baseline()
+        self.final()
+        path = self.project / ".ship-club/garden/proofs/retry-proof.json"
+        valid_proof = json.loads(path.read_text(encoding="utf-8"))
+        malformed = [
+            {"status": "proved"},
+            {**valid_proof, "baseline": {"status": "passed"}},
+            {**valid_proof, "final": {**valid_proof["final"], "status": "failed"}},
+            {**valid_proof, "final": {**valid_proof["final"], "exit_code": 1}},
+        ]
+        for proof in malformed:
+            with self.subTest(proof=proof):
+                path.write_text(json.dumps(proof), encoding="utf-8")
+                result = self.garden(*self.activation_arguments(), expected=1)
+                self.assertIn("structurally valid proved runtime proof", result.stderr)
+                self.assertFalse((self.project / ".ship-club/garden/learnings/idempotent-retry.json").exists())
+
+    def test_learning_rejects_proof_id_traversal(self):
+        self.initialize()
+        result = self.garden(*self.activation_arguments("../retry-proof"), expected=1)
+        self.assertIn("IDs must be lowercase kebab-case", result.stderr)
+        self.assertFalse((self.project / ".ship-club/garden/learnings").exists())
+
+    def test_blank_required_strings_are_rejected_before_execution_or_writing(self):
+        self.garden("init", str(self.project))
+        arguments = [
+            "prove",
+            str(self.project),
+            "--id",
+            "blank-input",
+            "--phase",
+            "baseline",
+            "--proof-summary",
+            "A real proof summary.",
+            "--command",
+            "touch command-executed",
+            "--summary",
+            "A real observation summary.",
+        ]
+        for option in ("--command", "--summary", "--proof-summary"):
+            with self.subTest(option=option):
+                values = arguments.copy()
+                values[values.index(option) + 1] = " \t "
+                result = self.garden(*values, expected=1)
+                self.assertIn("must not be blank", result.stderr)
+                self.assertFalse((self.project / "command-executed").exists())
+                self.assertFalse((self.project / ".ship-club/garden/proofs/blank-input.json").exists())
 
     def test_learning_requires_human_approval_and_a_passing_check(self):
         self.initialize()
@@ -255,6 +472,85 @@ class GardenTest(unittest.TestCase):
             expected=1,
         )
 
+    def test_validation_enforces_observation_status_and_exit_code(self):
+        self.initialize()
+        self.baseline()
+        self.final()
+        garden = self.project / ".ship-club/garden"
+        proof_path = garden / "proofs/retry-proof.json"
+        proof = json.loads(proof_path.read_text(encoding="utf-8"))
+        original = json.loads(json.dumps(proof))
+        for phase, status, exit_code, message in (
+            ("baseline", "failed", 0, "Failed baseline observation"),
+            ("final", "passed", 1, "Passed final observation"),
+        ):
+            with self.subTest(phase=phase):
+                proof = json.loads(json.dumps(original))
+                proof[phase]["status"] = status
+                proof[phase]["exit_code"] = exit_code
+                proof_path.write_text(json.dumps(proof), encoding="utf-8")
+                with self.assertRaisesRegex(validate.ContractError, message):
+                    validate.validate_garden_state(garden)
+        proof_path.write_text(json.dumps(original), encoding="utf-8")
+
+        self.garden(*self.activation_arguments())
+        learning_path = garden / "learnings/idempotent-retry.json"
+        learning = json.loads(learning_path.read_text(encoding="utf-8"))
+        for status, exit_code, message in (
+            ("failed", 0, "Failed learning check"),
+            ("passed", 1, "Passed learning check"),
+        ):
+            with self.subTest(check_status=status, check_exit_code=exit_code):
+                learning["check"]["status"] = status
+                learning["check"]["exit_code"] = exit_code
+                learning_path.write_text(json.dumps(learning), encoding="utf-8")
+                with self.assertRaisesRegex(validate.ContractError, message):
+                    validate.validate_garden_state(garden)
+
+    def test_validation_checks_bidirectional_journey_references(self):
+        self.initialize()
+        self.baseline()
+        garden = self.project / ".ship-club/garden"
+        proof_path = garden / "proofs/retry-proof.json"
+        proof = json.loads(proof_path.read_text(encoding="utf-8"))
+        proof["journey"] = "missing-journey"
+        proof_path.write_text(json.dumps(proof), encoding="utf-8")
+        with self.assertRaisesRegex(validate.ContractError, "unknown journey"):
+            validate.validate_garden_state(garden)
+
+        proof["journey"] = "retry-operation"
+        proof_path.write_text(json.dumps(proof), encoding="utf-8")
+        map_path = garden / "verification-map.json"
+        verification_map = json.loads(map_path.read_text(encoding="utf-8"))
+        verification_map["journeys"][0]["proof_id"] = "missing-proof"
+        map_path.write_text(json.dumps(verification_map), encoding="utf-8")
+        with self.assertRaisesRegex(validate.ContractError, "unknown proof"):
+            validate.validate_garden_state(garden)
+
+    def test_wall_counts_only_settled_agent_handoffs(self):
+        self.garden("init", str(self.project))
+        garden = self.project / ".ship-club/garden"
+        (garden / "assemblies").mkdir(parents=True)
+        assembly = {
+            "schema_version": "1.0",
+            "id": "design-round",
+            "task": "Assess the retry defect.",
+            "mode": "all",
+            "created_at": "2026-12-18T00:00:00Z",
+            "updated_at": "2026-12-18T00:00:00Z",
+            "status": "collecting",
+            "agents": [
+                {"name": "pending", "task": "Wait.", "status": "pending"},
+                {"name": "not-run", "task": "Unavailable.", "status": "not_run"},
+                {"name": "completed", "task": "Review.", "status": "completed", "summary": "Reviewed."},
+                {"name": "failed", "task": "Test.", "status": "failed", "summary": "Failed."},
+            ],
+        }
+        (garden / "assemblies/design-round.json").write_text(json.dumps(assembly), encoding="utf-8")
+        self.garden("wall", str(self.project))
+        wall = (garden / "wall.html").read_text(encoding="utf-8")
+        self.assertIn("<strong>2</strong>agent handoffs", wall)
+
     def test_wall_escapes_content_and_shows_approval(self):
         self.initialize()
         self.baseline()
@@ -302,7 +598,13 @@ class GardenTest(unittest.TestCase):
             "updated_at": "2026-12-18T00:00:00Z",
             "status": "ready",
             "agents": [
-                {"name": "reviewer", "task": "Assess risks.", "status": "completed", "summary": "Reviewed."}
+                {
+                    "agent_id": "native-reviewer-1",
+                    "name": "reviewer",
+                    "task": "Assess risks.",
+                    "status": "completed",
+                    "summary": "Reviewed.",
+                }
             ],
         }
         (garden / "assemblies").mkdir(parents=True)
@@ -312,6 +614,11 @@ class GardenTest(unittest.TestCase):
         del assembly["agents"][0]["summary"]
         path.write_text(json.dumps(assembly), encoding="utf-8")
         with self.assertRaisesRegex(validate.ContractError, "lacks a summary"):
+            validate.validate_garden_state(garden)
+        assembly["agents"][0]["summary"] = "Reviewed."
+        assembly["agents"][0]["agent_id"] = " \t "
+        path.write_text(json.dumps(assembly), encoding="utf-8")
+        with self.assertRaises(validate.ContractError):
             validate.validate_garden_state(garden)
 
 

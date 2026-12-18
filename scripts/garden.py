@@ -2,12 +2,26 @@
 import argparse
 import html
 import json
+import os
 import re
+import signal
 import subprocess
 import sys
+import tempfile
 import time
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
+
+try:
+    import fcntl
+except ImportError:
+    fcntl = None
+
+try:
+    import msvcrt
+except ImportError:
+    msvcrt = None
 
 IDENTIFIER = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 PREVENTION_KINDS = (
@@ -42,9 +56,47 @@ def load_json(path):
 
 def write_json(path, value):
     path.parent.mkdir(parents=True, exist_ok=True)
-    temporary = path.with_suffix(path.suffix + ".tmp")
-    temporary.write_text(json.dumps(value, indent=2) + "\n", encoding="utf-8")
-    temporary.replace(path)
+    temporary = tempfile.NamedTemporaryFile(
+        mode="w",
+        encoding="utf-8",
+        dir=path.parent,
+        prefix=f".{path.name}.",
+        suffix=".tmp",
+        delete=False,
+    )
+    try:
+        with temporary:
+            json.dump(value, temporary, indent=2)
+            temporary.write("\n")
+            temporary.flush()
+            os.fsync(temporary.fileno())
+        Path(temporary.name).replace(path)
+    finally:
+        Path(temporary.name).unlink(missing_ok=True)
+
+
+@contextmanager
+def project_lock(project):
+    garden = state_path(project)
+    garden.mkdir(parents=True, exist_ok=True)
+    with (garden / ".lock").open("a+b") as handle:
+        if fcntl is not None:
+            fcntl.flock(handle.fileno(), fcntl.LOCK_EX)
+        elif msvcrt is not None:
+            handle.seek(0, os.SEEK_END)
+            if handle.tell() == 0:
+                handle.write(b"\0")
+                handle.flush()
+            handle.seek(0)
+            msvcrt.locking(handle.fileno(), msvcrt.LK_LOCK, 1)
+        try:
+            yield
+        finally:
+            if fcntl is not None:
+                fcntl.flock(handle.fileno(), fcntl.LOCK_UN)
+            elif msvcrt is not None:
+                handle.seek(0)
+                msvcrt.locking(handle.fileno(), msvcrt.LK_UNLCK, 1)
 
 
 def project_path(value):
@@ -128,17 +180,18 @@ def detect_commands(project):
 def initialize(args):
     project = project_path(args.project)
     destination = state_path(project) / "verification-map.json"
-    if destination.exists() and not args.force:
-        raise GardenError(f"Verification map already exists: {destination}; use --force to replace it")
-    commands = detect_commands(project)
-    value = {
-        "schema_version": "1.0",
-        "project": project.name,
-        "created_at": timestamp(),
-        "commands": commands,
-        "journeys": [],
-    }
-    write_json(destination, value)
+    with project_lock(project):
+        if destination.exists() and not args.force:
+            raise GardenError(f"Verification map already exists: {destination}; use --force to replace it")
+        commands = detect_commands(project)
+        value = {
+            "schema_version": "1.0",
+            "project": project.name,
+            "created_at": timestamp(),
+            "commands": commands,
+            "journeys": [],
+        }
+        write_json(destination, value)
     print(f"Verification map: {destination}")
     print(f"Detected {len(commands)} command(s); none were executed.")
 
@@ -147,34 +200,69 @@ def add_journey(args):
     project = project_path(args.project)
     check_identifier(args.id)
     path = state_path(project) / "verification-map.json"
-    value = require_map(project)
-    if any(item["id"] == args.id for item in value["journeys"]):
-        raise GardenError(f"Journey already exists: {args.id}")
-    value["journeys"].append({"id": args.id, "description": args.description})
-    write_json(path, value)
+    with project_lock(project):
+        value = require_map(project)
+        if any(item["id"] == args.id for item in value["journeys"]):
+            raise GardenError(f"Journey already exists: {args.id}")
+        value["journeys"].append({"id": args.id, "description": args.description})
+        write_json(path, value)
     print(f"Added journey {args.id} to {path}")
+
+
+def stop_process(process):
+    if os.name == "posix":
+        try:
+            os.killpg(process.pid, signal.SIGTERM)
+        except ProcessLookupError:
+            pass
+        try:
+            process.communicate(timeout=2)
+        except subprocess.TimeoutExpired:
+            pass
+        try:
+            os.killpg(process.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+    else:
+        subprocess.run(
+            ["taskkill", "/PID", str(process.pid), "/T", "/F"],
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            timeout=2,
+            check=False,
+        )
+        try:
+            process.communicate(timeout=2)
+            return
+        except subprocess.TimeoutExpired:
+            process.kill()
+    process.communicate(timeout=2)
 
 
 def execute(project, command, summary, timeout):
     started = time.monotonic()
+    process = subprocess.Popen(
+        command,
+        shell=True,
+        cwd=project,
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        text=True,
+        start_new_session=os.name == "posix",
+        creationflags=subprocess.CREATE_NEW_PROCESS_GROUP if os.name == "nt" else 0,
+    )
     try:
-        result = subprocess.run(
-            command,
-            shell=True,
-            cwd=project,
-            stdin=subprocess.DEVNULL,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.STDOUT,
-            text=True,
-            timeout=timeout,
-        )
+        process.communicate(timeout=timeout)
     except subprocess.TimeoutExpired as error:
+        stop_process(process)
         raise GardenError(f"Command exceeded {timeout} seconds; no observation was recorded: {command}") from error
     return {
         "command": command,
         "summary": summary,
-        "status": "passed" if result.returncode == 0 else "failed",
-        "exit_code": result.returncode,
+        "status": "passed" if process.returncode == 0 else "failed",
+        "exit_code": process.returncode,
         "duration_seconds": round(time.monotonic() - started, 3),
         "observed_at": timestamp(),
     }
@@ -188,30 +276,31 @@ def prove(args):
         raise GardenError(f"Unknown journey {args.journey}; add it with garden journey first")
 
     path = state_path(project) / "proofs" / f"{args.id}.json"
-    if args.phase == "baseline":
-        if path.exists():
-            raise GardenError(f"Proof already exists: {path}; choose a new ID to preserve its baseline")
-        now = timestamp()
-        proof = {
-            "schema_version": "1.0",
-            "id": args.id,
-            "summary": args.proof_summary,
-            "created_at": now,
-            "updated_at": now,
-            "status": "baselined",
-            "baseline": execute(project, args.command, args.summary, args.timeout),
-        }
-        if args.journey:
-            proof["journey"] = args.journey
-    else:
-        proof = load_json(path)
-        if proof.get("status") not in {"baselined", "proved", "blocked"} or "baseline" not in proof:
-            raise GardenError(f"Proof has no usable baseline: {path}")
-        proof["final"] = execute(project, args.command, args.summary, args.timeout)
-        proof["status"] = "proved" if proof["final"]["exit_code"] == 0 else "blocked"
-        proof["updated_at"] = timestamp()
+    with project_lock(project):
+        if args.phase == "baseline":
+            if path.exists():
+                raise GardenError(f"Proof already exists: {path}; choose a new ID to preserve its baseline")
+            now = timestamp()
+            proof = {
+                "schema_version": "1.0",
+                "id": args.id,
+                "summary": args.proof_summary,
+                "created_at": now,
+                "updated_at": now,
+                "status": "baselined",
+                "baseline": execute(project, args.command, args.summary, args.timeout),
+            }
+            if args.journey:
+                proof["journey"] = args.journey
+        else:
+            proof = load_json(path)
+            if proof.get("status") not in {"baselined", "proved", "blocked"} or "baseline" not in proof:
+                raise GardenError(f"Proof has no usable baseline: {path}")
+            proof["final"] = execute(project, args.command, args.summary, args.timeout)
+            proof["status"] = "proved" if proof["final"]["exit_code"] == 0 else "blocked"
+            proof["updated_at"] = timestamp()
 
-    write_json(path, proof)
+        write_json(path, proof)
     observation = proof[args.phase]
     print(f"{args.phase.title()} {observation['status']}: exit_code={observation['exit_code']}")
     print(f"Proof {proof['status']}: {path}")
@@ -229,9 +318,52 @@ def safe_artifact(project, value):
     return relative.as_posix(), resolved
 
 
+def valid_observation(value):
+    fields = {"command", "summary", "status", "exit_code", "duration_seconds", "observed_at"}
+    if not isinstance(value, dict) or set(value) != fields:
+        return False
+    if any(not isinstance(value[field], str) or not value[field].strip() for field in ("command", "summary", "observed_at")):
+        return False
+    if value["status"] not in {"passed", "failed"}:
+        return False
+    if isinstance(value["exit_code"], bool) or not isinstance(value["exit_code"], int):
+        return False
+    duration = value["duration_seconds"]
+    if isinstance(duration, bool) or not isinstance(duration, (int, float)) or duration < 0:
+        return False
+    return (value["status"] == "passed") == (value["exit_code"] == 0)
+
+
+def require_proved_proof(proof, proof_id):
+    required = {"schema_version", "id", "summary", "created_at", "updated_at", "status", "baseline", "final"}
+    allowed = required | {"journey"}
+    valid = isinstance(proof, dict) and required <= set(proof) and set(proof) <= allowed
+    if valid:
+        valid = proof["schema_version"] == "1.0" and proof["id"] == proof_id and proof["status"] == "proved"
+    if valid:
+        valid = all(
+            isinstance(proof[field], str) and bool(proof[field].strip())
+            for field in ("summary", "created_at", "updated_at")
+        )
+    if valid and "journey" in proof:
+        valid = isinstance(proof["journey"], str) and bool(IDENTIFIER.fullmatch(proof["journey"]))
+    if valid:
+        valid = valid_observation(proof["baseline"]) and valid_observation(proof["final"])
+    if not valid:
+        raise GardenError("Active prevention requires a structurally valid proved runtime proof with baseline and final observations")
+    if proof["final"]["status"] != "passed" or proof["final"]["exit_code"] != 0:
+        raise GardenError("Active prevention requires a passing final observation with exit_code 0")
+
+
 def learn(args):
     project = project_path(args.project)
+    with project_lock(project):
+        learn_locked(args, project)
+
+
+def learn_locked(args, project):
     check_identifier(args.id)
+    check_identifier(args.proof)
     require_map(project)
     proof_path = state_path(project) / "proofs" / f"{args.proof}.json"
     proof = load_json(proof_path)
@@ -248,8 +380,7 @@ def learn(args):
             raise GardenError("Active prevention requires --approved-by to identify the human approver")
         if not args.check:
             raise GardenError("Active prevention requires --check")
-        if proof.get("status") != "proved":
-            raise GardenError("Active prevention requires a proved runtime proof")
+        require_proved_proof(proof, args.proof)
         if not artifact_path.is_file():
             raise GardenError(f"Prevention artifact does not exist: {artifact}")
     elif args.approved_by:
@@ -308,7 +439,11 @@ def render_wall(project, proofs, learnings, assemblies, verification_map):
     proposed = [item for item in learnings if item["status"] == "proposed"]
     awaiting = [item for item in proofs if item["status"] != "proved"]
     failures = [item for item in proofs if item["status"] == "blocked"]
-    agent_count = sum(len(item["agents"]) for item in assemblies)
+    agent_count = sum(
+        agent["status"] in {"completed", "failed"}
+        for assembly in assemblies
+        for agent in assembly["agents"]
+    )
     rework = sum(item["occurrences"] - 1 for item in learnings)
 
     proof_sections = []
@@ -453,6 +588,9 @@ def parser():
 
 def main():
     args = parser().parse_args()
+    for name, value in vars(args).items():
+        if isinstance(value, str) and not value.strip():
+            raise GardenError(f"--{name.replace('_', '-')} must not be blank")
     if hasattr(args, "timeout") and args.timeout <= 0:
         raise GardenError("--timeout must be positive")
     if hasattr(args, "occurrences") and args.occurrences < 1:

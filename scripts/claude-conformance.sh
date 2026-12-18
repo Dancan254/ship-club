@@ -51,6 +51,7 @@ run_scenario() {
   mkdir -p "$package_dir/adapters"
   cp -R "$ROOT/core" "$package_dir/core"
   cp -R "$ROOT/scripts" "$package_dir/scripts"
+  cp "$ROOT/garden" "$package_dir/garden"
   cp -R "$ROOT/adapters/claude" "$package_dir/adapters/claude"
   cp -R "$ROOT/.claude-plugin" "$package_dir/.claude-plugin"
   local run_dir

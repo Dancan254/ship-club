@@ -32,7 +32,7 @@ Ship Club coordinates delivery; it does not replace tests, CI, code review, or h
 
 | Proven | Not yet proven |
 | --- | --- |
-| 56 contract, adapter, Garden, and CI-verification tests plus structural validation | Production use and production deployment |
+| 65 contract, adapter, Garden, and CI-verification tests plus structural validation | Production use and production deployment |
 | Real before/after Garden CLI proof and a real concurrent HTTP idempotency example | A real all-agent native assembly and Kimi Claw sync/invocation |
 | Real Kimi Quick, specification-intake, Standard, and shared bug-fix/brownfield/greenfield runs | A complete high-risk Strict implementation and production rollout |
 | Quick installed-command delivery in 101 seconds without formal artifacts | Adapters beyond Kimi Code and Claude Code |
@@ -118,7 +118,7 @@ kimi.plugin.json         Kimi plugin manifest
 
 ## Quick start with Kimi Code
 
-Prerequisites: Git, Python 3, and [Kimi Code](https://www.kimi.com/code) installed and authenticated. Python and `jsonschema` are needed only for Ship Club's own validation and tests. The Java reference additionally requires JDK 25 and Docker.
+Prerequisites: Git, Python 3, and [Kimi Code](https://www.kimi.com/code) installed and authenticated. `jsonschema` is required for Garden/assembly schema validation and Ship Club's own validation and tests; the Garden CLI itself uses only the Python standard library. The Java reference additionally requires JDK 25 and Docker.
 
 For a guided clean-checkout test of the development workflow, including Quick, specification intake, Standard delivery, the Java application, upgrade, and removal, use the [v0.4 acceptance guide](docs/acceptance.md).
 

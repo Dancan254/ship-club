@@ -21,6 +21,7 @@
         "additionalProperties": false,
         "required": ["name", "task", "status"],
         "properties": {
+          "agent_id": {"$ref": "#/$defs/nonEmptyString"},
           "name": {"$ref": "#/$defs/nonEmptyString"},
           "task": {"$ref": "#/$defs/nonEmptyString"},
           "status": {"enum": ["pending", "dispatched", "completed", "failed", "not_run"]},

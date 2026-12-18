@@ -15,7 +15,7 @@ The v0.6 development adapter packages six native skills, five commands, and an i
 
 ## Install the plugin
 
-The manifest and lifecycle follow the [official Kimi Code plugin documentation](https://www.kimi.com/code/docs/en/kimi-code-cli/customization/plugins.html). The v0.4 runs used Kimi Code 2.10.0.
+The manifest and lifecycle follow the [official Kimi Code plugin documentation](https://www.kimi.com/code/docs/en/kimi-code-cli/customization/plugins.html). The v0.4 runs used Kimi Code 2.10.0. Garden/assembly schema validation requires Python 3 with `jsonschema`; the Garden CLI itself uses only the standard library.
 
 From a local Ship Club checkout, enter these commands in Kimi Code:
 
