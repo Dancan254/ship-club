@@ -41,9 +41,18 @@ These are sanitized observations from the v0.6 delivery, not a production-readin
 
 The advisory agents did not merely agree with the implementation. They identified the weak fixed-demo oracle and payload semantics. In the final Claude assembly, one agent performed an in-memory lock-bypass mutation: the ordinary concurrent-retry test passed 10/10 without the lock, while `test_fixed_lock_blocks_second_check_and_create` failed 10/10. This supported changing the documented Garden final proof to the complete test suite containing the discriminating lock-contention regression. Agent agreement itself was not used as verification.
 
+## Kimi-hosted Claw Skill
+
+- Kimi Agent's skill creator produced an exact copy of the supplied `SKILL.md`, and **Add to my skills** succeeded. That did not make the Skill appear in Claw's installed list after refresh, so automatic Agent-to-Claw sync is not claimed.
+- Claw's own **Create with Kimi** route installed `ship-club-garden` under its host's OpenClaw skills directory and reported it ready.
+- The distributable-package validator rejected the nonstandard `whenToUse` key. The repository Skill was corrected to standard `name` and `description` frontmatter, with a regression test preventing that key from returning. OpenClaw's loader had accepted the initial file; packaging and loader behavior are distinguished rather than conflated.
+- The installed Claw copy was then updated to the same standard frontmatter. Claw verified that the body remained unchanged, OpenClaw still reported the Skill ready, its packaging validator returned `Skill is valid!`, and no Garden records were created.
+- `/ship-club-garden` returned a response explicitly confirming that the Skill had loaded.
+- A full named request then produced an in-chat verification map. It stated that no repository was available, no commands ran, no files changed, no proof records were created, and no Garden Wall was generated. This is the expected honest no-CLI behavior.
+
 ## Remaining host acceptance and limits
 
 - Kimi interactive plugin installation, command discovery, upgrade, and removal remain separate TUI acceptance steps; the native Skill delegation itself passed.
-- Kimi Claw custom Skill creation, sync, and invocation are recorded separately only if observed. Do not infer them from this document.
+- Automatic Agent-to-Claw sync was not observed and remains unproven; host-local Claw installation and invocation passed.
 - These controlled assemblies do not establish production readiness, safe autonomous deployment, complete high-risk Strict delivery, or reliability across larger repositories.
 - The idempotency example remains single-process and in-memory. It does not prove distributed idempotency, durable replay, crash recovery, authentication, or exactly-once external side effects.

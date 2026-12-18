@@ -149,9 +149,11 @@ The advisory prompt forbids edits and state-changing commands, but custom agent 
 
 ## Kimi Claw
 
-The portable Skill is `adapters/claw/ship-club-garden/SKILL.md`. Add it as a custom Skill in Kimi Agent mode on the web, then sync it through a supported Kimi-hosted Claw web or mobile Skills panel. Invoke it there with `/ship-club-garden` or a natural-language proof request. See the [Claw setup guide](../adapters/claw/README.md).
+The portable Skill is `adapters/claw/ship-club-garden/SKILL.md`. Install it through the supported Kimi-hosted Claw Skills manager using **Customize → Create with Kimi**, then invoke `/ship-club-garden` or name it in a concrete proof request. See the [Claw setup guide](../adapters/claw/README.md).
 
-Official documentation supports custom Skill sync and invocation on those Claw surfaces, but says Skill entry points are unavailable in third-party OpenClaw, local Claw, and desktop Claw. Ship Club does not claim support for those variants. It also does not establish support for Kimi Code plugin commands or arbitrary custom subagent catalogs, so Ship Club advertises **portable Garden Skill support**, not native `assemble` support, for Claw. Actual Claw sync and invocation remain host-acceptance steps.
+A hosted Claw acceptance run installed the Skill in its OpenClaw catalog, loaded it through `/ship-club-garden`, and completed a named verification-map request without inventing CLI records or a Wall. Agent-to-Claw sync did not make the Skill appear after refresh, so the verified installation route is host-local rather than sync.
+
+Official documentation supports custom Skills on Kimi-hosted Claw surfaces, but says Skill entry points are unavailable in third-party OpenClaw, local Claw, and desktop Claw. Ship Club does not claim support for those variants or for Kimi Code plugin commands and arbitrary native subagent catalogs in Claw.
 
 References: [Use Skills in Agent Mode](https://www.kimi.com/en/help/plugins-and-skills/use-skills-in-agent) and [Use Skills in Kimi Claw](https://www.kimi.com/en/help/plugins-and-skills/use-skills-in-claw).
 

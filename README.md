@@ -28,12 +28,12 @@ Ship Club coordinates delivery; it does not replace tests, CI, code review, or h
 
 ## Status
 
-**v0.4.1 is the current release.** The development branch adds the 0.6.0 Kimi and Claude adapters with Garden runtime proof, reviewed learning, a static Garden Wall, and coordinator-mediated agent assembly. Ship Club is an evidence-first delivery toolkit, not a production-ready software factory.
+**v0.6.0 is the current release.** It adds Garden runtime proof, reviewed learning, a static Garden Wall, coordinator-mediated agent assembly, and a portable Kimi Claw Garden Skill. Ship Club is an evidence-first delivery toolkit, not a production-ready software factory.
 
 | Proven | Not yet proven |
 | --- | --- |
 | 65 contract, adapter, Garden, and CI-verification tests plus structural validation | Production use and production deployment |
-| Real before/after Garden CLI proof plus schema-valid all-agent assemblies on Kimi Code 2.10.1 and Claude Code 2.1.352 | Kimi Claw sync/invocation and interactive Kimi plugin acceptance |
+| Real before/after Garden CLI proof plus schema-valid all-agent assemblies on Kimi Code 2.10.1 and Claude Code 2.1.352 | Automatic Agent-to-Claw sync and interactive Kimi plugin acceptance |
 | Real Kimi Quick, specification-intake, Standard, and shared bug-fix/brownfield/greenfield runs | A complete high-risk Strict implementation and production rollout |
 | Quick installed-command delivery in 101 seconds without formal artifacts | Adapters beyond Kimi Code and Claude Code |
 | Real Claude walking-skeleton, bug-fix, brownfield, and greenfield runs plus installed-command intake | External adoption and broader workloads |
@@ -125,7 +125,7 @@ For a guided clean-checkout test of the development workflow, including Quick, s
 ### 1. Clone the repository
 
 ```bash
-git clone --branch v0.4.1 https://github.com/Dancan254/ship-club.git
+git clone --branch v0.6.0 https://github.com/Dancan254/ship-club.git
 cd ship-club
 ```
 
@@ -134,7 +134,7 @@ cd ship-club
 From Kimi Code:
 
 ```text
-/plugins install https://github.com/Dancan254/ship-club/releases/tag/v0.4.1
+/plugins install https://github.com/Dancan254/ship-club/releases/tag/v0.6.0
 /reload
 ```
 
@@ -186,7 +186,7 @@ For a Standard or Strict final verification pass, run:
 
 ## Quick start with Claude Code
 
-The Claude adapter is available in the development checkout; the published v0.4.1 tag is Kimi-only. Prerequisites are Git, Python 3, and [Claude Code](https://code.claude.com/docs/en/cli-reference) installed and authenticated.
+The Claude adapter is included in v0.6.0. Prerequisites are Git, Python 3, and [Claude Code](https://code.claude.com/docs/en/cli-reference) installed and authenticated.
 
 Install from the Ship Club marketplace inside Claude Code:
 
@@ -252,7 +252,7 @@ Native agent assembly is explicit:
 
 The coordinator addresses every delegatable agent exposed by that host when no names are supplied, records actual handoffs, and synthesizes disagreements without treating consensus as proof. Implementation returns to the normal lane with one coherent writer. Controlled all-agent runs passed on both native hosts with schema-valid records; see the [v0.6 acceptance results](docs/acceptance-results-v0.6.md).
 
-For Kimi Claw, sync the [portable Garden Skill](adapters/claw/README.md) from Kimi Agent mode. Claw support is Skill-based; native Ship Club plugin commands and `assemble` are not claimed there.
+For Kimi Claw, install the [portable Garden Skill](adapters/claw/README.md) through the hosted Claw Skills manager. A host-local installation and real invocation passed; Agent-to-Claw sync did not appear in the acceptance environment. Claw support is Skill-based; native Ship Club plugin commands and `assemble` are not claimed there.
 
 ## Bring your own skills
 
@@ -350,7 +350,7 @@ See the [conformance guide](conformance/README.md) for the scenario matrix and m
 | Kimi Code skills and reviewer | Quick, Standard, specification intake, escalation, shared conformance, and interactive lifecycle evidence; production use pending |
 | Claude Code skills and reviewer | Native plugin 0.6.0; four shared Standard runs, real reviewer-subagent checks, and persistent installation/command intake from 0.5.0; Garden and assembly added in development and production use pending |
 | Garden CLI and Wall | Real before/after command records, approval-gated learning, schema validation, and static local HTML verified; hosted service not included |
-| Kimi Claw | Portable Garden Skill only; actual Skill sync/invocation pending and no native plugin or assemble support claimed |
+| Kimi Claw | Portable Garden Skill installed in the hosted OpenClaw catalog and invoked; automatic Agent-to-Claw sync not observed, local/desktop/third-party variants unsupported, and no native plugin or assemble support claimed |
 | Other coding agents | Portable core only; no native support claimed beyond Kimi Code and Claude Code |
 | Parallel Tower missions | Not part of the current workflow |
 | Hosted UI or control plane | Not planned until the workflow proves a need |
@@ -381,7 +381,8 @@ See the [conformance guide](conformance/README.md) for the scenario matrix and m
 - [x] Add explicit coordinator-mediated `assemble` workflows for all host-exposed native agents, with recorded handoffs and no consensus-as-evidence shortcut.
 - [x] Add a real concurrent HTTP idempotency example and portable Kimi Claw Garden Skill.
 - [x] Exercise a real all-agent native assembly on both Kimi Code and Claude Code with schema-valid handoffs and unchanged source files.
-- [ ] Exercise Kimi Claw Skill sync/invocation and interactive Kimi plugin acceptance during host acceptance.
+- [x] Install and invoke the portable Garden Skill in Kimi-hosted Claw through its OpenClaw Skills catalog.
+- [ ] Exercise automatic Agent-to-Claw sync and interactive Kimi plugin acceptance during host acceptance.
 - [x] Decide whether measurements justify parallel delivery: deferred because no measured bottleneck justifies its coordination cost.
 - [ ] Reconsider optional parallel work only if future sequential measurements demonstrate a suitable bottleneck.
 

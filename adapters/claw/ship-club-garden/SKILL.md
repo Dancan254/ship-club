@@ -1,7 +1,6 @@
 ---
 name: ship-club-garden
 description: Reproduce defects, prove runtime behavior, and turn corrections into human-approved durable guardrails
-whenToUse: When the user asks to prove a software fix, learn from a correction, add regression prevention, or create a Garden verification map
 ---
 
 Apply the loop **Reproduce → Change → Prove → Prevent → Remember** to the user's software task. Do not claim native Ship Club plugin or subagent support in Kimi Claw. This Skill provides the portable workflow; use the CLI when a Ship Club checkout is available.

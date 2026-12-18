@@ -144,7 +144,7 @@ Selected-agent and unavailable-agent cases are useful additional checks, but the
 
 ## 5. Exercise Kimi Claw
 
-Follow `adapters/claw/README.md` using the official Kimi web Agent and a supported **Kimi-hosted Claw web or mobile** interface. Record the exact surface and product version. Sync `ship-club-garden`, invoke it against a disposable copy of the idempotency example, and confirm honest baseline/final reporting.
+Follow `adapters/claw/README.md` using a supported **Kimi-hosted Claw web or mobile** interface. Record the exact surface and product version. Use **+ → Skills → Manage skills → Customize → Create with Kimi**, provide the repository Skill, confirm it is ready in the OpenClaw catalog, and invoke it against a disposable proof request. Automatic Agent-to-Claw sync can be checked separately but must not be assumed.
 
 The official documentation says Skill entry points are unavailable in third-party OpenClaw, local Claw, and desktop Claw; this acceptance does not cover those variants. If the supported Claw has the Ship Club checkout, also verify the CLI records and Garden Wall. If it does not, the Skill must not claim those files exist. Do not expect `/ship-club-kimi:*` plugin commands or native all-agent assembly in Claw; those are not part of the portable Skill support claim.
 

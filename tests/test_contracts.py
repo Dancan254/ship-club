@@ -454,6 +454,7 @@ class ContractTest(unittest.TestCase):
     def test_claw_skill_is_portable_without_claiming_plugin_support(self):
         self.assertEqual(validate.validate_claw_skills(), 1)
         skill_path = ROOT / "adapters/claw/ship-club-garden/SKILL.md"
+        self.assertNotIn("whenToUse", validate.parse_frontmatter(skill_path))
         skill = skill_path.read_text(encoding="utf-8")
         self.assertIn("Reproduce → Change → Prove → Prevent → Remember", skill)
         self.assertIn("Do not claim native Ship Club plugin or subagent support", skill)
