@@ -44,7 +44,7 @@ Identify reuse opportunities, relevant specialist skills, likely files, and the 
 
 ## 5. Implement and verify
 
-Work on one slice at a time. Invoke only relevant existing skills through the host adapter. Add or update tests appropriate to the change, run focused checks, and exercise the real behavior where practical. Standard and Strict also run relevant broader checks; Strict runs additional risk-specific checks.
+Work on one slice at a time. Invoke only relevant existing skills through the host adapter. Add or update tests appropriate to the change, run focused checks, and exercise the real behavior where practical. Standard and Strict also run relevant broader checks; Strict runs additional risk-specific checks. Bug fixes require regression coverage. When the Garden loop is requested or a correction should become durable, record real before/after behavior and prefer an executable prevention mechanism over documentation.
 
 **Gate:** Relevant evidence exists for the slice. Red or unrun checks are reported, never hidden. A bug fix's regression check exercises the original failure.
 

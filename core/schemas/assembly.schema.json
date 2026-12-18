@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Dancan254/ship-club/blob/main/core/schemas/assembly.schema.json",
+  "title": "Ship Club coordinator-mediated agent assembly",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "id", "task", "mode", "created_at", "updated_at", "status", "agents"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "id": {"$ref": "#/$defs/identifier"},
+    "task": {"$ref": "#/$defs/nonEmptyString"},
+    "mode": {"enum": ["all", "selected"]},
+    "created_at": {"type": "string", "format": "date-time"},
+    "updated_at": {"type": "string", "format": "date-time"},
+    "status": {"enum": ["collecting", "ready", "blocked"]},
+    "agents": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "task", "status"],
+        "properties": {
+          "agent_id": {"$ref": "#/$defs/nonEmptyString"},
+          "name": {"$ref": "#/$defs/nonEmptyString"},
+          "task": {"$ref": "#/$defs/nonEmptyString"},
+          "status": {"enum": ["pending", "dispatched", "completed", "failed", "not_run"]},
+          "summary": {"$ref": "#/$defs/nonEmptyString"},
+          "artifacts": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/nonEmptyString"}},
+          "claims": {"type": "array", "items": {"$ref": "#/$defs/nonEmptyString"}},
+          "limitations": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/nonEmptyString"}}
+        }
+      }
+    }
+  },
+  "$defs": {
+    "identifier": {"type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"},
+    "nonEmptyString": {"type": "string", "minLength": 1, "pattern": "\\S"}
+  }
+}

@@ -1,6 +1,6 @@
 # Kimi Code adapter
 
-The v0.4 Kimi adapter packages four native skills, three commands, and an independent reviewer. It uses Kimi's existing skill catalog rather than maintaining a parallel skill registry.
+The v0.6 development adapter packages six native skills, five commands, and an independent reviewer. It uses Kimi's existing skill and agent catalogs rather than maintaining parallel registries.
 
 ## Components
 
@@ -8,12 +8,14 @@ The v0.4 Kimi adapter packages four native skills, three commands, and an indepe
 - `ship-feature`: proportional baseline, planning, native skill routing, implementation, verification, evidence, and review.
 - `incremental-commit`: explicit-authorization atomic commits after relevant verification.
 - `endgame`: final checks and evidence verdict for Standard and Strict.
+- `garden`: runtime before/after proof, human-approved learning, and the static Garden Wall.
+- `assemble`: explicit all-agent advisory rounds through native heterogeneous delegation and recorded handoffs.
 - `reviewer`: read-only independent review.
-- `/ship-club-kimi:spec`, `/ship-club-kimi:ship`, and `/ship-club-kimi:endgame`: plugin commands.
+- `/ship-club-kimi:spec`, `/ship-club-kimi:ship`, `/ship-club-kimi:endgame`, `/ship-club-kimi:garden`, and `/ship-club-kimi:assemble`: plugin commands.
 
 ## Install the plugin
 
-The manifest and lifecycle follow the [official Kimi Code plugin documentation](https://www.kimi.com/code/docs/en/kimi-code-cli/customization/plugins.html). The v0.4 runs used Kimi Code 2.10.0.
+The manifest and lifecycle follow the [official Kimi Code plugin documentation](https://www.kimi.com/code/docs/en/kimi-code-cli/customization/plugins.html). The v0.4 runs used Kimi Code 2.10.0. Garden/assembly schema validation requires Python 3 with `jsonschema`; the Garden CLI itself uses only the standard library.
 
 From a local Ship Club checkout, enter these commands in Kimi Code:
 
@@ -22,10 +24,10 @@ From a local Ship Club checkout, enter these commands in Kimi Code:
 /reload
 ```
 
-At the third-party trust prompt, review the source and move down until **Trust and install** is highlighted, then press Enter. The observed Kimi Code 2.10.0 release-URL dialog has two options, so one down press selects Trust; dialogs with a separate **Cancel** option can require two. If the first Enter only selects the slash-command autocomplete entry, press Enter again to execute it. To install the published v0.4.1 release, use:
+At the third-party trust prompt, review the source and move down until **Trust and install** is highlighted, then press Enter. The observed Kimi Code 2.10.0 release-URL dialog has two options, so one down press selects Trust; dialogs with a separate **Cancel** option can require two. If the first Enter only selects the slash-command autocomplete entry, press Enter again to execute it. To install the published v0.6.0 release, use:
 
 ```text
-/plugins install https://github.com/Dancan254/ship-club/releases/tag/v0.4.1
+/plugins install https://github.com/Dancan254/ship-club/releases/tag/v0.6.0
 /reload
 ```
 
@@ -58,6 +60,8 @@ For a bounded, reversible fix, use natural language and Quick:
 Quick reports **Tested** after focused checks and final-diff inspection. It does not create a specification, structured evidence file, independent review, or formal Endgame unless the user or repository requires them. Standard and Strict require those formal gates before claiming **Verified**. Any lane escalates when evidence reveals greater uncertainty or blast radius.
 
 For complex work, start Kimi with `kimi --plan` or enter Plan mode before invoking the command. Strict always requires human plan approval before implementation. Plan approval remains with the user.
+
+Use `/ship-club-kimi:garden init`, `prove`, `learn`, or `wall` for the local learning loop. Garden activates prevention only after specific human approval and a passing check. Use `/ship-club-kimi:assemble <task>` or say “Agents, assemble” to request an advisory round from every native agent exposed by the current Kimi session. The coordinator records real handoffs and does not treat consensus as verification. A controlled no-names Kimi 2.10.1 run completed all four exposed agent types with valid handoffs; interactive plugin installation remains a separate acceptance step. See [the acceptance results](../../docs/acceptance-results-v0.6.md).
 
 Kimi installs plugins per user, not per project. Local installations are copied to `$KIMI_CODE_HOME/plugins/managed/ship-club-kimi/`; changing the original checkout does not change the installed copy.
 

@@ -1,6 +1,6 @@
 # Claude Code adapter
 
-The Claude adapter packages four native skills, three user commands, and an independent reviewer subagent. It uses Claude Code's existing skill catalog rather than maintaining a parallel skill registry.
+The v0.6 development adapter packages six native skills, five user commands, and an independent reviewer subagent. It uses Claude Code's existing skill and agent catalogs rather than maintaining parallel registries.
 
 **Support status:** supported for the documented contract after four final shared conformance runs and persistent installation acceptance. Production readiness and complete high-risk Strict rollout remain unproven.
 
@@ -10,14 +10,16 @@ The Claude adapter packages four native skills, three user commands, and an inde
 - `ship-feature`: proportional baseline, planning, native skill routing, implementation, verification, evidence, and review.
 - `incremental-commit`: explicit-authorization atomic commits after relevant verification.
 - `endgame`: final checks and evidence verdict for Standard and Strict.
+- `garden`: runtime before/after proof, human-approved learning, and the static Garden Wall.
+- `assemble`: explicit all-agent advisory rounds through native heterogeneous delegation and recorded handoffs.
 - `ship-club:reviewer`: independent review restricted to `Read`, `Grep`, and `Glob`.
-- `/ship-club:spec`, `/ship-club:ship`, and `/ship-club:endgame`: user-invoked commands.
+- `/ship-club:spec`, `/ship-club:ship`, `/ship-club:endgame`, `/ship-club:garden`, and `/ship-club:assemble`: user-invoked commands.
 
 The manifest and component layout follow the [official Claude Code plugin documentation](https://code.claude.com/docs/en/plugins/overview). The plugin and marketplace manifests live in the repository-root `.claude-plugin/` directory, so an installed package includes the portable `core/` contracts. Skills use `${CLAUDE_PLUGIN_ROOT}` to load those contracts without duplicating them.
 
 ## Install the plugin
 
-Prerequisites: Git, Python 3, and Claude Code installed and authenticated. The conformance evidence for this adapter uses Claude Code 2.1.346. Python and `jsonschema` are needed only for Ship Club's own validation and tests.
+Prerequisites: Git, Python 3, and Claude Code installed and authenticated. The conformance evidence for this adapter uses Claude Code 2.1.346. `jsonschema` is required for Garden/assembly schema validation and Ship Club's own validation and tests; the Garden CLI itself uses only the Python standard library.
 
 From Claude Code, install from the Ship Club marketplace:
 
@@ -79,6 +81,8 @@ For a final Standard or Strict verification pass:
 ```text
 /ship-club:endgame /absolute/path/to/specification.json
 ```
+
+Use `/ship-club:garden init`, `prove`, `learn`, or `wall` for the local learning loop. Garden activates prevention only after specific human approval and a passing check. Use `/ship-club:assemble <task>` to request an advisory round from every native agent exposed by the current Claude session. The coordinator records real handoffs and does not treat consensus as verification. A controlled no-names Claude 2.1.352 run completed all seven exposed agent types with valid handoffs, and the installed `/ship-club:garden wall` command passed. See [the acceptance results](../../docs/acceptance-results-v0.6.md).
 
 ## Existing skills
 

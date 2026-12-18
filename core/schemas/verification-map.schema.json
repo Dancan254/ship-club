@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Dancan254/ship-club/blob/main/core/schemas/verification-map.schema.json",
+  "title": "Ship Club verification map",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "project", "created_at", "commands", "journeys"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "project": {"$ref": "#/$defs/nonEmptyString"},
+    "created_at": {"type": "string", "format": "date-time"},
+    "commands": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "kind", "command", "source", "status"],
+        "properties": {
+          "id": {"$ref": "#/$defs/identifier"},
+          "kind": {"enum": ["start", "test", "static", "build", "runtime"]},
+          "command": {"$ref": "#/$defs/nonEmptyString"},
+          "source": {"$ref": "#/$defs/nonEmptyString"},
+          "status": {"const": "detected"}
+        }
+      }
+    },
+    "journeys": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "description"],
+        "properties": {
+          "id": {"$ref": "#/$defs/identifier"},
+          "description": {"$ref": "#/$defs/nonEmptyString"},
+          "proof_id": {"$ref": "#/$defs/identifier"}
+        }
+      }
+    }
+  },
+  "$defs": {
+    "identifier": {"type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"},
+    "nonEmptyString": {"type": "string", "minLength": 1, "pattern": "\\S"}
+  }
+}

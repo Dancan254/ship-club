@@ -11,7 +11,7 @@ Both CI jobs write a JSON document using `core/schemas/verification.schema.json`
 - Every registered command and its GitHub Actions outcome.
 - `passed` only when every registered outcome is `success`; failed, cancelled, and skipped checks produce `failed`.
 
-The contracts artifact covers the root tests, repository validation, runner shell syntax, and Python example tests plus real HTTP smoke. The Java artifact covers `./mvnw test` on JDK 25 with Testcontainers.
+The contracts artifact covers the root tests, repository validation, both Kimi and Claude runner shell syntax checks, Python example tests plus real HTTP smoke, and the idempotency example's tests plus broken/fixed real HTTP observations. The Java artifact covers `./mvnw test` on JDK 25 with Testcontainers.
 
 Artifacts are uploaded for passing and failing runs and retained for 30 days. Their generated filenames are ignored by Git; do not commit them into the source deliverable.
 

@@ -366,7 +366,7 @@ class ContractTest(unittest.TestCase):
             validate.validate_pair(self.specification, evidence)
 
     def test_claude_plugin_and_marketplace_are_valid(self):
-        self.assertEqual(validate.validate_claude_plugin(), (4, 1, 3))
+        self.assertEqual(validate.validate_claude_plugin(), (6, 1, 5))
         manifest = validate.load_json(ROOT / ".claude-plugin/plugin.json")
         marketplace = validate.load_json(ROOT / ".claude-plugin/marketplace.json")
         self.assertEqual(manifest["name"], "ship-club")
@@ -406,6 +406,7 @@ class ContractTest(unittest.TestCase):
             "export PYTHONDONTWRITEBYTECODE=1",
             "--plugin-dir \"$package_dir\"",
             "cp -R \"$ROOT/core\" \"$package_dir/core\"",
+            "cp \"$ROOT/garden\" \"$package_dir/garden\"",
             "/ship-club:ship specs/$spec_id.json",
             "ship-club:reviewer",
             "subagent_stats",
@@ -421,6 +422,45 @@ class ContractTest(unittest.TestCase):
             self.assertIn(requirement, runner)
         for selection in ("walking-skeleton", "bug-fix", "brownfield-feature", "greenfield-slice"):
             self.assertIn(selection, runner)
+    def test_garden_skills_use_real_cli_and_human_approval(self):
+        for adapter, marker in (("kimi", "${KIMI_SKILL_DIR}"), ("claude", "${CLAUDE_PLUGIN_ROOT}")):
+            with self.subTest(adapter=adapter):
+                skill_path = ROOT / "adapters" / adapter / "skills/garden/SKILL.md"
+                skill = skill_path.read_text(encoding="utf-8")
+                self.assertIn("/garden", skill)
+                self.assertIn("--phase baseline", skill)
+                self.assertIn("--phase final", skill)
+                self.assertIn("--approved-by", skill)
+                self.assertIn("Only when the user explicitly approves", skill)
+                if adapter == "kimi":
+                    validate.validate_skill_resources(skill_path)
+                else:
+                    validate.validate_claude_resources(skill_path)
+                self.assertIn(marker, skill)
+
+    def test_assemble_uses_native_heterogeneous_roster_and_real_handoffs(self):
+        core = (ROOT / "core/assembly.md").read_text(encoding="utf-8")
+        self.assertIn("every delegatable agent", core)
+        self.assertIn("Consensus does not establish correctness", core)
+        for adapter in ("kimi", "claude"):
+            with self.subTest(adapter=adapter):
+                skill = (ROOT / "adapters" / adapter / "skills/assemble/SKILL.md").read_text(encoding="utf-8")
+                self.assertIn("actual `Agent` tool", skill)
+                self.assertIn("every delegatable built-in and custom agent", skill)
+                self.assertIn("separate native `Agent` calls", skill)
+                self.assertIn("`not_run`", skill)
+                self.assertIn("never invent agreement", skill)
+
+    def test_claw_skill_is_portable_without_claiming_plugin_support(self):
+        self.assertEqual(validate.validate_claw_skills(), 1)
+        skill_path = ROOT / "adapters/claw/ship-club-garden/SKILL.md"
+        self.assertNotIn("whenToUse", validate.parse_frontmatter(skill_path))
+        skill = skill_path.read_text(encoding="utf-8")
+        self.assertIn("Reproduce → Change → Prove → Prevent → Remember", skill)
+        self.assertIn("Do not claim native Ship Club plugin or subagent support", skill)
+        self.assertIn("explicit human approval", skill)
+        self.assertNotIn("${KIMI_SKILL_DIR}", skill)
+        self.assertNotIn("${CLAUDE_PLUGIN_ROOT}", skill)
 
 
 if __name__ == "__main__":
