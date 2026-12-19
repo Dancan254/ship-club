@@ -28,12 +28,13 @@ Ship Club coordinates delivery; it does not replace tests, CI, code review, or h
 
 ## Status
 
-**v0.6.0 is the current release.** It adds Garden runtime proof, reviewed learning, a static Garden Wall, coordinator-mediated agent assembly, and a portable Kimi Claw Garden Skill. Ship Club is an evidence-first delivery toolkit, not a production-ready software factory.
+**v0.6.0 is the current release.** It adds Garden runtime proof, reviewed learning, a static Garden Wall, coordinator-mediated agent assembly, and a portable Kimi Claw Garden Skill. Ship Club is an evidence-first delivery toolkit, not a production-ready software factory. The **0.6.1 development candidate** fixes complete Kimi Skill argument forwarding and has passed interactive plugin acceptance; it is not yet released.
 
 | Proven | Not yet proven |
 | --- | --- |
-| 65 contract, adapter, Garden, and CI-verification tests plus structural validation | Production use and production deployment |
-| Real before/after Garden CLI proof plus schema-valid all-agent assemblies on Kimi Code 2.10.1 and Claude Code 2.1.352 | Automatic Agent-to-Claw sync and interactive Kimi plugin acceptance |
+| 66 contract, adapter, Garden, and CI-verification tests plus structural validation | Production use and production deployment |
+| Real before/after Garden CLI proof plus schema-valid all-agent assemblies on Kimi Code 2.10.1 and Claude Code 2.1.352 | Automatic Agent-to-Claw sync |
+| Interactive Kimi 0.6.1 plugin installation, Garden Wall, local upgrade, removal, restoration, and quoted multiword command forwarding | Unquoted multiword Kimi TUI slash-command forwarding |
 | Real Kimi Quick, specification-intake, Standard, and shared bug-fix/brownfield/greenfield runs | A complete high-risk Strict implementation and production rollout |
 | Quick installed-command delivery in 101 seconds without formal artifacts | Adapters beyond Kimi Code and Claude Code |
 | Real Claude walking-skeleton, bug-fix, brownfield, and greenfield runs plus installed-command intake | External adoption and broader workloads |
@@ -139,6 +140,14 @@ From Kimi Code:
 ```
 
 For a development checkout, use `/plugins install /absolute/path/to/ship-club` instead. The automated conformance runner exercises the same skills and reviewer directly. Interactive installation, discovery, upgrade, removal, and installed-command delivery are covered separately by the [acceptance guide](docs/acceptance.md) and [verified v0.3 lifecycle record](conformance/runs/v0.3/plugin-acceptance.md).
+
+Interactive acceptance also passed for the 0.6.1 development candidate, including Garden Wall generation and plugin removal/restoration; see the [v0.6 acceptance results](docs/acceptance-results-v0.6.md). When a Kimi TUI slash command has multiple arguments, quote the complete argument string:
+
+```text
+/ship-club-kimi:garden "wall /absolute/path/to/project"
+```
+
+The quoted form passed. In the tested host, the unquoted multiword command form dropped the path; native 0.6.1 Skill invocation without quotes did preserve the complete string.
 
 ### 3. Choose the delivery input
 
@@ -382,7 +391,9 @@ See the [conformance guide](conformance/README.md) for the scenario matrix and m
 - [x] Add a real concurrent HTTP idempotency example and portable Kimi Claw Garden Skill.
 - [x] Exercise a real all-agent native assembly on both Kimi Code and Claude Code with schema-valid handoffs and unchanged source files.
 - [x] Install and invoke the portable Garden Skill in Kimi-hosted Claw through its OpenClaw Skills catalog.
-- [ ] Exercise automatic Agent-to-Claw sync and interactive Kimi plugin acceptance during host acceptance.
+- [x] Exercise interactive Kimi plugin installation, Garden Wall generation, local upgrade, removal, restoration, and quoted multiword command forwarding on the 0.6.1 candidate.
+- [ ] Exercise automatic Agent-to-Claw sync during host acceptance.
+- [ ] Recheck unquoted multiword Kimi TUI slash-command forwarding if host behavior changes; the quoted form is currently required.
 - [x] Decide whether measurements justify parallel delivery: deferred because no measured bottleneck justifies its coordination cost.
 - [ ] Reconsider optional parallel work only if future sequential measurements demonstrate a suitable bottleneck.
 

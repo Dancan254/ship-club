@@ -37,6 +37,15 @@ These are sanitized observations from the v0.6 delivery, not a production-readin
 - The installed command generated `.ship-club/garden/wall.html` and ran Garden schema validation successfully.
 - The response explicitly distinguished detected commands from executed checks and reported zero proofs, learnings, and assemblies.
 
+## Installed interactive Kimi plugin lifecycle
+
+- Installing the **v0.6.0 release** in the interactive host exposed the Ship Club skills and native `reviewer` agent. The installed Garden `wall` workflow generated its Wall in a disposable fixture, and the managed-copy validator passed with `verification_maps=1, proofs=0, learnings=0, assemblies=0`.
+- The first unquoted v0.6.0 Skill invocation forwarded only `wall` and dropped the fixture path. Quoting the complete argument string preserved it. The cause was traced to all six Kimi skills using single named captures instead of the documented complete `$ARGUMENTS` value.
+- The local **0.6.1 candidate** corrected all six skills and added a regression test for complete argument preservation. Its **66 root tests**, repository contract validation, and `git diff --check` passed before this acceptance write-up.
+- Upgrading from the local source produced managed plugin version **0.6.1**, reported as enabled with state `ok`. The same unquoted Skill invocation then preserved `wall` and the complete fixture path. The managed Wall and validation passed again with the same record counts.
+- Native slash-command discovery was exercised separately. Unquoted command forwarding still supplied only `wall`; quoting the complete argument string supplied both `wall` and the fixture path. Only the quoted multiword TUI command form is accepted as passing evidence.
+- The host confirmed plugin removal and withdrew the `reviewer` profile. Reinstalling from the local source and reloading restored all six Ship Club skills and the reviewer. `/plugins info` confirmed the `local-path` source, managed plugin root, and original source; the restored managed manifest was **0.6.1**. Installation, upgrade, Garden Wall generation, removal, and restoration therefore passed interactively.
+
 ## Findings exercised by the native assemblies
 
 The advisory agents did not merely agree with the implementation. They identified the weak fixed-demo oracle and payload semantics. In the final Claude assembly, one agent performed an in-memory lock-bypass mutation: the ordinary concurrent-retry test passed 10/10 without the lock, while `test_fixed_lock_blocks_second_check_and_create` failed 10/10. This supported changing the documented Garden final proof to the complete test suite containing the discriminating lock-contention regression. Agent agreement itself was not used as verification.
@@ -52,7 +61,8 @@ The advisory agents did not merely agree with the implementation. They identifie
 
 ## Remaining host acceptance and limits
 
-- Kimi interactive plugin installation, command discovery, upgrade, and removal remain separate TUI acceptance steps; the native Skill delegation itself passed.
 - Automatic Agent-to-Claw sync was not observed and remains unproven; host-local Claw installation and invocation passed.
-- These controlled assemblies do not establish production readiness, safe autonomous deployment, complete high-risk Strict delivery, or reliability across larger repositories.
+- Quote the complete argument string for multiword Kimi TUI slash commands. That form passed; the tested unquoted command form dropped the path and is not claimed as passing. The 0.6.1 native Skill invocation itself accepted the unquoted complete string.
+- The 0.6.1 argument-forwarding fix and its interactive acceptance are local and unreleased at the time of this record.
+- These controlled assemblies and plugin lifecycle checks do not establish production readiness, safe autonomous deployment, complete high-risk Strict delivery, or reliability across larger repositories.
 - The idempotency example remains single-process and in-memory. It does not prove distributed idempotency, durable replay, crash recovery, authentication, or exactly-once external side effects.
