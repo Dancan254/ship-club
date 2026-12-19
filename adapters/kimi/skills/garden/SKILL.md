@@ -2,13 +2,11 @@
 name: garden
 description: Build runtime proof, durable prevention, reviewed learning records, and a local Garden Wall for a repository
 whenToUse: When the user asks to initialize Garden, prove a fix, learn from a correction, create a guardrail, or show the Garden Wall
-arguments:
-  - request
 ---
 
 Handle this Garden request:
 
-$request
+$ARGUMENTS
 
 Read `${KIMI_SKILL_DIR}/../../../../core/learning-loop.md`. Use the executable `${KIMI_SKILL_DIR}/../../../../garden` and validator `${KIMI_SKILL_DIR}/../../../../scripts/validate.py`. The target project is the current repository unless the user supplies another path. Garden state belongs in that project's `.ship-club/garden/` directory.
 

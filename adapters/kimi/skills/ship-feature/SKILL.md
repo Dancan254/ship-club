@@ -3,13 +3,11 @@ name: ship-feature
 description: Deliver a specification or natural-language request with proportional planning, verification, independent review where required, and honest evidence
 type: prompt
 whenToUse: When the user asks to implement a feature or fix using Ship Club
-arguments:
-  - request
 ---
 
 Deliver the following specification path or natural-language request using Ship Club's proportional lifecycle:
 
-$request
+$ARGUMENTS
 
 Read `${KIMI_SKILL_DIR}/../../../../core/lifecycle.md` and `${KIMI_SKILL_DIR}/../../../../core/definition-of-done.md`. They define the current gates. Never rewrite acceptance criteria to match an implementation, and never invent checks, reviews, commits, or other evidence.
 

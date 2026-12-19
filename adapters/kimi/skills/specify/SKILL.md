@@ -3,13 +3,11 @@ name: specify
 description: Turn a natural-language request into an appropriately rigorous Ship Club delivery input, with a reviewed specification for Standard or Strict work
 type: prompt
 whenToUse: When the user wants to define a feature, fix, or delivery specification before implementation
-arguments:
-  - request
 ---
 
 Turn the following request into a Ship Club delivery input without implementing it:
 
-$request
+$ARGUMENTS
 
 ## Inspect before writing
 

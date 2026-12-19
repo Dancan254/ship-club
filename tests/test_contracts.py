@@ -154,6 +154,21 @@ class ContractTest(unittest.TestCase):
         self.assertIn("Ask the user to resolve material ambiguity", specify)
         self.assertIn("before invoking `ship-feature`", specify)
 
+    def test_kimi_skills_preserve_complete_argument_strings(self):
+        for name in (
+            "specify",
+            "ship-feature",
+            "incremental-commit",
+            "endgame",
+            "garden",
+            "assemble",
+        ):
+            with self.subTest(skill=name):
+                skill = (ROOT / "adapters/kimi/skills" / name / "SKILL.md").read_text(encoding="utf-8")
+                frontmatter = skill.split("---", 2)[1]
+                self.assertIn("$ARGUMENTS", skill)
+                self.assertNotIn("\narguments:\n", frontmatter)
+
     def test_ci_actions_are_pinned_to_full_commit_shas(self):
         workflow = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
         actions = re.findall(r"uses:\s*([^\s]+)", workflow)

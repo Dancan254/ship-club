@@ -3,11 +3,11 @@ name: incremental-commit
 description: Create an authorized atomic Git commit only after verifying a coherent Ship Club delivery slice
 type: prompt
 whenToUse: When the user explicitly asks Ship Club to commit a verified implementation slice
-arguments:
-  - summary
 ---
 
-Create an atomic commit for the current verified slice. The requested summary is: `$summary`.
+Create an atomic commit for the current verified slice. The requested summary is:
+
+$ARGUMENTS
 
 1. Confirm that the user explicitly authorized a Git commit. If not, do not commit; provide a proposed message only.
 2. Read applicable `AGENTS.md` files and inspect `git status`, the unstaged diff, the staged diff, and recent commit-message style.

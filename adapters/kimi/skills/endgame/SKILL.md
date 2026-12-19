@@ -3,11 +3,13 @@ name: endgame
 description: Run Ship Club's final evidence, verification, review, and Definition of Done gate without hiding failures
 type: prompt
 whenToUse: When implementation is complete and the user wants final delivery verification or an evidence verdict
-arguments:
-  - spec_path
 ---
 
-Run Endgame for the Standard or Strict specification at `$spec_path`. Quick deliveries use their concise Tested report and do not create a formal Endgame artifact. This is a verification gate, not permission to rewrite the implementation silently.
+Run Endgame for the Standard or Strict specification identified by this input (a path, optionally followed by instructions):
+
+$ARGUMENTS
+
+Quick deliveries use their concise Tested report and do not create a formal Endgame artifact. This is a verification gate, not permission to rewrite the implementation silently.
 
 ## Reconstruct the deliverable
 

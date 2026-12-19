@@ -2,13 +2,11 @@
 name: assemble
 description: Assemble all available native subagents for a coordinator-mediated advisory round with recorded handoffs
 whenToUse: When the user says agents assemble, asks to assemble the agent team, or requests perspectives from all available agents
-arguments:
-  - request
 ---
 
 Coordinate this agent assembly:
 
-$request
+$ARGUMENTS
 
 Read `${KIMI_SKILL_DIR}/../../../../core/assembly.md` and follow it exactly. This request explicitly authorizes native delegation, but not Git mutations, publishing, deployment, or other high-impact actions.
 
