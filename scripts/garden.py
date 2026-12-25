@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 import argparse
+import getpass
 import html
 import json
 import os
@@ -42,6 +43,16 @@ class GardenError(ValueError):
 
 def timestamp():
     return datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+
+
+def confirm_human(phrase, subject):
+    if not sys.stdin.isatty():
+        raise GardenError(f"{subject} needs a person at an interactive terminal; agents and scripts cannot approve")
+    print(f"With great power comes human approval.\nType '{phrase}' to approve {subject}: ", end="", flush=True)
+    if sys.stdin.readline().strip() != phrase:
+        raise GardenError("Approval declined; nothing was approved")
+    configured = subprocess.run(["git", "config", "user.name"], capture_output=True, text=True, check=False)
+    return configured.stdout.strip() or getpass.getuser()
 
 
 def load_json(path):
@@ -278,17 +289,25 @@ def prove(args):
     path = state_path(project) / "proofs" / f"{args.id}.json"
     with project_lock(project):
         if args.phase == "baseline":
+            if not args.command:
+                raise GardenError("--command is required for the baseline")
             if path.exists():
                 raise GardenError(f"Proof already exists: {path}; choose a new ID to preserve its baseline")
+            baseline = execute(project, args.command, args.summary, args.timeout)
+            if baseline["exit_code"] == 0:
+                raise GardenError(
+                    "Baseline passed, so it does not reproduce a defect; no proof was recorded. "
+                    "Use a command that fails while the defect exists"
+                )
             now = timestamp()
             proof = {
-                "schema_version": "1.0",
+                "schema_version": "1.1",
                 "id": args.id,
                 "summary": args.proof_summary,
                 "created_at": now,
                 "updated_at": now,
                 "status": "baselined",
-                "baseline": execute(project, args.command, args.summary, args.timeout),
+                "baseline": baseline,
             }
             if args.journey:
                 proof["journey"] = args.journey
@@ -296,7 +315,10 @@ def prove(args):
             proof = load_json(path)
             if proof.get("status") not in {"baselined", "proved", "blocked"} or "baseline" not in proof:
                 raise GardenError(f"Proof has no usable baseline: {path}")
-            proof["final"] = execute(project, args.command, args.summary, args.timeout)
+            command = proof["baseline"]["command"]
+            if args.command and args.command != command:
+                raise GardenError(f"The final phase must rerun the baseline command: {command}")
+            proof["final"] = execute(project, command, args.summary, args.timeout)
             proof["status"] = "proved" if proof["final"]["exit_code"] == 0 else "blocked"
             proof["updated_at"] = timestamp()
 
@@ -339,7 +361,7 @@ def require_proved_proof(proof, proof_id):
     allowed = required | {"journey"}
     valid = isinstance(proof, dict) and required <= set(proof) and set(proof) <= allowed
     if valid:
-        valid = proof["schema_version"] == "1.0" and proof["id"] == proof_id and proof["status"] == "proved"
+        valid = proof["schema_version"] == "1.1" and proof["id"] == proof_id and proof["status"] == "proved"
     if valid:
         valid = all(
             isinstance(proof[field], str) and bool(proof[field].strip())
@@ -349,6 +371,8 @@ def require_proved_proof(proof, proof_id):
         valid = isinstance(proof["journey"], str) and bool(IDENTIFIER.fullmatch(proof["journey"]))
     if valid:
         valid = valid_observation(proof["baseline"]) and valid_observation(proof["final"])
+    if valid:
+        valid = proof["baseline"]["status"] == "failed" and proof["baseline"]["command"] == proof["final"]["command"]
     if not valid:
         raise GardenError("Active prevention requires a structurally valid proved runtime proof with baseline and final observations")
     if proof["final"]["status"] != "passed" or proof["final"]["exit_code"] != 0:
@@ -376,19 +400,15 @@ def learn_locked(args, project):
     if args.kind == "documentation" and args.approve and not args.documentation_reason:
         raise GardenError("Active documentation-only prevention requires --documentation-reason")
     if args.approve:
-        if not args.approved_by:
-            raise GardenError("Active prevention requires --approved-by to identify the human approver")
         if not args.check:
             raise GardenError("Active prevention requires --check")
         require_proved_proof(proof, args.proof)
         if not artifact_path.is_file():
             raise GardenError(f"Prevention artifact does not exist: {artifact}")
-    elif args.approved_by:
-        raise GardenError("--approved-by requires --approve")
 
     now = timestamp()
     learning = {
-        "schema_version": "1.0",
+        "schema_version": "1.1",
         "id": args.id,
         "lesson": args.lesson,
         "correction": args.correction,
@@ -407,11 +427,12 @@ def learn_locked(args, project):
         learning["prevention"]["documentation_reason"] = args.documentation_reason
 
     if args.approve:
+        approver = confirm_human(args.id, f"learning {args.id}")
         check = execute(project, args.check, "Prevention check executed by garden learn", args.timeout)
         learning["check"] = check
         if check["status"] == "passed":
             learning["status"] = "active"
-            learning["approval"] = {"approved_by": args.approved_by, "approved_at": now}
+            learning["approval"] = {"approved_by": approver, "approved_at": now, "method": "interactive_terminal"}
 
     write_json(path, learning)
     print(f"Learning {learning['status']}: {path}")
@@ -555,7 +576,7 @@ def parser():
     prove_parser.add_argument("--id", required=True)
     prove_parser.add_argument("--phase", choices=("baseline", "final"), required=True)
     prove_parser.add_argument("--proof-summary", required=True, help="What this before/after pair demonstrates")
-    prove_parser.add_argument("--command", required=True)
+    prove_parser.add_argument("--command", help="Required for the baseline; the final phase reruns the same command")
     prove_parser.add_argument("--summary", required=True, help="Observed meaning of this command result")
     prove_parser.add_argument("--journey")
     prove_parser.add_argument("--timeout", type=int, default=300)
@@ -574,7 +595,6 @@ def parser():
     learn_parser.add_argument("--occurrences", type=int, default=1)
     learn_parser.add_argument("--check")
     learn_parser.add_argument("--approve", action="store_true")
-    learn_parser.add_argument("--approved-by")
     learn_parser.add_argument("--timeout", type=int, default=300)
     learn_parser.add_argument("--force", action="store_true")
     learn_parser.set_defaults(function=learn)

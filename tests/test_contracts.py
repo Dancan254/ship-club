@@ -116,17 +116,7 @@ class ContractTest(unittest.TestCase):
             self.assertNotIn(f"  - {tool}\n", frontmatter)
 
     def test_review_receives_the_complete_diff_without_shell_access(self):
-        workflow = (
-            ROOT / "adapters/kimi/skills/ship-feature/SKILL.md"
-        ).read_text(encoding="utf-8")
         reviewer = (ROOT / "adapters/kimi/agents/reviewer.md").read_text(encoding="utf-8")
-        for requirement in (
-            "complete final diff",
-            "including untracked files",
-            ".ship-club/reviews/",
-            "Do not ask the reviewer to run Git",
-        ):
-            self.assertIn(requirement, workflow)
         self.assertIn("return `not_run`", reviewer)
 
     def test_skill_resources_resolve_from_the_supported_placeholder(self):
@@ -394,19 +384,31 @@ class ContractTest(unittest.TestCase):
         self.assertEqual(tools, {"Read", "Grep", "Glob"})
         self.assertIn("return `not_run`", reviewer.read_text(encoding="utf-8"))
 
-    def test_claude_review_uses_native_agent_and_complete_diff(self):
-        workflow = (
-            ROOT / "adapters/claude/skills/ship-feature/SKILL.md"
-        ).read_text(encoding="utf-8")
-        for requirement in (
-            "complete final diff",
-            "including untracked files",
-            ".ship-club/reviews/",
-            "Agent tool",
-            "ship-club:reviewer",
-            "Do not ask the reviewer to run Git",
-        ):
-            self.assertIn(requirement, workflow)
+    def test_agents_hand_verification_to_the_factory(self):
+        for adapter in ("claude", "kimi"):
+            with self.subTest(adapter=adapter):
+                skills = ROOT / "adapters" / adapter / "skills"
+                workflow = (skills / "ship-feature/SKILL.md").read_text(encoding="utf-8")
+                gate = (skills / "endgame/SKILL.md").read_text(encoding="utf-8")
+                self.assertIn("never write or edit `<spec-id>.evidence.json`", workflow)
+                self.assertIn("separate read-only reviewer process", workflow)
+                self.assertIn("never run it for them", workflow)
+                self.assertIn(f"endgame <specification> --reviewer {adapter}", gate)
+
+    def test_self_reported_verified_evidence_is_rejected(self):
+        with self.assertRaisesRegex(validate.ContractError, "Self-reported"):
+            validate.validate_pair(self.specification, self.verified_evidence())
+        archived = ROOT / "conformance/runs/v0.5/bug-fix-slugify"
+        arguments = ["validate.py", "--spec", str(archived / "specification.json"), "--evidence", str(archived / "evidence.json")]
+        with mock.patch("sys.argv", arguments):
+            with self.assertRaisesRegex(validate.ContractError, "Self-reported"):
+                validate.main()
+
+    def test_conformance_runners_record_real_rework(self):
+        for adapter in ("claude", "kimi"):
+            runner = (ROOT / f"scripts/{adapter}-conformance.sh").read_text(encoding="utf-8")
+            self.assertIn('"rework_loops": evidence["rework_loops"]', runner)
+            self.assertIn('ship-club" audit', runner)
 
     def test_claude_resources_resolve_from_the_plugin_placeholder(self):
         skill = ROOT / "adapters/claude/skills/ship-feature/SKILL.md"
@@ -423,8 +425,6 @@ class ContractTest(unittest.TestCase):
             "cp -R \"$ROOT/core\" \"$package_dir/core\"",
             "cp \"$ROOT/garden\" \"$package_dir/garden\"",
             "/ship-club:ship specs/$spec_id.json",
-            "ship-club:reviewer",
-            "subagent_stats",
             "cache_creation_input_tokens",
             "validate_run_record(record)",
             "[[ $(git rev-parse HEAD) == \"$baseline_head\" ]]",
@@ -432,11 +432,11 @@ class ContractTest(unittest.TestCase):
             "unrelated_before=$(sha256sum",
             "Temporary review artifacts remain in .ship-club",
             "including no added test files",
-            "Provide the complete review patch inline",
         ):
             self.assertIn(requirement, runner)
         for selection in ("walking-skeleton", "bug-fix", "brownfield-feature", "greenfield-slice"):
             self.assertIn(selection, runner)
+
     def test_garden_skills_use_real_cli_and_human_approval(self):
         for adapter, marker in (("kimi", "${KIMI_SKILL_DIR}"), ("claude", "${CLAUDE_PLUGIN_ROOT}")):
             with self.subTest(adapter=adapter):
@@ -445,7 +445,7 @@ class ContractTest(unittest.TestCase):
                 self.assertIn("/garden", skill)
                 self.assertIn("--phase baseline", skill)
                 self.assertIn("--phase final", skill)
-                self.assertIn("--approved-by", skill)
+                self.assertIn("Never run `--approve` yourself", skill)
                 self.assertIn("Only when the user explicitly approves", skill)
                 if adapter == "kimi":
                     validate.validate_skill_resources(skill_path)

@@ -40,21 +40,20 @@ Record a baseline before editing:
   --phase baseline \
   --proof-summary "Concurrent retries must not duplicate an operation" \
   --journey retry-operation \
-  --command "python3 demo.py broken" \
+  --command "python3 demo.py verify" \
   --summary "Two stored operations were observed"
 ```
 
-A baseline can pass or fail. A passing reproduction may assert the incorrect count; a failing baseline may be a new regression test. Garden records what actually happened rather than requiring a theatrical failure.
+The baseline must fail. Garden refuses a command that already passes, because it does not reproduce anything. To prove a wrong count, assert the right one.
 
-After the smallest fix and its normal Ship Club checks, record final behavior:
+After the smallest fix and its normal Ship Club checks, record final behavior. Garden reruns the baseline command, so a different command cannot stand in for it:
 
 ```bash
 /path/to/ship-club/garden prove . \
   --id concurrent-retry \
   --phase final \
   --proof-summary "Concurrent retries must not duplicate an operation" \
-  --command "python3 -m unittest discover -s tests -v" \
-  --summary "The real HTTP lock-contention regression and complete suite passed"
+  --summary "The same check now observes one stored operation"
 ```
 
 The final command's zero exit and the existing baseline produce `proved`. A nonzero exit produces `blocked` and a nonzero Garden exit while preserving the record. Baselines cannot be silently overwritten. Commands run with stdin closed and a configurable timeout; a timeout is reported without inventing an exit code.
@@ -88,12 +87,12 @@ Activation is a separate, explicit human decision:
   --artifact tests/test_idempotency.py \
   --prevention-summary "Real concurrent HTTP requests exercise the original defect" \
   --check "python3 -m unittest discover -s tests -v" \
-  --approve --approved-by "Human name" --force
+  --approve --force
 ```
 
 Activation requires all of the following:
 
-- specific human approval and a supplied approver name;
+- a person confirming the specific learning by typing its ID at an interactive terminal; agents and scripts are refused, and the name comes from Git configuration;
 - a `proved` linked runtime record;
 - an artifact inside the target project;
 - a passing executable prevention check.

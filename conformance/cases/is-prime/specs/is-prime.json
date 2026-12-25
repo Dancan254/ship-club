@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "id": "is-prime",
   "title": "Implement integer primality testing",
   "problem": "The is_prime function exists but raises NotImplementedError, so callers cannot determine whether an integer is prime.",
@@ -44,5 +44,28 @@
     "avoid": [
       "development-skills:spring-scaffold"
     ]
-  }
+  },
+  "lane": "standard",
+  "checks": [
+    {
+      "id": "unit-tests",
+      "command": "python3 -m unittest discover -s tests -v",
+      "criteria": [
+        "AC-1",
+        "AC-2"
+      ],
+      "baseline": "fail"
+    },
+    {
+      "id": "public-import",
+      "command": "python3 -c 'from src.number_utils import is_prime; assert is_prime(97) is True; assert is_prime(91) is False'",
+      "criteria": [
+        "AC-3"
+      ],
+      "baseline": "fail"
+    }
+  ],
+  "protected_paths": [
+    "tests"
+  ]
 }

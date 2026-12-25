@@ -8,7 +8,7 @@ Ship Club can leave a repository harder to break without turning every delivery 
 
 ## Runtime proof
 
-`garden prove` executes an explicitly supplied command in the target repository and records its actual exit code and duration. A baseline may pass or fail: a passing baseline can demonstrate a measurable defect such as duplicate counts, latency, or an incorrect response. A final observation becomes `proved` only when a baseline exists and the final command exits zero. A passing command is not proof of unrelated acceptance criteria.
+`garden prove` executes an explicitly supplied command in the target repository and records its actual exit code and duration. The baseline must fail: a command that passes while the defect exists does not reproduce it. For a wrong count, latency, or response, assert the correct value. The final phase reruns that same command, and the record becomes `proved` only when it exits zero. A passing command is not proof of unrelated acceptance criteria.
 
 Keep secrets and raw session traces out of Garden records. Commands and concise observed summaries belong in the report; sensitive output does not.
 
@@ -21,7 +21,7 @@ Prefer the strongest practical constraint:
 3. Automated regression test that exercises the original behavior.
 4. Documentation only when an executable constraint is impractical; record why.
 
-A learning starts as `proposed`. It becomes `active` only when the human explicitly approves it, the referenced proof is `proved`, the artifact exists inside the repository, and its prevention check passes. Documentation-only prevention requires a reason. Agents must not silently rewrite project instructions, CI, or their own skills and call that learning.
+A learning starts as `proposed`. It becomes `active` only when a person approves it by typing its ID at an interactive terminal, the referenced proof is `proved`, the artifact exists inside the repository, and its prevention check passes. Documentation-only prevention requires a reason. Agents must not silently rewrite project instructions, CI, or their own skills and call that learning.
 
 A learning record is a reviewable claim about a correction, not a guarantee that a whole defect class is impossible. Repeated occurrences are recorded separately so rework remains visible.
 

@@ -22,7 +22,7 @@ Quick removes formal artifacts, not verification. It must not produce a `verifie
 
 For Quick, clarify the natural-language request and smallest useful outcome without creating a specification. For Standard and Strict, create or read a machine-readable specification with a problem, desired outcome, non-goals, constraints, acceptance criteria, and concrete verification methods.
 
-**Gate:** Material ambiguity is resolved. Standard and Strict specifications are reviewed by the requester. Strict also has an approved implementation plan before editing.
+**Gate:** Material ambiguity is resolved. Standard and Strict specifications are reviewed by the requester. Strict also has a plan approved by a person through `ship-club approve` before editing; changing the specification invalidates that approval.
 
 ## 2. Escalate when evidence changes
 
@@ -34,7 +34,7 @@ Move to a stricter lane when the work reveals expanding scope, multiple modules,
 
 Inspect repository instructions, Git state, recent history, existing implementation, and established test commands. Run a focused smoke check before editing when the project is runnable. Preserve unrelated user changes.
 
-**Gate:** Pre-existing failures are distinguished from failures introduced by the change. Standard and Strict record baseline observations separately from final checks.
+**Gate:** Pre-existing failures are distinguished from failures introduced by the change. For Standard and Strict, the factory runs the declared checks on the base commit; at least one must fail there.
 
 ## 4. Plan the smallest coherent slice
 
@@ -58,13 +58,15 @@ Inspect the complete diff and repository status. Remove unrelated edits, generat
 
 Quick inspects the final diff and reports **Tested** only after relevant checks pass. It does not require independent review unless requested or mandated.
 
-For Standard and Strict, a fresh reviewer compares the specification, complete final diff, and evidence. The calling agent supplies actual patch text or a temporary readable diff artifact, including untracked files; a reviewer without shell access is never expected to run Git. The reviewer does not edit the implementation.
+For Standard and Strict, a fresh reviewer compares the specification, complete final diff, and evidence. `ship-club endgame` starts the reviewer in a separate read-only process and supplies the patch, including untracked files. The reviewer does not edit the implementation.
 
 **Gate:** For a `verified` claim, independent review is clean and blocking or major findings are resolved with affected checks rerun. Agent review supplements rather than replaces CI and human judgment.
 
 ## 8. Run Endgame for Standard and Strict
 
 Endgame verifies the complete deliverable: all criteria, broader relevant tests, build and static checks, real end-to-end behavior, final diff, documentation, rollout, and rollback where relevant.
+
+`ship-club endgame` runs the declared checks and writes the evidence. The delivering agent never does.
 
 **Gate:** The evidence contract is complete and consistent, every required check passed, the final review is clean, and anything unverified is explicit. Quick uses its concise final report instead of formal Endgame.
 

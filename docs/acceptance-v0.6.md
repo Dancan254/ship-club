@@ -44,21 +44,22 @@ cd .work/manual/garden
   --description "Concurrent retries create one operation"
 ```
 
-Record the real baseline and final behavior:
+Break the example, record the failing baseline, then restore it and record the final behavior:
 
 ```bash
+sed -i 's/^IDEMPOTENT = True/IDEMPOTENT = False/' app.py
 ../../../garden prove . --id concurrent-retry --phase baseline \
   --proof-summary "Concurrent retries must not duplicate an operation" \
-  --journey retry-operation --command "python3 demo.py broken" \
+  --journey retry-operation --command "python3 demo.py verify" \
   --summary "Broken mode reproduced two stored operations"
 
+sed -i 's/^IDEMPOTENT = False/IDEMPOTENT = True/' app.py
 ../../../garden prove . --id concurrent-retry --phase final \
   --proof-summary "Concurrent retries must not duplicate an operation" \
-  --command "python3 -m unittest discover -s tests -v" \
-  --summary "The real HTTP lock-contention regression and complete five-test suite passed"
+  --summary "The same check now observes one stored operation"
 ```
 
-Inspect `.ship-club/garden/proofs/concurrent-retry.json`. Both exit codes must be zero and status must be `proved`. The passing baseline is meaningful because its real output demonstrates two operations.
+Inspect `.ship-club/garden/proofs/concurrent-retry.json`. The baseline exit code must be nonzero, the final one zero, both with the same command, and status must be `proved`.
 
 Create a proposal:
 
@@ -70,7 +71,7 @@ Create a proposal:
   --prevention-summary "Real concurrent HTTP requests exercise the original defect"
 ```
 
-Confirm status is `proposed` and no approval exists. If you personally approve this specific learning, activate it with your own name:
+Confirm status is `proposed` and no approval exists. If you personally approve this specific learning, activate it in your own terminal and type its ID when asked:
 
 ```bash
 ../../../garden learn . --id idempotent-retry \
@@ -79,7 +80,7 @@ Confirm status is `proposed` and no approval exists. If you personally approve t
   --proof concurrent-retry --kind test --artifact tests/test_idempotency.py \
   --prevention-summary "Real concurrent HTTP requests exercise the original defect" \
   --check "python3 -m unittest discover -s tests -v" \
-  --approve --approved-by "Your real name" --force
+  --approve --force
 ```
 
 Then render and validate:

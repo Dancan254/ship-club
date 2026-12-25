@@ -29,13 +29,13 @@ A change is done only when the rules for its selected lane and every applicable 
 - Every acceptance criterion maps to observed verification evidence.
 - Independent review completed and all blocking or major findings were addressed.
 - The specification and evidence contracts are complete and consistent.
-- Endgame passed on the final deliverable.
+- `ship-club endgame` or `ship-club run` recorded `verified` for the final deliverable, and nothing changed afterwards.
 - The result is reported as **Verified** only when every required gate passed.
 
 ## Strict
 
 - Every Standard requirement passed.
-- A human approved the implementation plan before editing.
+- A person approved the current specification and plan at an interactive terminal before editing.
 - Security, compatibility, migration, concurrency, or other relevant threat and failure modes were addressed with concrete checks.
 - Credible rollout and rollback considerations are recorded.
 - Production release remains a separate, explicit human decision.
@@ -44,4 +44,4 @@ A change is done only when the rules for its selected lane and every applicable 
 
 When CI-backed evidence is claimed, the verification artifact comes from the actual CI run, names the exact commit and executed checks, and links to that run. A GitHub artifact attestation, when present, authenticates the artifact's origin; it does not prove that the implementation meets every product requirement.
 
-A model saying "done" is not evidence. A successful import or compilation alone is not end-to-end verification. A structurally valid evidence document proves schema consistency only; reproducible checks and CI establish confidence in its contents.
+A model saying "done" is not evidence. A successful import or compilation alone is not end-to-end verification. A structurally valid evidence document proves consistency only; `ship-club audit` and CI rerun the checks it claims.

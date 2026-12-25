@@ -75,7 +75,7 @@ Evidence should be proportional too:
 
 The v0.4 Kimi adapter lets `/ship-club-kimi:ship` accept either a specification path or a natural-language request. It selects a lane from the request and repository context, explains the choice briefly, and escalates when evidence changes. Explicit user instructions such as “use Strict” take priority. `/ship-club-kimi:spec` clarifies a request without implementing it and produces a specification only for Standard or Strict work.
 
-No second agent, dashboard, parallel execution system, or new CLI is needed for this redesign. The first implementation should reuse the existing plugin, schemas, reviewer, and Endgame skill.
+The v0.4 redesign added no CLI. Version 0.7 did, because agent-written evidence could claim `verified` without any check running; see [how the factory works](factory.md).
 
 ## Sequential remains the default
 

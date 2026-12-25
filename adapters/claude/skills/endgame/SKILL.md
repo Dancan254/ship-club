@@ -6,35 +6,20 @@ argument-hint: "[specification path]"
 
 Run Endgame for the Standard or Strict specification at `$ARGUMENTS`. Quick deliveries use their concise Tested report and do not create a formal Endgame artifact. This is a verification gate, not permission to rewrite the implementation silently.
 
-## Reconstruct the deliverable
+## Run the gate
 
-1. Read the specification, its `<spec-id>.evidence.json` document, applicable `AGENTS.md` and `CLAUDE.md` files, and `${CLAUDE_PLUGIN_ROOT}/core/definition-of-done.md`.
-2. Inspect the final diff and Git state. Identify unrelated files, generated artifacts, and changes to tests or CI that could weaken the gate.
-3. Confirm that every criterion in the specification has exactly one corresponding evidence entry. Missing, extra, failed, or unverified criteria prevent a `verified` verdict.
+1. Read the specification and `${CLAUDE_PLUGIN_ROOT}/core/definition-of-done.md`. Inspect the final diff for unrelated files and for changes to tests or CI that could weaken the gate.
+2. From the repository root, run:
 
-## Verify the real result
+   ```bash
+   "${CLAUDE_PLUGIN_ROOT}/ship-club" endgame <specification> --reviewer claude
+   ```
 
-Run the relevant final checks on the actual deliverable, including:
+   Pass `--base <commit>` when the work includes commits made after the starting point. Allow the command up to 10 minutes, or run it in the background, because it waits for the reviewer.
+3. Report its result as it is. Exit 0 means `verified`. Exit 1 means `blocked`, with the reasons printed and recorded.
 
-- Focused acceptance checks.
-- The relevant broader test suite.
-- Build, type, lint, or security checks established by the project.
-- A real end-to-end exercise through the user-facing or operational interface where practical.
+The command owns the verdict: it runs the baseline and final checks, starts the reviewer in a separate process, and writes `<spec-id>.evidence.json`. Never create, edit, or delete that file, and never describe a delivery as verified when the command did not say so. If the command cannot run, for example because `jsonschema` is missing, report the delivery as unverified and say why.
 
-Do not claim a command passed unless it was actually executed and succeeded. Do not replace a failing end-to-end check with an import or compilation check. If the standard verification route is blocked, report the blocker rather than silently substituting a smaller deliverable.
+A `verified` result covers the declared checks on the recorded content. Any later edit invalidates it, so run Endgame again. Anyone can reproduce it with `"${CLAUDE_PLUGIN_ROOT}/ship-club" audit <specification>`.
 
-Check that the independent review is clean and still applies to the final result. If implementation changed after review, request a fresh `ship-club:reviewer` pass through the Agent tool. Do not treat reviewer approval as a substitute for CI or human acceptance.
-
-## Update evidence honestly
-
-Update the evidence document with the actual final checks and review outcome. Use file-editing tools rather than a shell heredoc, then run the repository validator as a standalone command without chaining cleanup or unrelated actions. Keep any scratch files inside the fixture or project, not in `/tmp` or another external location.
-
-Set `status` to `verified` only when:
-
-- Every criterion is `verified` and has concrete evidence.
-- At least one real final check passed and every entry in `checks` has `status: passed` and `exit_code: 0`.
-- Historical pre-implementation failures are preserved separately in `baseline`; a resolved baseline failure does not prevent verification.
-- Review is `clean` with no unresolved blocker or major finding.
-- No known failed or unrun required check remains.
-
-Otherwise use `in_progress` or `blocked`, populate limitations or blockers accurately, and explain what remains. A structurally valid evidence file is not itself proof that the underlying claims are true.
+When it passes, close with the line the factory prints: "I finally rest, and watch the sunset." When it blocks, skip the theatrics and lead with the cause.

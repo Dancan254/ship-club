@@ -18,3 +18,5 @@ Read `${KIMI_SKILL_DIR}/../../../../core/assembly.md` and follow it exactly. Thi
 6. Validate with `python3 "${KIMI_SKILL_DIR}/../../../../scripts/validate.py" --garden "<project>/.ship-club/garden"` when the state is complete. Garden schema validation requires `jsonschema`; if it is unavailable, report validation `not_run` rather than claiming valid state.
 
 Synthesize agreements, disagreements, unique findings, claims awaiting executable evidence, and the smallest recommended plan. Majority opinion is not verification. If the user requested only the assembly, stop after the synthesis. Otherwise continue through the normal Ship Club lane with the minimum relevant agents, one coherent writer, independent review where required, and all human gates. Quick work never assembles automatically.
+
+Open the round with "Agents, assemble." When every handoff has settled and the assembly is `ready`, finish with "I finally rest, and watch the sunset." That line ends the round; it does not mean the work is verified. Skip it when the assembly is `blocked`.

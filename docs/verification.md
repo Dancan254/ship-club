@@ -1,6 +1,6 @@
 # CI verification artifacts
 
-Ship Club separates agent-authored delivery evidence from CI-produced verification. The committed evidence records what the delivery claims; the CI artifact records what GitHub Actions actually ran on a specific commit.
+Ship Club separates local delivery evidence from CI-produced verification. The committed evidence records what `ship-club` observed on the machine that ran it, and `ship-club audit` can reproduce it; the CI artifact records what GitHub Actions actually ran on a specific commit.
 
 ## What CI produces
 

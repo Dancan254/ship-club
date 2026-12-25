@@ -1,6 +1,6 @@
 # Claude Code adapter
 
-The v0.6 development adapter packages six native skills, five user commands, and an independent reviewer subagent. It uses Claude Code's existing skill and agent catalogs rather than maintaining parallel registries.
+The adapter packages six native skills, five user commands, and an independent reviewer subagent. It uses Claude Code's existing skill and agent catalogs rather than maintaining parallel registries.
 
 **Support status:** supported for the documented contract after four final shared conformance runs and persistent installation acceptance. Production readiness and complete high-risk Strict rollout remain unproven.
 
@@ -19,7 +19,7 @@ The manifest and component layout follow the [official Claude Code plugin docume
 
 ## Install the plugin
 
-Prerequisites: Git, Python 3, and Claude Code installed and authenticated. The conformance evidence for this adapter uses Claude Code 2.1.346. `jsonschema` is required for Garden/assembly schema validation and Ship Club's own validation and tests; the Garden CLI itself uses only the Python standard library.
+Prerequisites: Git, Python 3, and Claude Code installed and authenticated. The conformance evidence for this adapter uses Claude Code 2.1.346. `jsonschema` is required for Standard and Strict delivery, Garden validation, and Ship Club's own tests; the Garden CLI itself uses only the Python standard library.
 
 From Claude Code, install from the Ship Club marketplace:
 
@@ -74,7 +74,7 @@ For a bounded, reversible fix, use natural language and Quick:
 
 Quick reports **Tested** after focused checks and final-diff inspection. It does not create a specification, structured evidence file, independent review, or formal Endgame unless the user or repository requires them. Standard and Strict require those formal gates before claiming **Verified**. Any lane escalates when evidence reveals greater uncertainty or blast radius.
 
-For complex work, start Claude with `claude --permission-mode plan` or enter Plan mode before invoking the command. Strict always requires human plan approval before implementation. Plan approval remains with the user.
+For complex work, start Claude with `claude --permission-mode plan` or enter Plan mode before invoking the command. Strict requires you to run `ship-club approve <specification>` in your own terminal before implementation.
 
 For a final Standard or Strict verification pass:
 
@@ -92,7 +92,7 @@ Claude's available skills can differ from Kimi's. An adapter run must use the sk
 
 ## Independent review
 
-Standard and Strict use the native Agent tool with `subagent_type` set to `ship-club:reviewer`. The calling agent supplies the complete final patch, including untracked files, either inline or as a readable temporary diff. The reviewer has no shell or mutation tools. If no real reviewer run occurs, evidence must use `not_run` and the delivery cannot become Verified.
+`/ship-club:endgame` runs `ship-club endgame`, which starts the reviewer as a separate Claude process limited to `Read`, `Grep`, and `Glob`, gives it the complete patch, and writes the evidence. The delivering agent never writes evidence. If the reviewer cannot run, the delivery cannot become Verified. The `ship-club:reviewer` subagent remains available for assemblies and informal reviews.
 
 ## Upgrade or remove
 
@@ -131,14 +131,14 @@ scripts/claude-conformance.sh greenfield-slice
 
 Each run stages the complete installable plugin beneath `.work/`, copies an intentionally incomplete fixture beside that package, creates a setup-only baseline commit, observes the failing baseline, and invokes `/ship-club:ship` through the native plugin. Keeping the fixture outside the loaded plugin package also prevents delivery writes from modifying the plugin under test. The runner then independently:
 
-1. Requires a successful Claude result and a reported `ship-club:reviewer` subagent run.
+1. Requires a successful Claude result.
 2. Requires delivery `HEAD` to remain unchanged.
 3. Compares the specification and complete acceptance-test directory with the source fixture.
 4. Verifies the brownfield `notes.txt` edit byte-for-byte.
 5. Reruns unit tests and the public-API or real standalone HTTP behavior.
-6. Requires Verified evidence and a clean review, validates both contracts, and writes a common run record.
+6. Requires factory-written Verified evidence and a clean review, reproduces it with `ship-club audit`, and writes a common run record.
 7. Records Claude's reported input, output, cache-read, and cache-creation token totals without treating them as billing amounts.
-8. Requires inline review patches and probes with no `.ship-club/` scratch directory in conformance, preserves the complete acceptance-test directory including no added files, fails if `.ship-club/` remains, and records any other delivery paths in `scope_changes`.
+8. Requires inline probes with no `.ship-club/` scratch directory, preserves the complete acceptance-test directory including no added files, fails if `.ship-club/` remains, and records any other delivery paths in `scope_changes`.
 
 ## Security and limitations
 
@@ -147,6 +147,6 @@ Each run stages the complete installable plugin beneath `.work/`, copies an inte
 - Non-interactive Claude skips the workspace-trust dialog. The runner trusts only the known fixture and explicitly exposes Ship Club's core contracts and validator as additional directories.
 - The installable package currently contains the full repository, including the Java example, historical evidence, Kimi adapter, and scripts, because the repository root is the plugin package root. This preserves shared resources but has a larger install footprint; no slim distribution archive is provided yet.
 - Raw Claude output remains beneath ignored `.work/` directories. Published evidence is sanitized and does not include session transcripts or credentials.
-- Evidence updates use file tools and validators run as standalone commands. Scratch files stay inside the fixture so a delivery does not need to modify `/tmp` or other external paths.
+- Scratch files stay inside the fixture so a delivery does not need to modify `/tmp` or other external paths.
 - Passing controlled fixtures does not prove production readiness, universal reliability, or safe autonomous deployment.
 - Claude-reported token usage includes cached input and subagent activity. It is neither a unique-token count nor a billing statement.

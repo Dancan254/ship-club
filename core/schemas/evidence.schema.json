@@ -14,38 +14,62 @@
   ],
   "properties": {
     "schema_version": {
-      "const": "1.0"
+      "enum": [
+        "1.0",
+        "1.1"
+      ]
     },
     "spec_id": {
       "type": "string",
       "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
     },
     "status": {
-      "enum": ["in_progress", "blocked", "verified"]
+      "enum": [
+        "in_progress",
+        "blocked",
+        "verified"
+      ]
     },
     "criteria": {
       "type": "array",
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["id", "status", "evidence"],
+        "required": [
+          "id",
+          "status",
+          "evidence"
+        ],
         "properties": {
           "id": {
             "type": "string",
             "pattern": "^AC-[0-9]+$"
           },
           "status": {
-            "enum": ["unverified", "failed", "verified"]
+            "enum": [
+              "unverified",
+              "failed",
+              "verified"
+            ]
           },
           "evidence": {
             "type": "array",
             "items": {
               "type": "object",
               "additionalProperties": false,
-              "required": ["type", "summary"],
+              "required": [
+                "type",
+                "summary"
+              ],
               "properties": {
                 "type": {
-                  "enum": ["test", "command", "end_to_end", "review", "manual"]
+                  "enum": [
+                    "test",
+                    "command",
+                    "end_to_end",
+                    "review",
+                    "manual"
+                  ]
                 },
                 "summary": {
                   "$ref": "#/$defs/nonEmptyString"
@@ -76,7 +100,10 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["name", "reason"],
+        "required": [
+          "name",
+          "reason"
+        ],
         "properties": {
           "name": {
             "$ref": "#/$defs/nonEmptyString"
@@ -92,7 +119,10 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["sha", "summary"],
+        "required": [
+          "sha",
+          "summary"
+        ],
         "properties": {
           "sha": {
             "type": "string",
@@ -115,20 +145,35 @@
     "review": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["status", "findings"],
+      "required": [
+        "status",
+        "findings"
+      ],
       "properties": {
         "status": {
-          "enum": ["not_run", "clean", "changes_requested"]
+          "enum": [
+            "not_run",
+            "clean",
+            "changes_requested"
+          ]
         },
         "findings": {
           "type": "array",
           "items": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["severity", "summary"],
+            "required": [
+              "severity",
+              "summary"
+            ],
             "properties": {
               "severity": {
-                "enum": ["blocker", "major", "minor", "nit"]
+                "enum": [
+                  "blocker",
+                  "major",
+                  "minor",
+                  "nit"
+                ]
               },
               "summary": {
                 "$ref": "#/$defs/nonEmptyString"
@@ -138,6 +183,9 @@
               }
             }
           }
+        },
+        "reviewer": {
+          "$ref": "#/$defs/nonEmptyString"
         }
       }
     },
@@ -146,25 +194,86 @@
     },
     "blockers": {
       "$ref": "#/$defs/stringList"
+    },
+    "recorder": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "version",
+        "recorded_at"
+      ],
+      "properties": {
+        "name": {
+          "const": "ship-club"
+        },
+        "version": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "recorded_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "lane": {
+      "enum": [
+        "standard",
+        "strict"
+      ]
+    },
+    "spec_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "base_sha": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}([0-9a-f]{24})?$"
+    },
+    "tree_sha": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}([0-9a-f]{24})?$"
+    },
+    "rework_loops": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "approval": {
+      "$ref": "#/$defs/approval"
     }
   },
   "$defs": {
     "check": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["command", "status"],
+      "required": [
+        "command",
+        "status"
+      ],
       "properties": {
         "command": {
           "$ref": "#/$defs/nonEmptyString"
         },
         "status": {
-          "enum": ["not_run", "failed", "passed"]
+          "enum": [
+            "not_run",
+            "failed",
+            "passed"
+          ]
         },
         "exit_code": {
           "type": "integer"
         },
         "summary": {
           "$ref": "#/$defs/nonEmptyString"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+        },
+        "duration_seconds": {
+          "type": "number",
+          "minimum": 0
         }
       }
     },
@@ -179,6 +288,70 @@
       "items": {
         "$ref": "#/$defs/nonEmptyString"
       }
+    },
+    "approval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "spec_id",
+        "spec_sha256",
+        "base_sha",
+        "approved_by",
+        "approved_at",
+        "method"
+      ],
+      "properties": {
+        "spec_id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+        },
+        "spec_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "base_sha": {
+          "$ref": "#/properties/base_sha"
+        },
+        "approved_by": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "approved_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "method": {
+          "const": "interactive_terminal"
+        }
+      }
+    }
+  },
+  "if": {
+    "properties": {
+      "schema_version": {
+        "const": "1.1"
+      }
+    }
+  },
+  "then": {
+    "required": [
+      "recorder",
+      "lane",
+      "spec_sha256",
+      "base_sha",
+      "tree_sha",
+      "rework_loops",
+      "baseline"
+    ]
+  },
+  "else": {
+    "properties": {
+      "recorder": false,
+      "lane": false,
+      "spec_sha256": false,
+      "base_sha": false,
+      "tree_sha": false,
+      "rework_loops": false,
+      "approval": false
     }
   }
 }

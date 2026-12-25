@@ -6,7 +6,7 @@
   "additionalProperties": false,
   "required": ["schema_version", "id", "lesson", "correction", "proof_id", "prevention", "occurrences", "status", "created_at", "updated_at"],
   "properties": {
-    "schema_version": {"const": "1.0"},
+    "schema_version": {"const": "1.1"},
     "id": {"$ref": "#/$defs/identifier"},
     "lesson": {"$ref": "#/$defs/nonEmptyString"},
     "correction": {"$ref": "#/$defs/nonEmptyString"},
@@ -28,10 +28,11 @@
     "approval": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["approved_by", "approved_at"],
+      "required": ["approved_by", "approved_at", "method"],
       "properties": {
         "approved_by": {"$ref": "#/$defs/nonEmptyString"},
-        "approved_at": {"type": "string", "format": "date-time"}
+        "approved_at": {"type": "string", "format": "date-time"},
+        "method": {"const": "interactive_terminal"}
       }
     },
     "created_at": {"type": "string", "format": "date-time"},

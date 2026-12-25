@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 import argparse
+import hashlib
 import json
 import re
 import sys
@@ -59,6 +60,35 @@ def validate_specification(specification, schema=None):
     criterion_ids = [item["id"] for item in specification["acceptance_criteria"]]
     require_unique(criterion_ids, "acceptance criterion ids")
 
+    risk = specification.get("risk", {})
+    strict = specification.get("lane") == "strict"
+    if risk.get("level") == "high" or strict:
+        missing = [field for field in ("areas", "rollout", "rollback") if not risk.get(field)]
+        if missing:
+            raise ContractError(f"High-risk work requires risk fields: {', '.join(missing)}")
+    if specification["schema_version"] == "1.0":
+        return
+
+    if risk["level"] == "high" and not strict:
+        raise ContractError("High-risk work must use the strict lane")
+    if strict and not specification.get("plan"):
+        raise ContractError("Strict work requires an implementation plan for human approval")
+    checks = specification["checks"]
+    require_unique([check["id"] for check in checks], "check ids")
+    covered = {criterion for check in checks for criterion in check["criteria"]}
+    if covered != set(criterion_ids):
+        raise ContractError(
+            f"Checks must cover exactly the acceptance criteria; missing={sorted(set(criterion_ids) - covered)}, "
+            f"unknown={sorted(covered - set(criterion_ids))}"
+        )
+    if not any(check["baseline"] == "fail" for check in checks):
+        raise ContractError("At least one check must fail at baseline; otherwise nothing proves the change")
+
+
+def specification_digest(specification):
+    canonical = json.dumps(specification, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
 
 def validate_evidence(evidence, schema=None):
     schema = schema or load_json(EVIDENCE_SCHEMA_PATH)
@@ -112,6 +142,35 @@ def validate_pair(specification, evidence):
             f"Evidence criteria differ from specification; missing={sorted(expected - actual)}, "
             f"extra={sorted(actual - expected)}"
         )
+    if specification["schema_version"] == "1.0":
+        return
+    if evidence["schema_version"] == "1.0":
+        if evidence["status"] == "verified":
+            raise ContractError("Self-reported evidence cannot be verified; run ship-club endgame")
+        return
+
+    digest = specification_digest(specification)
+    if evidence["spec_sha256"] != digest:
+        raise ContractError("Evidence was recorded for a different version of the specification")
+    if evidence["lane"] != specification["lane"]:
+        raise ContractError("Evidence lane does not match the specification")
+    if evidence["status"] != "verified":
+        return
+    declared = [(check["id"], check["command"]) for check in specification["checks"]]
+    for phase in ("baseline", "checks"):
+        if [(check.get("id"), check["command"]) for check in evidence[phase]] != declared:
+            raise ContractError(f"Evidence {phase} does not match the checks declared in the specification")
+    for declared_check, observed in zip(specification["checks"], evidence["baseline"]):
+        if observed["status"] != {"fail": "failed", "pass": "passed"}[declared_check["baseline"]]:
+            raise ContractError(f"Baseline did not {declared_check['baseline']}: {declared_check['id']}")
+    if not evidence["review"].get("reviewer"):
+        raise ContractError("Verified evidence must name its reviewer")
+    if specification["lane"] == "strict" and "approval" not in evidence:
+        raise ContractError("Strict evidence requires human approval of the specification")
+    if "approval" in evidence and (
+        evidence["approval"]["spec_sha256"] != digest or evidence["approval"]["spec_id"] != specification["id"]
+    ):
+        raise ContractError("Approval was given for a different version of the specification")
 
 
 def validate_run_record(record, schema=None):
@@ -370,6 +429,10 @@ def validate_garden_state(garden_dir):
         validate_observation(proof["baseline"], f"baseline observation: {path}")
         if "final" in proof:
             validate_observation(proof["final"], f"final observation: {path}")
+        if proof["baseline"]["exit_code"] == 0:
+            raise ContractError(f"Baseline must reproduce the defect by failing: {path}")
+        if "final" in proof and proof["final"]["command"] != proof["baseline"]["command"]:
+            raise ContractError(f"Final observation must rerun the baseline command: {path}")
         if proof["status"] == "proved" and (
             "final" not in proof or proof["final"]["exit_code"] != 0
         ):
@@ -550,7 +613,11 @@ def main():
             evidence = load_json(evidence_path)
             validate_evidence(evidence)
             validate_pair(specification, evidence)
+            if evidence["schema_version"] == "1.0" and evidence["status"] == "verified":
+                raise ContractError("Self-reported 1.0 evidence cannot be verified; run ship-club endgame")
             print(f"Valid specification and evidence: {args.spec}")
+            if evidence["status"] == "verified":
+                print("Consistent, not reproduced. Rerun the recorded checks with: ship-club audit")
         else:
             print(f"Valid specification: {args.spec}")
         return
