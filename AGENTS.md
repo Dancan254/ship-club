@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Ship Club is an open, agent-native software delivery framework. The Kimi Code adapter is the first implementation. Do not claim support for another agent until its adapter passes the conformance workflow.
+Ship Club is a software factory for coding agents: an issue goes in, and a reviewed branch with reproducible evidence comes out. The Kimi Code adapter is the first implementation. Do not claim support for another agent until its adapter passes the conformance workflow.
 
 ## Project shape
 
@@ -16,6 +16,9 @@ Ship Club is an open, agent-native software delivery framework. The Kimi Code ad
 - `examples/task-api/` contains the dependency-free Python greenfield example.
 - `examples/task-api-java/` contains the Spring Boot, PostgreSQL, and Testcontainers reference; follow its nested `AGENTS.md`.
 - `examples/idempotency-api/` contains the real HTTP concurrency reproduction, fixed behavior, and Garden demo.
+- `ship-club` and `scripts/factory.py` provide the factory: brief, approve, run, endgame, and audit. `docs/factory.md` explains it.
+- `conformance/benchmark/` and `scripts/benchmark.py` compare the factory with plain Claude Code on hidden acceptance tests.
+- `docs/art/` contains the README artwork as SVG sources with PNG renders; update both together.
 - `garden` and `scripts/garden.py` provide the local proof, learning, and static Garden Wall CLI.
 - `docs/acceptance.md` is the v0.4 clean-checkout human acceptance path; `docs/acceptance-v0.6.md` covers Garden, native assembly, and Kimi Claw acceptance; `docs/acceptance-results-v0.6.md` records sanitized observed host results.
 - `docs/proportional-delivery.md` explains Quick, Standard, and Strict; `docs/verification.md` documents CI artifacts and attestations.
@@ -33,18 +36,22 @@ python3 scripts/validate.py
 python3 scripts/validate.py --garden /path/to/project/.ship-club/garden
 scripts/kimi-conformance.sh
 scripts/claude-conformance.sh
+scripts/benchmark.py control
+scripts/benchmark.py factory
 (cd examples/idempotency-api && python3 -m unittest discover -s tests -v)
 (cd examples/task-api-java && ./mvnw test)
 ```
 
-The Java example requires JDK 25 and Docker. The conformance scripts use the locally configured Kimi or Claude account, make real model calls, and write only beneath `.work/`; with no argument each runs all four scenarios, or pass `walking-skeleton`, `bug-fix`, `brownfield-feature`, or `greenfield-slice`. Run them explicitly; they are not part of the unit test suite.
+The Java example requires JDK 25 and Docker. The conformance and benchmark scripts use the locally configured Kimi or Claude account, make real model calls, and write only beneath `.work/`; with no argument each runs all four scenarios, or pass `walking-skeleton`, `bug-fix`, `brownfield-feature`, or `greenfield-slice`. Run them explicitly; they are not part of the unit test suite.
 
 ## Engineering rules
 
-- Keep the core workflow small. Do not add a CLI, dashboard, hosted service, or second adapter without evidence that the current workflow needs it.
+- The agent never writes its own evidence. Only `scripts/factory.py` records checks, review verdicts, and `verified`.
+- Keep the core workflow small. Do not add a dashboard, hosted service, queue, parallel execution, or another adapter without evidence that the current workflow needs it.
+- Movie lines belong in moments people see. Keep statuses, schemas, and error causes literal, and use no studio logos, characters, or likenesses.
 - Use the native capabilities of each agent behind the portable delivery contract.
 - Existing skills remain independent. Invoke them on demand rather than copying their contents or loading every skill.
-- Garden baselines and final observations must come from real command executions. Learning activation requires specific human approval, a proved final observation, a project-local artifact, and a passing prevention check.
+- Garden baselines and final observations must come from real command executions. A baseline must fail and the final phase reruns the same command. Learning activation requires a person at an interactive terminal, a proved final observation, a project-local artifact, and a passing prevention check.
 - `Agents, assemble` is an explicit advisory delegation request. Use the actual native agent catalog, record real handoffs, keep one coherent implementation writer, and never treat consensus as evidence. Quick does not assemble automatically.
 - Apply proportional rigor: Quick reports Tested and creates no formal artifacts; Standard and Strict require specifications, independent review, evidence, and Endgame before claiming Verified.
 - Escalate a lane when uncertainty or blast radius grows; repository policy and explicit user requests may require stricter gates.

@@ -4,6 +4,9 @@ import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 
+IDEMPOTENT = True
+
+
 class PayloadConflict(ValueError):
     pass
 
@@ -49,7 +52,7 @@ class OperationService:
 
 
 class OperationServer(ThreadingHTTPServer):
-    def __init__(self, address, idempotent=True):
+    def __init__(self, address, idempotent=IDEMPOTENT):
         super().__init__(address, OperationHandler)
         self.service = OperationService(idempotent=idempotent)
 

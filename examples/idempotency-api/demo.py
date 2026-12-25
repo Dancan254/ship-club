@@ -4,7 +4,7 @@ import threading
 import urllib.request
 from contextlib import contextmanager
 
-from app import OperationServer
+from app import IDEMPOTENT, OperationServer
 
 
 @contextmanager
@@ -89,9 +89,15 @@ def exercise(mode):
 
 def main():
     parser = argparse.ArgumentParser(description="Exercise duplicate or idempotent concurrent HTTP retries")
-    parser.add_argument("mode", choices=("broken", "fixed"))
+    parser.add_argument("mode", choices=("broken", "fixed", "verify"))
     args = parser.parse_args()
-    print(json.dumps(exercise(args.mode), sort_keys=True))
+    if args.mode != "verify":
+        print(json.dumps(exercise(args.mode), sort_keys=True))
+        return
+    result = exercise("fixed" if IDEMPOTENT else "broken")
+    print(json.dumps(result, sort_keys=True))
+    if not result["idempotent"]:
+        raise SystemExit("Concurrent retries duplicated the operation")
 
 
 if __name__ == "__main__":

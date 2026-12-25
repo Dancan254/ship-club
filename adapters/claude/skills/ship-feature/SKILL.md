@@ -13,7 +13,7 @@ Read `${CLAUDE_PLUGIN_ROOT}/core/lifecycle.md` and `${CLAUDE_PLUGIN_ROOT}/core/d
 ## Load the request
 
 1. Read all applicable `AGENTS.md` and `CLAUDE.md` files. Repository instructions may require a stricter lane.
-2. If the input identifies an existing JSON specification, read it and validate it against `${CLAUDE_PLUGIN_ROOT}/core/schemas/specification.schema.json` using the repository validator when available. Confirm it has an id, problem, outcome, and acceptance criteria with concrete verification methods.
+2. If the input identifies an existing JSON specification, read it and validate it against `${CLAUDE_PLUGIN_ROOT}/core/schemas/specification.schema.json` using the repository validator when available. It must be a 1.1 specification with a lane and executable checks, at least one of which fails before the change.
 3. Otherwise treat the input as a natural-language request. Do not create a specification merely because the agent prefers formal artifacts.
 4. Inspect `git status`, recent history, relevant source and tests, and established project commands. Preserve all unrelated user changes.
 
@@ -27,7 +27,7 @@ Choose the least rigorous sufficient lane:
 
 An explicit user request for a stricter lane takes priority. Never downgrade mandatory repository or high-risk gates. State the selected lane and reason briefly before implementation.
 
-If the request needs Standard or Strict but no specification exists, invoke `ship-club:specify` and stop for user review. For Strict work, obtain human approval of the implementation plan before editing. If Plan mode is active, present the plan and use `ExitPlanMode`; do not enable Plan mode yourself. If approval is impossible in the current interface, report the blocker instead of proceeding.
+If the request needs Standard or Strict but no specification exists, invoke `ship-club:specify` and stop for user review. For Strict work, the user approves the specification and its plan with `ship-club approve` before you edit anything. If Plan mode is active, present the plan and use `ExitPlanMode`; do not enable Plan mode yourself. If approval is impossible in the current interface, report the blocker instead of proceeding.
 
 ## Escalate when evidence changes
 
@@ -35,7 +35,7 @@ Move to Standard or Strict when the work reveals ambiguous or expanding scope, m
 
 ## Establish the baseline and plan the smallest slice
 
-Run an appropriate focused smoke check before editing when the project is runnable. Distinguish pre-existing failures from new ones. For Standard and Strict, record baseline observations in the evidence document.
+Run an appropriate focused smoke check before editing when the project is runnable. Distinguish pre-existing failures from new ones. For Standard and Strict, Endgame records the baseline itself from the base commit.
 
 Identify the smallest coherent vertical slice, existing code to reuse, files likely to change, focused and broader verification, and risks. Strict work also identifies threat and failure modes, rollout, and rollback. Complex Standard work uses Claude Code's native planning workflow when available.
 
@@ -56,21 +56,14 @@ Do not run `git commit` unless the user explicitly authorized commits for this w
 
 For Quick, do not create specification or evidence files. The final response reports **Tested** only when relevant checks actually passed, and lists changed files, commands and outcomes, and remaining failures or limitations. Quick never claims Ship Club `verified` status.
 
-For Standard and Strict, create or update `<spec-id>.evidence.json` beside the specification using `${CLAUDE_PLUGIN_ROOT}/core/schemas/evidence.schema.json`:
+For Standard and Strict, never write or edit `<spec-id>.evidence.json`. The factory writes it from commands it ran itself. If you find yourself typing an exit code, stop.
 
-- Use `in_progress` while work or verification remains, `blocked` with real blockers, and `verified` only after every gate passes.
-- Record actual baseline and final commands, exit codes, criteria, skills, commits, review, and limitations.
-- Keep historical baseline failures separate from final checks.
-- Record commits only after reading their real SHAs.
-- Use file-editing tools for evidence instead of shell heredocs. Keep scratch files inside the fixture's `.ship-club/` directory, not `/tmp` or another external location.
-- Run schema validators as standalone commands without chaining evidence writes, cleanup, or unrelated actions into the same shell invocation.
+## Hand Standard or Strict work to Endgame
 
-## Review and finish Standard or Strict work
+Remove scratch files and confirm the working tree holds only this delivery and the user's own changes. Then invoke `ship-club:endgame` with the specification path. It runs `${CLAUDE_PLUGIN_ROOT}/ship-club endgame`, which observes the baseline in a clean checkout of the base commit, runs the declared checks, sends the complete final diff including untracked files to a separate read-only reviewer process, and records the evidence.
 
-Prepare the complete final diff for Ship Club's changes, including untracked files and excluding unrelated pre-existing changes. Include the actual patch text in the Agent delegation prompt. If it is too large, write it to `.ship-club/reviews/<spec-id>-<review-round>.diff` and give the reviewer its absolute readable path. Never commit this temporary artifact; regenerate it for each round and remove it after the final review.
+If it blocks, fix the reported causes and run it again. Each blocked round is counted as rework. Never weaken a check, edit the specification, or touch protected paths to get past it. If the reviewer is unavailable, the delivery stays unverified.
 
-Request an independent review through the Agent tool with `subagent_type` set to `ship-club:reviewer`. Give it the specification path, evidence path, and complete patch or artifact path. Do not ask the reviewer to run Git or substitute a changed-file list for the patch. The reviewer must not edit files. If it is unavailable, record review as `not_run`; the delivery cannot become verified.
+For Strict work the command refuses to start without `<spec-id>.approval.json`. Only the user can create it, by running `${CLAUDE_PLUGIN_ROOT}/ship-club approve <specification>` in their own terminal. Give them the exact command; never run it for them or simulate a terminal.
 
-Resolve valid blocking and major findings, rerun affected checks, and obtain a fresh review of the changed result. Then invoke `ship-club:endgame` with the specification path.
-
-Finish with the lane, delivered behavior, actual verification, commits if any, review outcome when applicable, and remaining limitations. Only a human decides whether to commit, open a PR, release, or deploy.
+Finish with the lane, delivered behavior, factory verdict, commits if any, and remaining limitations. Only a human decides whether to commit, open a PR, release, or deploy.

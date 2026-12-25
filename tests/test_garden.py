@@ -1,5 +1,6 @@
 import json
 import os
+import pty
 import shlex
 import signal
 import subprocess
@@ -28,10 +29,21 @@ class GardenTest(unittest.TestCase):
     def tearDown(self):
         self.temporary.cleanup()
 
-    def garden(self, *arguments, expected=0):
+    def approve(self, *arguments, expected=0, answer=None):
+        controller, terminal = pty.openpty()
+        try:
+            os.write(controller, f"{answer or arguments[arguments.index('--id') + 1]}\n".encode())
+            return self.garden(*arguments, "--approve", expected=expected, stdin=terminal)
+        finally:
+            os.close(controller)
+            os.close(terminal)
+
+    def garden(self, *arguments, expected=0, stdin=subprocess.DEVNULL):
         result = subprocess.run(
             [sys.executable, str(ROOT / "garden"), *arguments],
             cwd=self.project,
+            env={**os.environ, "GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": "user.name", "GIT_CONFIG_VALUE_0": "Test Human"},
+            stdin=stdin,
             capture_output=True,
             text=True,
             timeout=30,
@@ -63,12 +75,13 @@ class GardenTest(unittest.TestCase):
             "--journey",
             "retry-operation",
             "--command",
-            "python3 -c \"print('operations=2')\"",
+            "test -f fixed",
             "--summary",
             "The baseline measured two operations.",
         )
 
     def final(self):
+        (self.project / "fixed").touch()
         self.garden(
             "prove",
             str(self.project),
@@ -78,8 +91,6 @@ class GardenTest(unittest.TestCase):
             "final",
             "--proof-summary",
             "Concurrent retries must not duplicate an operation.",
-            "--command",
-            "python3 -m unittest discover -s tests -v",
             "--summary",
             "The final concurrency check passed.",
         )
@@ -104,9 +115,6 @@ class GardenTest(unittest.TestCase):
             "The regression suite exercises concurrent retries.",
             "--check",
             "true",
-            "--approve",
-            "--approved-by",
-            "Test Human",
         )
 
     def test_init_detects_but_does_not_execute_commands(self):
@@ -136,10 +144,29 @@ class GardenTest(unittest.TestCase):
             (self.project / ".ship-club/garden/proofs/retry-proof.json").read_text(encoding="utf-8")
         )
         self.assertEqual(proof["status"], "proved")
-        self.assertEqual(proof["baseline"]["exit_code"], 0)
+        self.assertEqual(proof["baseline"]["exit_code"], 1)
+        self.assertEqual(proof["final"]["command"], proof["baseline"]["command"])
         self.assertEqual(proof["final"]["exit_code"], 0)
         counts = validate.validate_garden_state(self.project / ".ship-club/garden")
         self.assertEqual(counts["proofs"], 1)
+
+    def test_passing_baseline_is_not_a_reproduction(self):
+        self.initialize()
+        result = self.garden(
+            "prove", str(self.project), "--id", "nothing", "--phase", "baseline",
+            "--proof-summary", "Nothing.", "--command", "true", "--summary", "Nothing.", expected=1,
+        )
+        self.assertIn("does not reproduce a defect", result.stderr)
+        self.assertFalse((self.project / ".ship-club/garden/proofs/nothing.json").exists())
+
+    def test_final_phase_cannot_switch_commands(self):
+        self.initialize()
+        self.baseline()
+        result = self.garden(
+            "prove", str(self.project), "--id", "retry-proof", "--phase", "final",
+            "--proof-summary", "Swapped.", "--command", "true", "--summary", "Swapped.", expected=1,
+        )
+        self.assertIn("must rerun the baseline command", result.stderr)
 
     def test_failed_final_check_is_preserved_as_blocked(self):
         self.initialize()
@@ -153,8 +180,6 @@ class GardenTest(unittest.TestCase):
             "final",
             "--proof-summary",
             "The retry behavior must be proved.",
-            "--command",
-            "python3 -c \"import sys; sys.exit(7)\"",
             "--summary",
             "The final behavior still failed.",
             expected=1,
@@ -163,7 +188,7 @@ class GardenTest(unittest.TestCase):
             (self.project / ".ship-club/garden/proofs/retry-proof.json").read_text(encoding="utf-8")
         )
         self.assertEqual(proof["status"], "blocked")
-        self.assertEqual(proof["final"]["exit_code"], 7)
+        self.assertEqual(proof["final"]["exit_code"], 1)
         validate.validate_garden_state(self.project / ".ship-club/garden")
 
     @unittest.skipUnless(os.name == "posix", "process-group regression test requires POSIX")
@@ -269,7 +294,7 @@ class GardenTest(unittest.TestCase):
             "--journey",
             "retry-operation",
             "--command",
-            "python3 -c \"import time; time.sleep(0.3)\"",
+            "python3 -c \"import sys, time; time.sleep(0.3); sys.exit(1)\"",
         ]
         processes = [
             subprocess.Popen(
@@ -338,13 +363,13 @@ class GardenTest(unittest.TestCase):
         for proof in malformed:
             with self.subTest(proof=proof):
                 path.write_text(json.dumps(proof), encoding="utf-8")
-                result = self.garden(*self.activation_arguments(), expected=1)
+                result = self.approve(*self.activation_arguments(), expected=1)
                 self.assertIn("structurally valid proved runtime proof", result.stderr)
                 self.assertFalse((self.project / ".ship-club/garden/learnings/idempotent-retry.json").exists())
 
     def test_learning_rejects_proof_id_traversal(self):
         self.initialize()
-        result = self.garden(*self.activation_arguments("../retry-proof"), expected=1)
+        result = self.approve(*self.activation_arguments("../retry-proof"), expected=1)
         self.assertIn("IDs must be lowercase kebab-case", result.stderr)
         self.assertFalse((self.project / ".ship-club/garden/learnings").exists())
 
@@ -396,10 +421,11 @@ class GardenTest(unittest.TestCase):
             "The regression suite exercises concurrent retries.",
             "--check",
             "python3 -m unittest discover -s tests -v",
-            "--approve",
         )
-        self.garden(*arguments, expected=1)
-        self.garden(*arguments, "--approved-by", "Test Human")
+        refused = self.garden(*arguments, "--approve", expected=1)
+        self.assertIn("agents and scripts cannot approve", refused.stderr)
+        self.approve(*arguments, expected=1, answer="yes")
+        self.approve(*arguments)
         counts = validate.validate_garden_state(self.project / ".ship-club/garden")
         self.assertEqual(counts["learnings"], 1)
         learning = json.loads(
@@ -412,7 +438,7 @@ class GardenTest(unittest.TestCase):
         self.initialize()
         self.baseline()
         self.final()
-        self.garden(
+        self.approve(
             "learn",
             str(self.project),
             "--id",
@@ -431,9 +457,6 @@ class GardenTest(unittest.TestCase):
             "The proposed check is currently broken.",
             "--check",
             "false",
-            "--approve",
-            "--approved-by",
-            "Test Human",
             expected=1,
         )
         learning = json.loads(
@@ -447,7 +470,7 @@ class GardenTest(unittest.TestCase):
         self.initialize()
         self.baseline()
         self.final()
-        self.garden(
+        self.approve(
             "learn",
             str(self.project),
             "--id",
@@ -466,9 +489,6 @@ class GardenTest(unittest.TestCase):
             "This must be rejected.",
             "--check",
             "true",
-            "--approve",
-            "--approved-by",
-            "Test Human",
             expected=1,
         )
 
@@ -493,7 +513,7 @@ class GardenTest(unittest.TestCase):
                     validate.validate_garden_state(garden)
         proof_path.write_text(json.dumps(original), encoding="utf-8")
 
-        self.garden(*self.activation_arguments())
+        self.approve(*self.activation_arguments())
         learning_path = garden / "learnings/idempotent-retry.json"
         learning = json.loads(learning_path.read_text(encoding="utf-8"))
         for status, exit_code, message in (
@@ -555,7 +575,7 @@ class GardenTest(unittest.TestCase):
         self.initialize()
         self.baseline()
         self.final()
-        self.garden(
+        self.approve(
             "learn",
             str(self.project),
             "--id",
@@ -574,9 +594,6 @@ class GardenTest(unittest.TestCase):
             "The real test passes.",
             "--check",
             "python3 -m unittest discover -s tests -v",
-            "--approve",
-            "--approved-by",
-            "Test Human",
         )
         self.garden("wall", str(self.project))
         wall = (self.project / ".ship-club/garden/wall.html").read_text(encoding="utf-8")

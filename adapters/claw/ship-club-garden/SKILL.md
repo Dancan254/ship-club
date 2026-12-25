@@ -13,10 +13,10 @@ If the `garden` executable from the Ship Club repository is available, run `gard
 
 ## Prove
 
-1. Preserve unrelated user work and establish a baseline before editing. For a defect, reproduce it or record a measurable incorrect result. A passing command can still show a bad count or measurement; never fabricate a failure.
+1. Preserve unrelated user work and establish a baseline before editing. For a defect, reproduce it or record a measurable incorrect result. The baseline command must fail while the defect exists, so assert the correct result; never fabricate a failure.
 2. Make the smallest coherent change. Add regression coverage for bug fixes and preserve existing checks.
 3. Exercise the actual application through its API, browser, CLI, consumer, or job where practical. Compilation alone is insufficient.
-4. With the CLI available, record real before and after commands using `garden prove --phase baseline` and `garden prove --phase final`. A final nonzero exit is `blocked`, not proof. Without the CLI, report actual commands and exit outcomes without claiming a persisted proof record.
+4. With the CLI available, record real before and after commands using `garden prove --phase baseline` and `garden prove --phase final`, which reruns the baseline command. A final nonzero exit is `blocked`, not proof. Without the CLI, report actual commands and exit outcomes without claiming a persisted proof record.
 5. State remaining limitations plainly. Agent assertions and agreement are not executable evidence.
 
 Concurrency, security, money, sensitive data, production, migrations, and irreversible changes require human plan approval before editing and explicit human release approval later.
@@ -25,7 +25,7 @@ Concurrency, security, money, sensitive data, production, migrations, and irreve
 
 Prefer the strongest practical constraint: architecture, type, or schema; then lint, static analysis, CI, or runtime assertion; then an automated test. Use documentation only when executable prevention is impractical and explain why.
 
-Do not silently change project instructions, CI, or Skills. Propose the correction and prevention first. Only explicit human approval of that specific learning permits activation. With the CLI, use `garden learn` without `--approve` for a proposal. After approval, supply `--approve`, the human-supplied `--approved-by` name, and a real `--check`. Activation requires a proved final observation, a project-local artifact, and a passing check.
+Do not silently change project instructions, CI, or Skills. Propose the correction and prevention first. Only explicit human approval of that specific learning permits activation. With the CLI, use `garden learn` without `--approve` for a proposal. To activate it, the human adds `--approve` and a real `--check` and runs the command in their own terminal; never run `--approve` for them. Activation requires a proved final observation, a project-local artifact, and a passing check.
 
 ## Garden Wall
 

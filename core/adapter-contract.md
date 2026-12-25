@@ -14,7 +14,7 @@ Every supported adapter must be able to:
 6. Run real project checks and capture their outcomes.
 7. Preserve human approval for Git mutations, publishing, deployment, and other high-impact actions.
 8. Obtain a fresh independent review or mark review as unavailable rather than simulating it.
-9. Produce structurally valid evidence with explicit failures and limitations.
+9. Leave evidence to `ship-club endgame`; the delivering agent never writes or edits it.
 10. Pass the shared conformance scenarios before support is advertised.
 
 ## Optional native capabilities

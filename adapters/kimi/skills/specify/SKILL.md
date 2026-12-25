@@ -28,7 +28,7 @@ An explicit user lane choice takes priority, but never downgrade a repository-ma
 
 1. Ask the user to resolve material ambiguity before writing the specification. Do not invent product decisions.
 2. Use a concise kebab-case id and write `specs/<id>.json` unless the repository has an established specification location.
-3. Include the problem, outcome, non-goals, constraints, concrete acceptance criteria, verification methods, and risk. Each criterion must be independently checkable.
+3. Include the problem, outcome, non-goals, constraints, concrete acceptance criteria, verification methods, and risk. Each criterion must be independently checkable. Use `schema_version` 1.1 with a `lane` and `checks`: real commands, run from the repository root, that together cover every criterion. Mark a check `"baseline": "fail"` when it exercises the new behavior; at least one must. Mark regression suites `"pass"`. List human-owned acceptance tests that must not change in `protected_paths`, and add `setup` if a fresh checkout needs dependencies. Strict also needs a `plan`.
 4. Preserve existing files and user changes. Do not create an evidence document, run implementation, or commit anything.
 5. Validate the result with the repository validator when available. Otherwise check it against the schema with the available JSON Schema tooling; if none is available, report validation as unrun rather than claiming it passed.
 6. Present the lane, specification path, validation result, and any assumptions. Ask the user to review or edit the specification before invoking `ship-feature`.

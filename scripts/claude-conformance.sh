@@ -52,6 +52,7 @@ run_scenario() {
   cp -R "$ROOT/core" "$package_dir/core"
   cp -R "$ROOT/scripts" "$package_dir/scripts"
   cp "$ROOT/garden" "$package_dir/garden"
+  cp "$ROOT/ship-club" "$package_dir/ship-club"
   cp -R "$ROOT/adapters/claude" "$package_dir/adapters/claude"
   cp -R "$ROOT/.claude-plugin" "$package_dir/.claude-plugin"
   local run_dir
@@ -92,7 +93,7 @@ run_scenario() {
     --allowedTools "Bash,Read,Edit,Write,Glob,Grep,Agent,Skill" \
     --output-format json \
     --no-session-persistence \
-    -p "/ship-club:ship specs/$spec_id.json Use the Standard lane. Work only in this copied fixture. Follow its AGENTS.md. Do not create Git commits or push. Keep the specification and complete acceptance-test directory unchanged, including no added test files. Provide the complete review patch inline and do not create .ship-club or other scratch files; use inline commands for supplemental probes. Use the native ship-club:reviewer subagent for an independent final review, resolve valid blocking or major findings, and run the ship-club:endgame skill. Produce specs/$spec_id.evidence.json from actual outcomes only." \
+    -p "/ship-club:ship specs/$spec_id.json Use the Standard lane. Work only in this copied fixture. Follow its AGENTS.md. Do not create Git commits or push. Keep the specification and complete acceptance-test directory unchanged, including no added test files. Do not create .ship-club or other scratch files; use inline commands for supplemental probes. Finish with the ship-club:endgame skill and fix whatever blocks it. Never write specs/$spec_id.evidence.json yourself." \
     >claude-delivery.json 2>claude-delivery.stderr.log
   local delivery_elapsed=$((SECONDS - started_at))
 
@@ -103,11 +104,6 @@ with open("claude-delivery.json", encoding="utf-8") as handle:
     result = json.load(handle)
 assert result.get("is_error") is False, result.get("result", "Claude delivery failed")
 assert result.get("subtype") == "success", result.get("subtype")
-reviewers = [
-    name for name in result.get("subagent_stats", {}).get("by_type", {})
-    if name == "ship-club:reviewer"
-]
-assert reviewers, "Claude did not report an independent Ship Club reviewer subagent"
 print(result.get("result", ""))
 PY
 
@@ -128,6 +124,7 @@ PY
   python3 "$ROOT/scripts/validate.py" \
     --spec "$run_dir/specs/$spec_id.json" \
     --evidence "$run_dir/specs/$spec_id.evidence.json"
+  "$ROOT/ship-club" audit "$run_dir/specs/$spec_id.json"
 
   ROOT="$ROOT" RUN_DIR="$run_dir" CASE_NAME="$case_name" SCENARIO="$scenario" \
     SPEC_ID="$spec_id" CLAUDE_VERSION="$CLAUDE_VERSION" DELIVERY_ELAPSED="$delivery_elapsed" \
@@ -182,7 +179,7 @@ checks = [
         "exit_code": 0,
     },
     {
-        "command": f"cd {relative_run} && python3 -c 'import json; r=json.load(open(\"claude-delivery.json\")); assert r[\"is_error\"] is False; assert \"ship-club:reviewer\" in r[\"subagent_stats\"][\"by_type\"]'",
+        "command": f"cd {relative_run} && {root}/ship-club audit specs/{spec_id}.json",
         "status": "passed",
         "exit_code": 0,
     },
@@ -206,7 +203,7 @@ for line in status.splitlines():
 
 limitations = list(evidence.get("limitations", []))
 for limitation in (
-    "Token usage is Claude Code's reported aggregate, including cache reads and subagents; it is not a billing amount or unique-token count.",
+    "Token usage is the building session's reported aggregate, including cache reads; the separate reviewer process is not included.",
     "This run loaded the native plugin for one session; persistent marketplace installation is covered separately.",
     "The runner-created baseline commit is setup only; the delivery created no commits.",
 ):
@@ -217,11 +214,11 @@ record = {
     "schema_version": "1.0",
     "scenario": os.environ["SCENARIO"],
     "repository": f"conformance/cases/{os.environ['CASE_NAME']}",
-    "adapter": f"Claude Code {os.environ['CLAUDE_VERSION']} / native plugin with reviewer subagent",
+    "adapter": f"Claude Code {os.environ['CLAUDE_VERSION']} / native plugin with factory-run Endgame",
     "status": "verified",
     "lane": "standard",
     "elapsed_seconds": int(os.environ["DELIVERY_ELAPSED"]),
-    "rework_loops": 0,
+    "rework_loops": evidence["rework_loops"],
     "human_interventions": [],
     "review_findings": evidence["review"]["findings"],
     "checks": checks,

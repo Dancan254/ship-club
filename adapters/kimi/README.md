@@ -1,6 +1,6 @@
 # Kimi Code adapter
 
-The v0.6 development adapter packages six native skills, five commands, and an independent reviewer. It uses Kimi's existing skill and agent catalogs rather than maintaining parallel registries.
+The adapter packages six native skills, five commands, and an independent reviewer. It uses Kimi's existing skill and agent catalogs rather than maintaining parallel registries.
 
 ## Components
 
@@ -15,7 +15,7 @@ The v0.6 development adapter packages six native skills, five commands, and an i
 
 ## Install the plugin
 
-The manifest and lifecycle follow the [official Kimi Code plugin documentation](https://www.kimi.com/code/docs/en/kimi-code-cli/customization/plugins.html). The v0.4 runs used Kimi Code 2.10.0. Garden/assembly schema validation requires Python 3 with `jsonschema`; the Garden CLI itself uses only the standard library.
+The manifest and lifecycle follow the [official Kimi Code plugin documentation](https://www.kimi.com/code/docs/en/kimi-code-cli/customization/plugins.html). The v0.4 runs used Kimi Code 2.10.0. Standard and Strict delivery and Garden validation require Python 3 with `jsonschema`; the Garden CLI itself uses only the standard library.
 
 From a local Ship Club checkout, enter these commands in Kimi Code:
 
@@ -94,7 +94,7 @@ kimi \
   --agent-file /absolute/path/to/ship-club/adapters/kimi/agents/reviewer.md
 ```
 
-That command selects the reviewer as the main agent and is intended for a standalone review. For Standard or Strict delivery with independent review, register the reviewer in the target repository and start Kimi with the skills directory:
+That command is for a standalone review. For Standard or Strict delivery, `/ship-club-kimi:endgame` runs `ship-club endgame --reviewer kimi`, which starts this reviewer as a separate process and writes the evidence. To use the reviewer inside a session as well, register it in the target repository:
 
 ```bash
 mkdir -p .kimi-code/agents
@@ -108,7 +108,7 @@ Then invoke a skill with a specification path or natural-language request:
 /skill:ship-feature /absolute/path/to/specification.json
 ```
 
-Without an available independent reviewer, Standard and Strict record review as `not_run` and cannot produce a `verified` delivery. Quick does not require the reviewer unless requested.
+If the reviewer process cannot run, Endgame records no verdict and the delivery is not `verified`. The delivering agent never writes evidence. Quick does not require the reviewer unless requested.
 
 Non-interactive `kimi -p` automatically permits regular file and shell operations. Use it only in trusted, isolated fixtures or repositories with appropriate permission rules.
 

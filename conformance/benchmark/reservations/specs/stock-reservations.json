@@ -1,0 +1,85 @@
+{
+  "schema_version": "1.1",
+  "id": "stock-reservations",
+  "title": "hold stock while a customer pays",
+  "problem": "Checkout needs to hold stock while a customer pays. Extend `Inventory` in `inventory.py`.\n\n- The constructor accepts an optional `clock` keyword: a function returning the current time in seconds. It defaults to `time.monotonic`.\n- `reserve(key, items, ttl)` holds stock for every SKU in `items` (a mapping of SKU to a positive integer quantity) for `ttl` seconds and returns the reservation key. It holds everything or nothing. If any SKU is short it raises `OutOfStock`, a new exception in `inventory.py`.\n- `key` is an idempotency key. Repeating a call with the same key and the same items returns the same key without holding stock twice. Using a key again with different items raises `ValueError`.\n- A reservation expires once `ttl` seconds have passed, and its stock becomes available again. An expired key can be reserved again.\n- `confirm(key)` turns an active reservation into a sale and removes the stock for good. Confirming twice is harmless. Confirming an unknown or expired key raises `KeyError`.\n- `cancel(key)` returns the held stock. Cancelling an unknown, expired, or already cancelled key does nothing. A confirmed sale cannot be cancelled and raises `ValueError`.\n- `available(sku)` excludes held and sold stock.\n- Checkout calls this from many threads, so stock must never be oversold.\n- Invalid quantities (zero, negative, or not an integer) and an empty `items` raise `ValueError`.\n",
+  "outcome": "Checkout can hold, confirm, cancel, and expire stock without overselling.",
+  "lane": "standard",
+  "constraints": [
+    "Use only the Python standard library."
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "AC-1",
+      "statement": "Reservations hold all requested stock or none, and shortages raise OutOfStock.",
+      "verification": [
+        "Run tests/test_reservations.py, which must exercise this criterion."
+      ]
+    },
+    {
+      "id": "AC-2",
+      "statement": "Repeated keys are idempotent, conflicting reuse raises ValueError, and expired keys can be reused.",
+      "verification": [
+        "Run tests/test_reservations.py, which must exercise this criterion."
+      ]
+    },
+    {
+      "id": "AC-3",
+      "statement": "Reservations expire after ttl seconds on the injected clock and release their stock.",
+      "verification": [
+        "Run tests/test_reservations.py, which must exercise this criterion."
+      ]
+    },
+    {
+      "id": "AC-4",
+      "statement": "confirm and cancel follow every rule in the problem statement, including repeats, unknown keys, and confirmed sales.",
+      "verification": [
+        "Run tests/test_reservations.py, which must exercise this criterion."
+      ]
+    },
+    {
+      "id": "AC-5",
+      "statement": "Stock is never oversold when reserve is called from many threads.",
+      "verification": [
+        "Run tests/test_reservations.py, which must exercise this criterion."
+      ]
+    },
+    {
+      "id": "AC-6",
+      "statement": "Invalid quantities and empty items raise ValueError, and the existing API still works.",
+      "verification": [
+        "Run tests/test_reservations.py, which must exercise this criterion."
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "reservation-tests",
+      "command": "python3 -m unittest tests.test_reservations -v",
+      "criteria": [
+        "AC-1",
+        "AC-2",
+        "AC-3",
+        "AC-4",
+        "AC-5",
+        "AC-6"
+      ],
+      "baseline": "fail"
+    },
+    {
+      "id": "regression-suite",
+      "command": "python3 -m unittest discover -s tests -v",
+      "criteria": [
+        "AC-6"
+      ],
+      "baseline": "pass"
+    }
+  ],
+  "protected_paths": [
+    "tests/test_inventory.py"
+  ],
+  "risk": {
+    "level": "medium",
+    "rollback": "Revert inventory.py; nothing is persisted."
+  }
+}

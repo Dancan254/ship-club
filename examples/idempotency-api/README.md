@@ -18,6 +18,8 @@ Expected observations are `operation_count: 2` for broken mode and `operation_co
 
 ## Record the complete Garden loop
 
+`python3 demo.py verify` asserts one operation against whatever `app.py` currently does. Setting `IDEMPOTENT = False` reintroduces the defect, so the same command fails before the fix and passes after it.
+
 Set `SHIP_CLUB_ROOT` to the absolute checkout path; this also works from a copied fixture:
 
 ```bash
@@ -30,22 +32,23 @@ export SHIP_CLUB_ROOT=/absolute/path/to/ship-club
   --id retry-operation \
   --description "Concurrent retries with one idempotency key create one operation"
 
+sed -i 's/^IDEMPOTENT = True/IDEMPOTENT = False/' app.py
 "$SHIP_CLUB_ROOT/garden" prove . \
   --id concurrent-retry \
   --phase baseline \
   --proof-summary "Concurrent retries must not duplicate an operation" \
   --journey retry-operation \
-  --command "python3 demo.py broken" \
+  --command "python3 demo.py verify" \
   --summary "Broken mode reproduced two stored operations"
 
+sed -i 's/^IDEMPOTENT = False/IDEMPOTENT = True/' app.py
 python3 -m unittest discover -s tests -v
 
 "$SHIP_CLUB_ROOT/garden" prove . \
   --id concurrent-retry \
   --phase final \
   --proof-summary "Concurrent retries must not duplicate an operation" \
-  --command "python3 -m unittest discover -s tests -v" \
-  --summary "The real HTTP lock-contention regression and complete five-test suite passed"
+  --summary "The same check now observes one stored operation"
 ```
 
 Propose the durable prevention:
@@ -61,7 +64,7 @@ Propose the durable prevention:
   --prevention-summary "Real HTTP lock-contention coverage fails when mutual exclusion is bypassed"
 ```
 
-Review the proposal. Only after you explicitly approve it, add `--approve --approved-by "Your name" --check "python3 -m unittest discover -s tests -v"` to that command together with `--force` to activate the same record. The human name and approval must be real.
+Review the proposal. Only after you explicitly approve it, add `--approve --check "python3 -m unittest discover -s tests -v"` to that command together with `--force` to activate the same record. Run it yourself in a terminal: Garden asks you to type the learning ID and refuses agents and scripts.
 
 Render and validate the local dashboard:
 

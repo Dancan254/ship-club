@@ -79,7 +79,7 @@ run_scenario() {
   local started_at=$SECONDS
   kimi \
     --skills-dir "$ROOT/adapters/kimi/skills" \
-    -p "Use the ship-feature Skill to deliver specs/$spec_id.json in the current directory using the Standard lane. Work only in this copied fixture. Follow its AGENTS.md. Do not create Git commits, push, or modify the specification or acceptance tests. Use the project reviewer agent for an independent final review, resolve valid blocking or major findings, and run the endgame Skill. Produce specs/$spec_id.evidence.json from actual outcomes only." \
+    -p "Use the ship-feature Skill to deliver specs/$spec_id.json in the current directory using the Standard lane. Work only in this copied fixture. Follow its AGENTS.md. Do not create Git commits, push, or modify the specification or acceptance tests. Finish with the endgame Skill and fix whatever blocks it. Never write specs/$spec_id.evidence.json yourself." \
     2>&1 | tee kimi-delivery.log
   local delivery_elapsed=$((SECONDS - started_at))
 
@@ -100,6 +100,7 @@ run_scenario() {
   python3 "$ROOT/scripts/validate.py" \
     --spec "$run_dir/specs/$spec_id.json" \
     --evidence "$run_dir/specs/$spec_id.evidence.json"
+  "$ROOT/ship-club" audit "$run_dir/specs/$spec_id.json"
 
   ROOT="$ROOT" RUN_DIR="$run_dir" CASE_NAME="$case_name" SCENARIO="$scenario" \
     SPEC_ID="$spec_id" KIMI_VERSION="$KIMI_VERSION" DELIVERY_ELAPSED="$delivery_elapsed" \
@@ -143,6 +144,11 @@ checks = [
         "status": "passed",
         "exit_code": 0,
     },
+    {
+        "command": f"cd {relative_run} && {root}/ship-club audit specs/{spec_id}.json",
+        "status": "passed",
+        "exit_code": 0,
+    },
 ]
 if os.environ["SCENARIO"] == "brownfield_feature":
     checks.append({
@@ -164,7 +170,7 @@ for line in status.splitlines():
 limitations = list(evidence.get("limitations", []))
 for limitation in (
     "Token usage is unavailable from print-mode output and is not estimated.",
-    "This run loaded skills directly and used a project reviewer; installed-plugin behavior is covered separately.",
+    "This run loaded skills directly; installed-plugin behavior is covered separately.",
     "The runner-created baseline commit is setup only; the delivery created no commits.",
 ):
     if limitation not in limitations:
@@ -174,11 +180,11 @@ record = {
     "schema_version": "1.0",
     "scenario": os.environ["SCENARIO"],
     "repository": f"conformance/cases/{os.environ['CASE_NAME']}",
-    "adapter": f"Kimi Code {os.environ['KIMI_VERSION']} / direct skills with project reviewer",
+    "adapter": f"Kimi Code {os.environ['KIMI_VERSION']} / direct skills with factory-run Endgame",
     "status": "verified",
     "lane": "standard",
     "elapsed_seconds": int(os.environ["DELIVERY_ELAPSED"]),
-    "rework_loops": 0,
+    "rework_loops": evidence["rework_loops"],
     "human_interventions": [],
     "review_findings": evidence["review"]["findings"],
     "checks": checks,

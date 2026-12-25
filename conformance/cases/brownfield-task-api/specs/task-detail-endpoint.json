@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "id": "task-detail-endpoint",
   "title": "Add a task-detail route to the existing API",
   "problem": "Clients can create tasks and check application health, but cannot retrieve a task through its assigned ID.",
@@ -46,5 +46,37 @@
   "risk": {
     "level": "low",
     "rollback": "Remove only the new detail-route branch; existing helpers and routes remain intact."
-  }
+  },
+  "lane": "standard",
+  "checks": [
+    {
+      "id": "http-tests",
+      "command": "python3 -m unittest discover -s tests -v",
+      "criteria": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "baseline": "fail"
+    },
+    {
+      "id": "standalone-smoke",
+      "command": "python3 tests/smoke.py",
+      "criteria": [
+        "AC-1"
+      ],
+      "baseline": "fail"
+    },
+    {
+      "id": "operator-edit-preserved",
+      "command": "grep -qx 'Local operator change: preserve this line.' notes.txt",
+      "criteria": [
+        "AC-4"
+      ],
+      "baseline": "fail"
+    }
+  ],
+  "protected_paths": [
+    "tests"
+  ]
 }

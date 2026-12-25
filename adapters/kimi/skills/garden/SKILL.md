@@ -25,15 +25,15 @@ When the user supplies exact CLI flags, preserve their intent and quote shell ar
 1. Read repository instructions and preserve unrelated changes.
 2. Run `garden init` if no map exists, then add the relevant user journey if absent.
 3. Select Quick, Standard, or Strict according to the lifecycle. Concurrency, security, money, sensitive data, production, migrations, and irreversible work use Strict. Standard and Strict still require a reviewed specification and all normal gates.
-4. Before editing, run `garden prove <project> --id <id> --phase baseline --proof-summary <claim> --journey <journey> --command <real-command> --summary <observed-meaning>`. A baseline can pass while demonstrating a bad count or measurement. Never fabricate a failing baseline.
+4. Before editing, run `garden prove <project> --id <id> --phase baseline --proof-summary <claim> --journey <journey> --command <real-command> --summary <observed-meaning>`. The command must fail while the defect exists; Garden rejects a passing baseline. If the reproduction only prints a bad count, write a check that asserts the correct one. Never fabricate a failure.
 5. Deliver through `ship-club-kimi:ship-feature`, preserving the Garden baseline. If that skill is unavailable, follow the portable lifecycle directly and report missing independent review honestly.
-6. On the final implementation, run `garden prove` with `--phase final` and a real behavior check. A nonzero result records `blocked`; do not hide it or claim proof.
+6. On the final implementation, run `garden prove` with `--phase final`. It reruns the baseline command, so omit `--command`. A nonzero result records `blocked`; do not hide it or claim proof.
 7. Add or identify durable regression prevention. Invoke the learning flow when the correction is worth retaining.
 
 ## Learn with human control
 
 A learning record does not authorize edits to project instructions, CI, or installed Skills. Implement any requested prevention through the normal delivery lifecycle first. Create a proposal without `--approve` and show its artifact, proof, and prevention check to the user.
 
-Only when the user explicitly approves that specific learning, run `garden learn` with `--approve`, `--approved-by <name supplied by the human>`, and `--check <actual-command>`. Activation requires a proved runtime record, a project-local artifact, and a passing check. Documentation-only activation also requires `--documentation-reason`. Never infer an approver or approval from silence, agent consensus, or a broad request to finish other work.
+Only when the user explicitly approves that specific learning can it be activated, and only they can do it: give them the complete `garden learn ... --force --approve --check <actual-command>` command to run in their own terminal, where they confirm by typing the learning ID. Never run `--approve` yourself or simulate a terminal. Activation requires a proved runtime record, a project-local artifact, and a passing check. Documentation-only activation also requires `--documentation-reason`. Never infer an approver or approval from silence, agent consensus, or a broad request to finish other work.
 
 Keep `.ship-club/` runtime state out of commits unless the user explicitly requests a sanitized evidence export. Finish with actual commands, exit outcomes, proof and learning paths, prevention status, and anything still unverified.
